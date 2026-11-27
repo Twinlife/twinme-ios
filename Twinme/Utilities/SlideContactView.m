@@ -105,7 +105,7 @@ static CGFloat TOP_MARGIN;
     UIBezierPath *maskPath = [UIBezierPath bezierPathWithRoundedRect:maskFrame byRoundingCorners:(UIRectCornerTopLeft | UIRectCornerTopRight) cornerRadii:CGSizeMake(40, 40)];
     self.maskLayer = [CAShapeLayer layer];
     self.maskLayer.frame = maskFrame;
-    self.maskLayer.fillColor = Design.WHITE_COLOR.CGColor;
+    self.maskLayer.fillColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR.CGColor;
     self.maskLayer.path = maskPath.CGPath;
     [self.layer insertSublayer:self.maskLayer atIndex:0];
 }

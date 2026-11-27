@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2022 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -45,8 +45,8 @@ static int checkCharCode = 0x2713;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *accessoryImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *accessoryImageViewTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *accessoryImageView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
+
+@property (nonatomic) CGFloat subscribeViewWidthValue;
 
 @end
 
@@ -68,7 +68,6 @@ static int checkCharCode = 0x2713;
     DESIGN_SUBSCRIBE_COLOR = [UIColor colorWithRed:10./255. green:169./255. blue:141./255. alpha:1.0];
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     self.titleWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.titleLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.titleTrailingConstraint.constant *= Design.WIDTH_RATIO;
@@ -78,6 +77,8 @@ static int checkCharCode = 0x2713;
     self.subscribeViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.subscribeViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.subscribeViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
+    
+    self.subscribeViewWidthValue = self.subscribeViewWidthConstraint.constant;
     
     self.subscribeView.clipsToBounds = YES;
     self.subscribeView.layer.cornerRadius = Design.CONTAINER_RADIUS;
@@ -96,21 +97,22 @@ static int checkCharCode = 0x2713;
     self.accessoryImageViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
     self.accessoryImageView.tintColor = Design.ACCESSORY_COLOR;
     self.accessoryImageView.image = [self.accessoryImageView.image imageFlippedForRightToLeftLayoutDirection];
-    
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 
-- (void)bind:(BOOL)subscribeEnable {
+- (void)bind:(BOOL)subscribeEnable hideSeparator:(BOOL)hideSeparator {
     DDLogVerbose(@"%@ bind: %@", LOG_TAG, subscribeEnable ? @"YES":@"NO");
     
     if (subscribeEnable) {
+        self.subscribeViewWidthConstraint.constant = self.subscribeViewWidthValue;
         self.subscribeView.hidden = NO;
         self.title.text = TwinmeLocalizedString(@"in_app_subscription_view_title", nil);
     } else {
+        self.subscribeViewWidthConstraint.constant = 0;
         self.subscribeView.hidden = YES;
         self.title.text = TwinmeLocalizedString(@"navigation_view_subscribe", nil);
     }
+    
+    self.separatorView.hidden = hideSeparator;
     
     [self updateFont];
     [self updateColor];
@@ -126,7 +128,6 @@ static int checkCharCode = 0x2713;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
     self.title.textColor = Design.FONT_COLOR_DEFAULT;
 }

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -40,9 +40,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet UILabel *externalCallAvatarLabel;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *externalCallIconViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *externalCallIconView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewBottomConstraint;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @end
 
@@ -59,7 +56,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     [super awakeFromNib];
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     
     self.externalCallImageViewHeightConstraint.constant = Design.AVATAR_HEIGHT;
     self.externalCallImageViewLeadingConstraint.constant = Design.AVATAR_LEADING;
@@ -84,10 +80,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.externalCallIconView.tintColor = [UIColor whiteColor];
     self.externalCallIconView.hidden = YES;
 
-    self.separatorViewBottomConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
     self.separatorView.alpha = 0.5f;
 }
 
@@ -99,7 +91,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.externalCallLabel.text = nil;
 }
 
-- (void)bindWithTemplate:(UITemplateExternalCall *)uiTemplateExternalCall hideSeparator:(BOOL)hideSeparator {
+- (void)bindWithTemplate:(UITemplateExternalCall *)uiTemplateExternalCall {
     DDLogVerbose(@"%@ bindWithTemplate: %@", LOG_TAG, uiTemplateExternalCall);
         
     if ([uiTemplateExternalCall getImage]) {
@@ -129,15 +121,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     }
     
     self.externalCallLabel.attributedText = attributedString;
-    self.separatorView.hidden = hideSeparator;
-    
-    [self updateColor];
-}
-
-- (void)updateColor {
-    
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 
 @end

@@ -7,7 +7,7 @@
  *   Christian Jacquemot (Christian.Jacquemot@twinlife-systems.com)
  */
 
-#import "ItemCell.h"
+#import <TwinmeCommon/ItemCell.h>
 
 //
 // Interface: PeerAudioItemCell

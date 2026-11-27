@@ -14,5 +14,7 @@
 
 - (void)bindWithTitle:(NSString *)title icon:(NSString *)icon iconColor:(UIColor *)iconColor hideSeparator:(BOOL)hideSeparator;
 
+- (void)bindWithTitle:(NSString *)title subTitle:(NSString *)subTitle icon:(NSString *)icon iconColor:(UIColor *)iconColor hideSeparator:(BOOL)hideSeparator;
+
 @end
 

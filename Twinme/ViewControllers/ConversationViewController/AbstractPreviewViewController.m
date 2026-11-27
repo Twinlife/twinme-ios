@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2024-2025 twinlife SA.
+ *  Copyright (c) 2024-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -16,8 +16,8 @@
 #import "MenuSendOptionsView.h"
 #import "MenuSelectValueView.h"
 #import "UITimeout.h"
-#import "DefaultConfirmView.h"
-#import "MenuSelectValueView.h"
+
+#import <TwinmeCommon/DefaultConfirmView.h>
 
 #import "SpaceSetting.h"
 
@@ -324,7 +324,6 @@ static const long long WARNING_ORIGINAL_SIZE = 1024 * 1024 * 10;
             [self showWarningFile];
         }
     } else {
-        
         long long totalSize = [self totalFilesSize];
         if (totalSize > WARNING_ORIGINAL_SIZE) {
             [self showWarningOriginalSize:totalSize];
@@ -339,7 +338,7 @@ static const long long WARNING_ORIGINAL_SIZE = 1024 * 1024 * 10;
 - (void)didTapConfirm:(nonnull AbstractBottomSheetView *)abstractBottomSheetView {
     DDLogVerbose(@"%@ didTapConfirm: %@", LOG_TAG, abstractBottomSheetView);
     
-   if ([abstractBottomSheetView isKindOfClass:[DefaultConfirmView class]]) {
+    if ([abstractBottomSheetView isKindOfClass:[DefaultConfirmView class]]) {
         if (abstractBottomSheetView.tag == WARNING_ORIGINAL_SIZE_TAG) {
             [self.twinmeApplication setQualityMediaWithQuality:QualityMediaStandard];
         }
@@ -406,9 +405,23 @@ static const long long WARNING_ORIGINAL_SIZE = 1024 * 1024 * 10;
     
     self.closeView.userInteractionEnabled = YES;
     self.closeView.isAccessibilityElement = YES;
-    self.closeView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
-    self.closeView.layer.cornerRadius = self.closeViewHeightConstraint.constant * 0.5;
-    self.closeView.clipsToBounds = YES;
+    
+    if (@available(iOS 26.0, *)) {
+        self.closeView.backgroundColor = [UIColor clearColor];
+        UIVisualEffect *closeEffect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
+        UIVisualEffectView *closeEffectView = [[UIVisualEffectView alloc] initWithEffect:closeEffect];
+        closeEffectView.frame = self.closeView.bounds;
+        closeEffectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        closeEffectView.userInteractionEnabled = NO;
+        closeEffectView.layer.cornerRadius = self.closeViewHeightConstraint.constant * 0.5;
+        closeEffectView.clipsToBounds = YES;
+        [self.closeView insertSubview:closeEffectView atIndex:0];
+    } else {
+        self.closeView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
+        self.closeView.layer.cornerRadius = self.closeViewHeightConstraint.constant * 0.5;
+        self.closeView.clipsToBounds = YES;
+    }
+    
     self.closeView.accessibilityLabel = TwinmeLocalizedString(@"application_cancel", nil);
     [self.closeView addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleCloseTapGesture:)]];
     
@@ -433,18 +446,45 @@ static const long long WARNING_ORIGINAL_SIZE = 1024 * 1024 * 10;
     self.nameViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
     self.nameViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     
-    self.nameView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
-    self.nameView.layer.cornerRadius = self.nameViewHeightConstraint.constant * 0.5;
     self.nameView.clipsToBounds = YES;
+    
+    if (@available(iOS 26.0, *)) {
+        self.nameView.backgroundColor = [UIColor clearColor];
+        UIVisualEffect *nameContainerEffect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
+        UIVisualEffectView *nameEffectView = [[UIVisualEffectView alloc] initWithEffect:nameContainerEffect];
+        nameEffectView.frame = self.nameView.bounds;
+        nameEffectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        nameEffectView.userInteractionEnabled = NO;
+        nameEffectView.layer.cornerRadius = self.nameViewHeightConstraint.constant * 0.5;
+        nameEffectView.clipsToBounds = YES;
+        [self.nameView insertSubview:nameEffectView atIndex:0];
+    } else {
+        self.nameView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
+        self.nameView.layer.cornerRadius = self.nameViewHeightConstraint.constant * 0.5;
+    }
     
     self.qualityViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     
     self.qualityView.userInteractionEnabled = YES;
     self.qualityView.isAccessibilityElement = YES;
-    self.qualityView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
-    self.qualityView.layer.cornerRadius = self.qualityViewHeightConstraint.constant * 0.5;
     self.qualityView.clipsToBounds = YES;
     [self.qualityView addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleMediaQualityTapGesture:)]];
+    
+    if (@available(iOS 26.0, *)) {
+        self.qualityView.backgroundColor = [UIColor clearColor];
+        UIVisualEffect *qualityEffect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
+        UIVisualEffectView *qualityEffectView = [[UIVisualEffectView alloc] initWithEffect:qualityEffect];
+        qualityEffectView.frame = self.qualityView.bounds;
+        qualityEffectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        qualityEffectView.userInteractionEnabled = NO;
+        qualityEffectView.layer.cornerRadius = self.qualityViewHeightConstraint.constant * 0.5;
+        qualityEffectView.clipsToBounds = YES;
+        [self.qualityView insertSubview:qualityEffectView atIndex:0];
+    } else {
+        self.qualityView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
+        self.qualityView.layer.cornerRadius = self.qualityViewHeightConstraint.constant * 0.5;
+        self.qualityView.clipsToBounds = YES;
+    }
     
     self.qualityImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     
@@ -543,8 +583,9 @@ static const long long WARNING_ORIGINAL_SIZE = 1024 * 1024 * 10;
     if (sender.state == UIGestureRecognizerStateEnded) {
         
         [self hapticFeedBack:UIImpactFeedbackStyleMedium];
-    
+        
         if (self.startWithMedia && self.isQualityMediaOriginal) {
+            
             long long totalSize = [self totalFilesSize];
             if (totalSize > WARNING_ORIGINAL_SIZE) {
                 [self showWarningOriginalSize:totalSize];

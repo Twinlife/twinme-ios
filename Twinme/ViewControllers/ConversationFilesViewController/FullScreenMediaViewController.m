@@ -1,12 +1,10 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
  *   Fabrice Trescartes (Fabrice.Trescartes@twin.life)
  */
-
-#include <math.h>
 
 #import <mach/mach.h>
 #import <mach/mach_host.h>
@@ -18,12 +16,13 @@
 #import <Twinlife/TLConversationService.h>
 
 #import "FullScreenMediaViewController.h"
+#import "InfoMediaViewController.h"
 
 #import <Utils/NSString+Utils.h>
 
 #import "FullScreenImageCell.h"
 #import "FullScreenVideoCell.h"
-#import "Item.h"
+#import <TwinmeCommon/Item.h>
 #import "ImageItem.h"
 #import "PeerImageItem.h"
 #import "PeerVideoItem.h"
@@ -32,6 +31,7 @@
 #import <TwinmeCommon/AudioPlayerManager.h>
 #import <TwinmeCommon/ConversationFilesService.h>
 #import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/TwinmeNavigationController.h>
 
 #import "DeviceAuthorization.h"
 #import "UIView+Toast.h"
@@ -56,30 +56,35 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
 @property (weak, nonatomic) IBOutlet FullScreenMediaCollectionView *mediaCollectionView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *headerViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIView *headerView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *closeViewWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *closeViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *closeViewLeadingConstraint;
 @property (weak, nonatomic) IBOutlet UIView *closeView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *closeImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *closeImageView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *infoItemViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *infoItemViewTrailingConstraint;
+@property (weak, nonatomic) IBOutlet UIView *infoItemView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *infoItemImageViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet UIView *infoItemImageView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *footerViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIView *footerView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *shareItemViewWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *shareItemViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *shareItemViewLeadingConstraint;
 @property (weak, nonatomic) IBOutlet UIView *shareItemView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *shareItemImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIView *shareItemImageView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *saveItemViewWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *saveItemViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *saveItemViewLeadingConstraint;
 @property (weak, nonatomic) IBOutlet UIView *saveItemView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *saveItemImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIView *saveItemImageView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *muteViewWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *muteViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *muteViewTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UIView *muteView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *muteImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *muteImageView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *deleteItemViewWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *deleteItemViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *deleteItemViewTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UIView *deleteItemView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *deleteItemImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIView *deleteItemImageView;
@@ -91,7 +96,7 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
 
 @property (nonatomic) Item *currentItem;
 @property (nonatomic) NSInteger currentItemIndex;
-@property (nonatomic) int startIndex;
+@property (nonatomic, nullable) TLDescriptorId *startDescriptorId;
 @property (nonatomic) BOOL initScroll;
 @property (nonatomic) BOOL startVideo;
 
@@ -170,15 +175,25 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
     [super viewDidLayoutSubviews];
     
     if (!self.initScroll) {
-        self.initScroll = YES;
-        if (self.startIndex != 0) {
-            self.mediaCollectionView.pagingEnabled = NO;
-            [self.mediaCollectionView scrollToItemAtIndexPath:[NSIndexPath indexPathForRow:self.startIndex inSection:0] atScrollPosition:UICollectionViewScrollPositionNone animated:NO];
-            self.mediaCollectionView.pagingEnabled = YES;
-            self.startIndex = 0;
-        } else {
-           [self.mediaCollectionView scrollToItemAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:0] atScrollPosition:UICollectionViewScrollPositionNone animated:NO];
+        [self.mediaCollectionView layoutIfNeeded];
+        
+        NSUInteger index = [self.items indexOfObjectPassingTest:^BOOL(Item *item, NSUInteger itemIndex, BOOL *stop) {
+            return [item.descriptorId isEqual:self.startDescriptorId];
+        }];
+        
+        if (index != NSNotFound) {
+            NSIndexPath *indexPath = [NSIndexPath indexPathForItem:index inSection:0];
+            UICollectionViewLayoutAttributes *attributes =
+                [self.mediaCollectionView layoutAttributesForItemAtIndexPath:indexPath];
+            if (!attributes) {
+                return;
+            }
+            CGFloat offset = CGRectGetMidX(attributes.frame) - 0.5 * CGRectGetWidth(self.mediaCollectionView.bounds);
+            [self.mediaCollectionView setContentOffset:CGPointMake(offset, self.mediaCollectionView.contentOffset.y) animated:NO];
         }
+        
+        self.initScroll = YES;
+        self.startDescriptorId = nil;
         
         [self updateCurrentItem:NO];
     }
@@ -189,11 +204,11 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
     return UIStatusBarStyleLightContent;
 }
 
-- (void)initWithItems:(NSMutableArray *)items atIndex:(int)index conversationId:(NSUUID *)conversationId originator:(id<TLOriginator>)originator {
-    DDLogVerbose(@"%@ initWithItems: %@ atIndex: %d", LOG_TAG, items, index);
+- (void)initWithItems:(NSMutableArray *)items descriptorId:(TLDescriptorId *)descriptorId conversationId:(NSUUID *)conversationId originator:(id<TLOriginator>)originator {
+    DDLogVerbose(@"%@ initWithItems: %@ descriptorId: %@", LOG_TAG, items, descriptorId);
     
     self.items = items;
-    self.startIndex = index;
+    self.startDescriptorId = descriptorId;
     self.conversationId = conversationId;
     self.originator = originator;
     [self.conversationFileService initWithConversationId:self.conversationId];
@@ -345,6 +360,14 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
 
 - (void)collectionView:(UICollectionView *)collectionView didEndDisplayingCell:(UICollectionViewCell *)cell forItemAtIndexPath:(NSIndexPath *)indexPath {
     DDLogVerbose(@"%@ collectionView: %@ didEndDisplayingCell: %@", LOG_TAG, collectionView, indexPath);
+
+    if ([cell isKindOfClass:[FullScreenVideoCell class]]) {
+        FullScreenVideoCell *videoCell = (FullScreenVideoCell *)cell;
+        [videoCell stopVideo];
+        if (self.videoItem == videoCell) {
+            self.videoItem = nil;
+        }
+    }
     
     if (indexPath.row < [self.items count]) {
         Item *item = [self.items objectAtIndex:indexPath.row];
@@ -534,26 +557,69 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
     [self.mediaCollectionView addGestureRecognizer:tapMediaGesture];
         
     self.headerViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
-    self.headerView.backgroundColor = [UIColor blackColor];
+    self.headerView.backgroundColor = [UIColor clearColor];
     
-    self.closeViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.closeViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.closeViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
     
     self.closeView.userInteractionEnabled = YES;
     self.closeView.isAccessibilityElement = YES;
     self.closeView.accessibilityLabel = TwinmeLocalizedString(@"application_cancel", nil);
     [self.closeView addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleCloseTapGesture:)]];
     
-    self.closeImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    if (@available(iOS 26.0, *)) {
+        self.closeView.backgroundColor = [UIColor clearColor];
+        UIVisualEffect *closeEffect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
+        UIVisualEffectView *closeEffectView = [[UIVisualEffectView alloc] initWithEffect:closeEffect];
+        closeEffectView.frame = self.closeView.bounds;
+        closeEffectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        closeEffectView.userInteractionEnabled = NO;
+        closeEffectView.layer.cornerRadius = self.closeViewHeightConstraint.constant * 0.5;
+        closeEffectView.clipsToBounds = YES;
+        [self.closeView insertSubview:closeEffectView atIndex:0];
+    } else {
+        self.closeView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
+        self.closeView.layer.cornerRadius = self.closeViewHeightConstraint.constant * 0.5;
+        self.closeView.clipsToBounds = YES;
+    }
     
+    self.closeImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.closeImageView.tintColor = [UIColor whiteColor];
     
+    self.infoItemViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.infoItemViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
+    
+    self.infoItemView.userInteractionEnabled = YES;
+    self.infoItemView.isAccessibilityElement = YES;
+            
+    UITapGestureRecognizer *tapInfoGesture = [[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(handleInfoViewTapGesture:)];
+    [self.infoItemView addGestureRecognizer:tapInfoGesture];
+    
+    if (@available(iOS 26.0, *)) {
+        self.infoItemView.backgroundColor = [UIColor clearColor];
+        UIVisualEffect *infoEffect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
+        UIVisualEffectView *infoEffectView = [[UIVisualEffectView alloc] initWithEffect:infoEffect];
+        infoEffectView.frame = self.infoItemView.bounds;
+        infoEffectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        infoEffectView.userInteractionEnabled = NO;
+        infoEffectView.layer.cornerRadius = self.infoItemViewHeightConstraint.constant * 0.5;
+        infoEffectView.clipsToBounds = YES;
+        [self.infoItemView insertSubview:infoEffectView atIndex:0];
+    } else {
+        self.infoItemView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
+        self.infoItemView.layer.cornerRadius = self.infoItemViewHeightConstraint.constant * 0.5;
+        self.infoItemView.clipsToBounds = YES;
+    }
+    
+    self.infoItemImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.infoItemImageView.tintColor = [UIColor whiteColor];
+
     self.footerViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     
-    self.footerView.backgroundColor = [UIColor blackColor];
+    self.footerView.backgroundColor = [UIColor clearColor];
     
-    self.shareItemViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.shareItemViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.shareItemViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
     
     self.shareItemView.userInteractionEnabled = YES;
     self.shareItemView.isAccessibilityElement = YES;
@@ -561,11 +627,27 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
     UITapGestureRecognizer *tapShareGesture = [[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(handleShareViewTapGesture:)];
     [self.shareItemView addGestureRecognizer:tapShareGesture];
     
+    if (@available(iOS 26.0, *)) {
+        self.shareItemView.backgroundColor = [UIColor clearColor];
+        UIVisualEffect *shareEffect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
+        UIVisualEffectView *shareEffectView = [[UIVisualEffectView alloc] initWithEffect:shareEffect];
+        shareEffectView.frame = self.shareItemView.bounds;
+        shareEffectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        shareEffectView.userInteractionEnabled = NO;
+        shareEffectView.layer.cornerRadius = self.shareItemViewHeightConstraint.constant * 0.5;
+        shareEffectView.clipsToBounds = YES;
+        [self.shareItemView insertSubview:shareEffectView atIndex:0];
+    } else {
+        self.shareItemView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
+        self.shareItemView.layer.cornerRadius = self.shareItemViewHeightConstraint.constant * 0.5;
+        self.shareItemView.clipsToBounds = YES;
+    }
+    
     self.shareItemImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.shareItemImageView.tintColor = [UIColor whiteColor];
-    
-    self.saveItemViewWidthConstraint.constant *= Design.WIDTH_RATIO;
+
     self.saveItemViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.saveItemViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
     
     self.saveItemView.userInteractionEnabled = YES;
     self.saveItemView.isAccessibilityElement = YES;
@@ -573,11 +655,27 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
     UITapGestureRecognizer *tapSaveGesture = [[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(handleSaveViewTapGesture:)];
     [self.saveItemView addGestureRecognizer:tapSaveGesture];
     
+    if (@available(iOS 26.0, *)) {
+        self.saveItemView.backgroundColor = [UIColor clearColor];
+        UIVisualEffect *saveEffect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
+        UIVisualEffectView *saveEffectView = [[UIVisualEffectView alloc] initWithEffect:saveEffect];
+        saveEffectView.frame = self.saveItemView.bounds;
+        saveEffectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        saveEffectView.userInteractionEnabled = NO;
+        saveEffectView.layer.cornerRadius = self.saveItemViewHeightConstraint.constant * 0.5;
+        saveEffectView.clipsToBounds = YES;
+        [self.saveItemView insertSubview:saveEffectView atIndex:0];
+    } else {
+        self.saveItemView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
+        self.saveItemView.layer.cornerRadius = self.saveItemViewHeightConstraint.constant * 0.5;
+        self.saveItemView.clipsToBounds = YES;
+    }
+    
     self.saveItemImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.saveItemImageView.tintColor = [UIColor whiteColor];
     
-    self.muteViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.muteViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.muteViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
     
     self.muteView.userInteractionEnabled = YES;
     self.muteView.isAccessibilityElement = YES;
@@ -585,22 +683,54 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
     UITapGestureRecognizer *tapMuteGesture = [[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(handleMuteViewTapGesture:)];
     [self.muteView addGestureRecognizer:tapMuteGesture];
     
+    if (@available(iOS 26.0, *)) {
+        self.muteView.backgroundColor = [UIColor clearColor];
+        UIVisualEffect *muteEffect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
+        UIVisualEffectView *muteEffectView = [[UIVisualEffectView alloc] initWithEffect:muteEffect];
+        muteEffectView.frame = self.muteView.bounds;
+        muteEffectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        muteEffectView.userInteractionEnabled = NO;
+        muteEffectView.layer.cornerRadius = self.muteViewHeightConstraint.constant * 0.5;
+        muteEffectView.clipsToBounds = YES;
+        [self.muteView insertSubview:muteEffectView atIndex:0];
+    } else {
+        self.muteView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
+        self.muteView.layer.cornerRadius = self.muteViewHeightConstraint.constant * 0.5;
+        self.muteView.clipsToBounds = YES;
+    }
+    
     self.muteImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.muteImageView.image = [UIImage imageNamed:@"LoudSpeakerActionCallOff"];
     self.muteImageView.tintColor = [UIColor whiteColor];
     
-    self.deleteItemViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.deleteItemViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.deleteItemViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
     
     self.deleteItemView.userInteractionEnabled = YES;
     self.deleteItemView.isAccessibilityElement = YES;
     
     self.deleteItemImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
-    
-    self.deleteItemImageView.tintColor = [UIColor whiteColor];
-    
+        
     UITapGestureRecognizer *tapDeleteGesture = [[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(handleDeleteViewTapGesture:)];
     [self.deleteItemView addGestureRecognizer:tapDeleteGesture];
+    
+    if (@available(iOS 26.0, *)) {
+        self.deleteItemView.backgroundColor = [UIColor clearColor];
+        UIVisualEffect *deleteEffect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
+        UIVisualEffectView *deleteEffectView = [[UIVisualEffectView alloc] initWithEffect:deleteEffect];
+        deleteEffectView.frame = self.deleteItemView.bounds;
+        deleteEffectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        deleteEffectView.userInteractionEnabled = NO;
+        deleteEffectView.layer.cornerRadius = self.deleteItemViewHeightConstraint.constant * 0.5;
+        deleteEffectView.clipsToBounds = YES;
+        [self.deleteItemView insertSubview:deleteEffectView atIndex:0];
+    } else {
+        self.deleteItemView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
+        self.deleteItemView.layer.cornerRadius = self.deleteItemViewHeightConstraint.constant * 0.5;
+        self.deleteItemView.clipsToBounds = YES;
+    }
+    
+    self.deleteItemImageView.tintColor = [UIColor whiteColor];
 }
 
 - (void)finish {
@@ -636,6 +766,18 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
     
     if (sender.state == UIGestureRecognizerStateEnded) {
         [self finish];
+    }
+}
+
+- (void)handleInfoViewTapGesture:(UITapGestureRecognizer *)sender {
+    DDLogVerbose(@"%@ handleInfoViewTapGesture: %@", LOG_TAG, sender);
+    
+    if (sender.state == UIGestureRecognizerStateEnded) {
+        InfoMediaViewController *infoMediaViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"InfoMediaViewController"];
+        [infoMediaViewController initWithContact:self.originator item:self.currentItem];
+        
+        TwinmeNavigationController *navigationController = [[TwinmeNavigationController alloc]initWithRootViewController:infoMediaViewController];
+        [self presentViewController:navigationController animated:YES completion:nil];
     }
 }
 
@@ -909,11 +1051,9 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
 - (NSInteger)getCurrentIndex {
     DDLogVerbose(@"%@ getCurrentIndex", LOG_TAG);
     
-    CGFloat width = self.mediaCollectionView.bounds.size.width;
-    CGFloat offset = self.mediaCollectionView.contentOffset.x;
-    
-    NSInteger index = (NSInteger)lround(offset / width);
-    return index;
+    CGPoint center = CGPointMake(CGRectGetMidX(self.mediaCollectionView.bounds), CGRectGetMidY(self.mediaCollectionView.bounds));
+    NSIndexPath *indexPath = [self.mediaCollectionView indexPathForItemAtPoint:center];
+    return indexPath ? indexPath.item : self.currentItemIndex;
 }
 
 - (void)updateCurrentItem:(BOOL)forceUpdate {
@@ -993,7 +1133,7 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
     deleteConfirmView.bottomSheetViewDelegate = self;
     deleteConfirmView.forceDarkMode = YES;
     deleteConfirmView.deleteConfirmType = DeleteConfirmTypeFile;
-    [deleteConfirmView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:message avatar:avatar icon:[UIImage imageNamed:@"ActionBarDelete"]];
+    [deleteConfirmView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:message avatar:nil icon:nil];
    
     [self.view addSubview:deleteConfirmView];
     [deleteConfirmView showConfirmView];

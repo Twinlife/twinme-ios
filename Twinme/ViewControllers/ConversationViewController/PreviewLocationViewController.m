@@ -11,7 +11,6 @@
 #import <MapKit/MapKit.h>
 
 #import "PreviewLocationViewController.h"
-#import "ConversationViewController.h"
 
 #import "LocationAnnotation.h"
 #import "LocationAnnotationView.h"
@@ -21,6 +20,7 @@
 #import <Utils/NSString+Utils.h>
 
 #import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/ConversationViewController.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;

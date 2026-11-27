@@ -17,6 +17,10 @@
                 <rect key="frame" x="0.0" y="0.0" width="750" height="120"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
+                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CXV-000-001">
+                        <rect key="frame" x="0.0" y="0.0" width="750" height="120"/>
+                        <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                <subviews>
                     <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="XWL-Y1-JRc">
                         <rect key="frame" x="42" y="18" width="84" height="84"/>
                         <constraints>
@@ -60,20 +64,33 @@
                     <constraint firstAttribute="bottom" secondItem="TF7-gT-YkB" secondAttribute="bottom" id="9Ci-wU-rV6"/>
                     <constraint firstAttribute="trailing" secondItem="V4T-i4-iBQ" secondAttribute="trailing" constant="48" id="9Cs-0E-Uu4"/>
                     <constraint firstItem="0Sp-nG-JxZ" firstAttribute="height" secondItem="XWL-Y1-JRc" secondAttribute="height" id="A1G-rX-MY3"/>
-                    <constraint firstItem="V4T-i4-iBQ" firstAttribute="top" relation="greaterThanOrEqual" secondItem="H2p-sc-9uM" secondAttribute="top" constant="8" id="LPh-Ga-WSt"/>
+                    <constraint firstItem="V4T-i4-iBQ" firstAttribute="top" relation="greaterThanOrEqual" secondItem="CXV-000-001" secondAttribute="top" constant="8" id="LPh-Ga-WSt"/>
                     <constraint firstItem="0Sp-nG-JxZ" firstAttribute="centerY" secondItem="XWL-Y1-JRc" secondAttribute="centerY" id="NeE-sR-KpD"/>
                     <constraint firstItem="TF7-gT-YkB" firstAttribute="leading" secondItem="V4T-i4-iBQ" secondAttribute="leading" id="Ora-tu-gqd"/>
                     <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="V4T-i4-iBQ" secondAttribute="bottom" constant="8" id="TT6-aX-xmh"/>
                     <constraint firstAttribute="trailing" secondItem="TF7-gT-YkB" secondAttribute="trailing" id="UpR-NW-e93"/>
                     <constraint firstItem="0Sp-nG-JxZ" firstAttribute="width" secondItem="XWL-Y1-JRc" secondAttribute="width" id="hiv-Ns-m5Q"/>
-                    <constraint firstItem="XWL-Y1-JRc" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="lDQ-aL-2tv"/>
+                    <constraint firstItem="XWL-Y1-JRc" firstAttribute="centerY" secondItem="CXV-000-001" secondAttribute="centerY" id="lDQ-aL-2tv"/>
                     <constraint firstItem="EEM-jj-ava" firstAttribute="centerY" secondItem="XWL-Y1-JRc" secondAttribute="centerY" id="uEu-C3-KiZ"/>
-                    <constraint firstItem="XWL-Y1-JRc" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="42" id="wCd-zJ-u4n"/>
+                    <constraint firstItem="XWL-Y1-JRc" firstAttribute="leading" secondItem="CXV-000-001" secondAttribute="leading" constant="42" id="wCd-zJ-u4n"/>
                     <constraint firstItem="EEM-jj-ava" firstAttribute="centerX" secondItem="XWL-Y1-JRc" secondAttribute="centerX" id="zNq-XL-LB3"/>
+                </constraints>
+                    </view>
+                </subviews>
+                <constraints>
+                    <constraint firstItem="CXV-000-001" firstAttribute="top" secondItem="H2p-sc-9uM" secondAttribute="top" id="CXV-000-002"/>
+                    <constraint firstItem="CXV-000-001" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" id="CXV-000-003"/>
+                    <constraint firstAttribute="bottom" secondItem="CXV-000-001" secondAttribute="bottom" id="CXV-000-004"/>
+                    <constraint firstAttribute="trailing" secondItem="CXV-000-001" secondAttribute="trailing" id="CXV-000-005"/>
                 </constraints>
             </tableViewCellContentView>
             <viewLayoutGuide key="safeArea" id="aW0-zy-SZf"/>
             <connections>
+                <outlet property="containerView" destination="CXV-000-001" id="CXV-000-006"/>
+                <outlet property="containerTopConstraint" destination="CXV-000-002" id="CXV-000-007"/>
+                <outlet property="containerLeadingConstraint" destination="CXV-000-003" id="CXV-000-008"/>
+                <outlet property="containerBottomConstraint" destination="CXV-000-004" id="CXV-000-009"/>
+                <outlet property="containerTrailingConstraint" destination="CXV-000-005" id="CXV-000-010"/>
                 <outlet property="externalCallAvatarLabel" destination="0Sp-nG-JxZ" id="HTH-qf-bic"/>
                 <outlet property="externalCallIconView" destination="EEM-jj-ava" id="go1-nN-c02"/>
                 <outlet property="externalCallIconViewHeightConstraint" destination="jSl-ZV-kcA" id="Pdg-TU-yi6"/>
@@ -87,8 +104,6 @@
                 <outlet property="externalCallLabelTopConstraint" destination="LPh-Ga-WSt" id="aGi-Zx-oGP"/>
                 <outlet property="externalCallLabelTrailingConstraint" destination="9Cs-0E-Uu4" id="icZ-kP-tKS"/>
                 <outlet property="separatorView" destination="TF7-gT-YkB" id="0c1-4n-sO6"/>
-                <outlet property="separatorViewBottomConstraint" destination="9Ci-wU-rV6" id="Zxo-5f-tgW"/>
-                <outlet property="separatorViewHeightConstraint" destination="8Xo-Fm-Xfr" id="6co-uq-oS3"/>
             </connections>
             <point key="canvasLocation" x="-159" y="20"/>
         </tableViewCell>

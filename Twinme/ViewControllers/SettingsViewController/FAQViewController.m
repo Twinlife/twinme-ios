@@ -18,7 +18,7 @@
 
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/FAQManager.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 #import <TwinmeCommon/UIFAQArticle.h>
 #import <TwinmeCommon/UIFAQCategory.h>
 
@@ -31,7 +31,7 @@ static const int ddLogLevel = DDLogLevelVerbose;
 static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
-static NSString *SECTION_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *SECTION_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *FAQ_CELL_IDENTIFIER = @"FAQCellIdentifier";
 static int CONNECT_PEOPLE_ARTICLE_ID = 9;
 
@@ -123,14 +123,17 @@ static int CONNECT_PEOPLE_ARTICLE_ID = 9;
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ viewForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
     
-    SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:SECTION_CELL_IDENTIFIER];
-    if (!settingsSectionHeaderCell) {
-        settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:SECTION_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:SECTION_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:SECTION_CELL_IDENTIFIER];
     }
     
     UIFAQCategory *faqCategory = [[self faqCategoriesArray] objectAtIndex:section];
-    [settingsSectionHeaderCell bindWithTitle:faqCategory.title backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:NO uppercaseString:YES];
-    return settingsSectionHeaderCell;
+    [settingsSectionHeaderView bindWithTitle:faqCategory.title backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
+    return settingsSectionHeaderView;
 }
 
 
@@ -147,6 +150,9 @@ static int CONNECT_PEOPLE_ARTICLE_ID = 9;
     
     BOOL hideSeparator = indexPath.row == faqCategory.articles.count - 1;
     [cell bindWithArticle:faqArticle hideSeparator:hideSeparator];
+    [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+    [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+    [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:faqCategory.articles.count - 1];
     
     return cell;
 }
@@ -227,7 +233,7 @@ static int CONNECT_PEOPLE_ARTICLE_ID = 9;
     
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     [self.tableView registerNib:[UINib nibWithNibName:@"FAQCell" bundle:nil] forCellReuseIdentifier:FAQ_CELL_IDENTIFIER];
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:SECTION_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:SECTION_CELL_IDENTIFIER];
     self.tableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
     
     self.searchController = [[UISearchController alloc]initWithSearchResultsController:nil];
@@ -236,11 +242,18 @@ static int CONNECT_PEOPLE_ARTICLE_ID = 9;
     self.searchController.obscuresBackgroundDuringPresentation = NO;
     self.searchController.searchBar.placeholder = TwinmeLocalizedString(@"application_search_hint", nil);
     self.searchController.searchBar.backgroundColor = [UIColor clearColor];
-    self.searchController.searchBar.searchTextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.searchController.searchBar.searchTextField.tintColor = [UIColor darkGrayColor];
     self.searchController.searchBar.translucent = NO;
     self.navigationItem.hidesSearchBarWhenScrolling = NO;
     self.navigationItem.searchController = self.searchController;
+    
+    if (@available(iOS 26.0, *)) {
+        self.navigationItem.searchBarPlacementAllowsToolbarIntegration = NO;
+        self.searchController.searchBar.searchTextField.backgroundColor = [UIColor clearColor];
+    } else {
+        self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
+    }
 
     self.definesPresentationContext = YES;
     

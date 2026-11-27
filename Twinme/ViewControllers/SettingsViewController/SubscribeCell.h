@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2022 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -10,8 +10,10 @@
 // Interface: SubscribeCell
 //
 
-@interface SubscribeCell : UITableViewCell
+#import <TwinmeCommon/AbstractTableViewCell.h>
 
-- (void)bind:(BOOL)subscribeEnable;
+@interface SubscribeCell : AbstractTableViewCell
+
+- (void)bind:(BOOL)subscribeEnable hideSeparator:(BOOL)hideSeparator;
 
 @end

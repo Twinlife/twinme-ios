@@ -22,6 +22,7 @@
 #import "AccountMigrationScannerViewController.h"
 #import "AccountMigrationViewController.h"
 #import "RestoreViewController.h"
+#import "BackupViewController.h"
 
 #import <TwinmeCommon/AccountMigrationScannerService.h>
 #import <TwinmeCommon/AccountMigrationService.h>
@@ -31,9 +32,10 @@
 #import <TwinmeCommon/OnboardingConfirmView.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
 
-#import "AlertMessageView.h"
 #import "CustomTabView.h"
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/AlertMessageView.h>
+
+#import <TwinmeCommon/DefaultConfirmView.h>
 #import "UICustomTab.h"
 #import "UIAccountMigrationItem.h"
 #import "AccountMigrationCell.h"
@@ -56,7 +58,7 @@ static int RESTORE_ALERT_TAG = 10;
 // Interface: AccountMigrationScannerViewController ()
 //
 
-@interface AccountMigrationScannerViewController () <AVCaptureMetadataOutputObjectsDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate, UITableViewDataSource, UIDocumentPickerDelegate, UIDocumentInteractionControllerDelegate, AlertMessageViewDelegate, BottomSheetViewDelegate, CustomTabViewDelegate, AccountMigrationScannerServiceDelegate>
+@interface AccountMigrationScannerViewController () <AVCaptureMetadataOutputObjectsDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate, UITableViewDataSource, UIDocumentPickerDelegate, UIDocumentInteractionControllerDelegate, AlertMessageViewDelegate, BottomSheetViewDelegate, CustomTabViewDelegate, AccountMigrationScannerServiceDelegate, RestoreViewControllerDelegate>
 
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *customTabViewTopConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *customTabViewHeightConstraint;
@@ -394,7 +396,7 @@ static int RESTORE_ALERT_TAG = 10;
         DefaultConfirmView *migrationConfirmView = [[DefaultConfirmView alloc] init];
         migrationConfirmView.bottomSheetViewDelegate = self;
         [migrationConfirmView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:message image:[UIImage imageNamed:@"AccountMigration"] avatar:nil action:TwinmeLocalizedString(@"account_migration_view_start", nil) actionColor:nil cancel:nil];
-        [self.tabBarController.view addSubview:migrationConfirmView];
+        [self.navigationController.view addSubview:migrationConfirmView];
         [migrationConfirmView showConfirmView];
     }
 }
@@ -606,7 +608,7 @@ static int RESTORE_ALERT_TAG = 10;
     self.accountViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.accountViewTopConstraint.constant *= Design.HEIGHT_RATIO;
     
-    self.accountView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.accountView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.accountView.layer.cornerRadius = Design.CONTAINER_RADIUS;
     self.accountView.clipsToBounds = YES;
     
@@ -807,7 +809,7 @@ static int RESTORE_ALERT_TAG = 10;
     AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
     alertMessageView.alertMessageViewDelegate = self;
     [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"capture_view_incorrect_qrcode", nil)];
-    [self.tabBarController.view addSubview:alertMessageView];
+    [self.navigationController.view addSubview:alertMessageView];
     [alertMessageView showAlertView];
 }
 
@@ -850,8 +852,16 @@ static int RESTORE_ALERT_TAG = 10;
     
     RestoreViewController *restoreViewController = [[UIStoryboard storyboardWithName:@"Backup" bundle:nil] instantiateViewControllerWithIdentifier:@"RestoreViewController"];
     [restoreViewController initWithFileURL:filePath verifyMode:NO pickFileInApp:YES];
+    restoreViewController.delegate = self;
     TwinmeNavigationController *navigationController = [[TwinmeNavigationController alloc] initWithRootViewController:restoreViewController];
     [self presentViewController:navigationController animated:YES completion:nil];
+}
+
+- (void)restoreViewControllerDidRequestBackup {
+    DDLogVerbose(@"%@ restoreViewControllerDidRequestBackup", LOG_TAG);
+
+    BackupViewController *backupViewController = (BackupViewController *)[[UIStoryboard storyboardWithName:@"Backup" bundle:nil] instantiateViewControllerWithIdentifier:@"BackupViewController"];
+    [self.navigationController pushViewController:backupViewController animated:YES];
 }
 
 - (void)loadItems {
@@ -885,7 +895,7 @@ static int RESTORE_ALERT_TAG = 10;
     
     self.qrcodeView.backgroundColor = Design.WHITE_COLOR;
     self.messageLabel.textColor = Design.FONT_COLOR_DEFAULT;
-    self.tableView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.tableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
 }
 
 @end

@@ -273,7 +273,7 @@ static CGFloat DESIGN_IMAGE_SIZE = 36;
         self.roundedView.backgroundColor = [UIColor colorWithWhite:0 alpha:DESIGN_DEFAULT_ALPHA];
         self.roundedView.layer.cornerRadius = viewSize * 0.5;
         self.roundedView.layer.borderWidth = 1;
-        self.roundedView.layer.borderColor = Design.POPUP_BACKGROUND_COLOR.CGColor;
+        self.roundedView.layer.borderColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR.CGColor;
         self.roundedView.clipsToBounds = YES;
         [self addSubview:self.roundedView];
         

@@ -34,7 +34,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 static NSString *SELECT_VALUE_CELL_IDENTIFIER = @"SelectValueCellIdentifier";
 static NSString *TIMEOUT_CELL_IDENTIFIER = @"TimeoutCellIdentifier";
 
-static const CGFloat TYPE_EXTERNAL_CALL_HEIGHT = 180;
 static const CGFloat MIN_HEIGHT = 132;
 
 //
@@ -315,7 +314,7 @@ static const CGFloat MIN_HEIGHT = 132;
     self.tableViewBottomConstraint.constant = safeAreaInset;
     
     self.tableView.scrollEnabled = NO;
-    self.tableView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.tableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     self.tableView.delegate = self;
     self.tableView.dataSource = self;
@@ -388,7 +387,7 @@ static const CGFloat MIN_HEIGHT = 132;
     if (self.forceDarkMode) {
         self.tableView.backgroundColor = [UIColor colorWithRed:72./255. green:72./255. blue:72./255. alpha:1];
     } else {
-        self.tableView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+        self.tableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     }
 }
 

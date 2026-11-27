@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -12,8 +12,10 @@
 
 @class UIInvitationCode;
 
-@interface InvitationCodeCell : UITableViewCell
+#import <TwinmeCommon/AbstractTableViewCell.h>
 
-- (void)bindWithInvitation:(UIInvitationCode *)invitationCode hideSeparator:(BOOL)hideSeparator;
+@interface InvitationCodeCell : AbstractTableViewCell
+
+- (void)bindWithInvitation:(nonnull UIInvitationCode *)invitationCode;
 
 @end

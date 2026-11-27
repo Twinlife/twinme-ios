@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019-2022 twinlife SA.
+ *  Copyright (c) 2019-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -35,8 +35,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *dateInfoLabelWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *dateInfoTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UILabel *dateInfoLabel;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @end
 
@@ -54,7 +52,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     
     self.avatarViewHeightConstraint.constant = Design.AVATAR_HEIGHT;
     self.avatarViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
@@ -76,9 +73,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     if ([[UIApplication sharedApplication] userInterfaceLayoutDirection] == UIUserInterfaceLayoutDirectionRightToLeft) {
         self.dateInfoLabel.textAlignment = NSTextAlignmentLeft;
     }
-    
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 
 - (void)prepareForReuse {
@@ -86,8 +80,8 @@ static const int ddLogLevel = DDLogLevelWarning;
     [super prepareForReuse];
 }
 
-- (void)bindWithItem:(Item *)item infoDateItem:(InfoDateItem *)infoDateItem conversationViewController:(ConversationViewController *)conversationViewController {
-    DDLogVerbose(@"%@ bindWithItem: %@ infoDateItem: %@ conversationViewController: %@", LOG_TAG, item, infoDateItem, conversationViewController);
+- (void)bindWithItem:(Item *)item infoDateItem:(InfoDateItem *)infoDateItem {
+    DDLogVerbose(@"%@ bindWithItem: %@ infoDateItem: %@", LOG_TAG, item, infoDateItem);
    
     self.dateInfoLabel.text = @"";
     self.nameLabel.text = infoDateItem.name;
@@ -152,7 +146,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     self.nameLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.dateInfoLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;

@@ -129,8 +129,10 @@ static const int ddLogLevel = DDLogLevelWarning;
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
     if (self.forceDarkMode) {
+        self.valueLabel.textColor = [UIColor whiteColor];
         self.separatorView.backgroundColor = [UIColor colorWithRed:199./255. green:199./255. blue:255./255. alpha:0.3];
     } else {
+        self.valueLabel.textColor = Design.FONT_COLOR_DEFAULT;
         self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
     }
     

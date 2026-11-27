@@ -22,18 +22,18 @@
 #import "AddCallParticipantViewController.h"
 
 #import "AddGroupMemberCell.h"
-#import "SelectedMembersCell.h"
-#import "ChangeSpaceCell.h"
-#import "UIContact.h"
-#import "UISpace.h"
-#import "AlertMessageView.h"
-#import <TwinmeCommon/CallParticipantService.h>
+#import "SelectedGroupMemberCell.h"
 
-#import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/AlertMessageView.h>
 #import <TwinmeCommon/ApplicationDelegate.h>
+#import <TwinmeCommon/CallParticipantService.h>
+#import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/MainViewController.h>
-#import "SpacesViewController.h"
 #import <TwinmeCommon/TwinmeNavigationController.h>
+#import <TwinmeCommon/UIContact.h>
+#import <TwinmeCommon/UIColor+Hex.h>
+
+#import "SpacesViewController.h"
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -42,31 +42,40 @@ static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
 static NSString *ADD_GROUP_MEMBER_CELL_IDENTIFIER = @"AddGroupMemberCellIdentifier";
-static NSString *SELECTED_CONTACTS_CELL_IDENTIFIER = @"SelectedMembersCellIdentifier";
-static NSString *CHANGE_SPACE_CELL_IDENTIFIER = @"ChangeSpaceCellIdentifier";
+static NSString *SELECTED_GROUP_MEMBER_CELL_IDENTIFIER = @"SelectedGroupMemberCellIdentifier";
 
+static CGFloat DESIGN_RIGHT_BUTTON_WIDTH = 70.0;
+static CGFloat DESIGN_RIGHT_BUTTON_HEIGHT = 44.0;
+static CGFloat DESIGN_AVATAR_HEIGHT = 32.0;
 static CGFloat DESIGN_TABLE_VIEW_TOP = 40;
-static CGFloat DESIGN_SELECTED_CONTACTS_HEIGHT = 116;
-static CGFloat DESIGN_SPACE_CELL_HEIGHT = 144;
+static CGFloat DESIGN_COLLECTION_CELL_HEIGHT = 116;
 
-static const int SECTION_COUNT = 3;
+@interface AddCallParticipantViewController() <UITableViewDelegate, UITableViewDataSource, UISearchBarDelegate, UICollectionViewDataSource, CallParticipantServiceDelegate, SpacesPickerDelegate, AlertMessageViewDelegate>
 
-static const int SPACE_SECTION = 0;
-static const int SELECTED_CONTACTS_VIEW_SECTION = 1;
-static const int CONTACTS_VIEW_SECTION = 2;
+@property (weak, nonatomic) IBOutlet UITableView *tableView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *tableViewBottomConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet UIView *separatorView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *bottomViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *bottomViewBottomConstraint;
+@property (weak, nonatomic) IBOutlet UIView *bottomView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *selectedCollectionViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *selectedCollectionViewTopConstraint;
+@property (weak, nonatomic) IBOutlet UICollectionView *selectedCollectionView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *addViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *addViewLeadingConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *addViewTrailingConstraint;
+@property (weak, nonatomic) IBOutlet UIView *addView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *addLabelLeadingConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *addLabelTrailingConstraint;
+@property (weak, nonatomic) IBOutlet UILabel *addLabel;
 
-@interface AddCallParticipantViewController() <UITableViewDelegate, UITableViewDataSource, UISearchBarDelegate, CallParticipantServiceDelegate, SpacesPickerDelegate, AlertMessageViewDelegate>
-
-@property (weak, nonatomic) IBOutlet UITableView *contactsTableView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *contactsTableViewBottomConstraint;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *selectedMembersViewHeightConstraint;
-
-@property (nonatomic) UIBarButtonItem *addBarButtonItem;
+@property (nonatomic) UIImageView *spaceAvatarImageView;
+@property (nonatomic) UILabel *spaceAvatarLabel;
 @property (nonatomic) UIBarButtonItem *cancelBarButtonItem;
 @property (nonatomic) UISearchController *searchController;
 
 @property (nonatomic) TLSpace *space;
-@property (nonatomic) UISpace *uiSpace;
 @property (nonatomic) NSMutableArray *uiContacts;
 @property (nonatomic) NSMutableArray *uiSelectedContacts;
 @property (nonatomic) BOOL hasSpaceSection;
@@ -148,7 +157,13 @@ static const int CONTACTS_VIEW_SECTION = 2;
     self.keyboardHidden = NO;
     NSDictionary *info = [notification userInfo];
     CGSize keyboardSize = [[info objectForKey:UIKeyboardFrameEndUserInfoKey] CGRectValue].size;
-    self.contactsTableViewBottomConstraint.constant = keyboardSize.height;
+    CGFloat value = self.view.frame.size.height - [[info objectForKey:UIKeyboardFrameEndUserInfoKey] CGRectValue].origin.y;
+    self.bottomViewBottomConstraint.constant = value;
+    [self updateBottomHeight];
+    
+    if ([self.twinmeApplication getDefaultKeyboardHeight] != keyboardSize.height) {
+        [self.twinmeApplication setDefaultKeyboardHeight:keyboardSize.height];
+    }
 }
 
 - (void)keyboardWillHide:(NSNotification *)notification {
@@ -156,15 +171,24 @@ static const int CONTACTS_VIEW_SECTION = 2;
     
     self.keyboardHidden = YES;
     
-    self.contactsTableViewBottomConstraint.constant = 0;
+    UIWindow *window = [self currentWindow];
+    CGFloat safeAreaInset;
+    if (window) {
+        safeAreaInset = window.safeAreaInsets.bottom;
+    } else {
+        safeAreaInset = self.view.safeAreaInsets.bottom;
+    }
+    
+    self.bottomViewBottomConstraint.constant  = 0;
+    [self updateBottomHeight];
 }
 
 - (void)keyboardWillChangeFrame:(NSNotification *)notification {
     DDLogVerbose(@"%@ keyboardWillChangeFrame: %@", LOG_TAG, notification);
     
     NSDictionary *info = [notification userInfo];
-    CGSize keyboardSize = [[info objectForKey:UIKeyboardFrameEndUserInfoKey] CGRectValue].size;
-    self.contactsTableViewBottomConstraint.constant = keyboardSize.height;
+    CGFloat bottomViewHeight = self.uiSelectedContacts.count > 0 ? self.bottomViewHeightConstraint.constant + self.bottomViewBottomConstraint.constant : 0;
+    self.tableViewBottomConstraint.constant = self.view.frame.size.height - [[info objectForKey:UIKeyboardFrameEndUserInfoKey] CGRectValue].origin.y - bottomViewHeight;
 }
 
 #pragma mark - AcceptInvitationServiceDelegate
@@ -178,16 +202,16 @@ static const int CONTACTS_VIEW_SECTION = 2;
     }
     
     self.refreshTableScheduled = NO;
-    [self.contactsTableView reloadData];
+    [self.selectedCollectionView reloadData];
+    [self updateBottomHeight];
+    [self.tableView reloadData];
 }
 
 - (void)updateWithSpace:(nonnull TLSpace *)space {
     DDLogVerbose(@"%@ updateWithSpace: %@", LOG_TAG, space);
     
     self.space = space;
-    self.uiSpace = [self createUISpaceWithSpace:self.space service:self.callParticipantService withRefresh:^(void) {
-        [self refreshTable];
-    }];
+    [self updateBarButtonItem:space];
 }
 
 - (void)updateUIContact:(nonnull TLContact *)contact avatar:(nullable UIImage *)avatar {
@@ -244,7 +268,8 @@ static const int CONTACTS_VIEW_SECTION = 2;
         self.refreshTableScheduled = YES;
         dispatch_async(dispatch_get_main_queue(), ^{
             self.refreshTableScheduled = NO;
-            [self.contactsTableView reloadData];
+            [self.selectedCollectionView reloadData];
+            [self.tableView reloadData];
         });
     }
 }
@@ -274,51 +299,21 @@ static const int CONTACTS_VIEW_SECTION = 2;
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
     DDLogVerbose(@"%@ numberOfSectionsInTableView: %@", LOG_TAG, tableView);
     
-    return SECTION_COUNT;
+    return 1;
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ numberOfRowsInSection: %ld", LOG_TAG, tableView, (long)section);
-    
-    if (section == SPACE_SECTION) {
-        if (self.hasSpaceSection) {
-            return 1;
-        } else {
-            return 0;
-        }
-    } else if (section == SELECTED_CONTACTS_VIEW_SECTION) {
-        return 1;
-    }
     
     return self.uiContacts.count;
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
     
-    if (indexPath.section == SPACE_SECTION) {
-        return DESIGN_SPACE_CELL_HEIGHT * Design.HEIGHT_RATIO;
-    } else if (indexPath.section == SELECTED_CONTACTS_VIEW_SECTION && self.uiSelectedContacts.count > 0) {
-        return DESIGN_SELECTED_CONTACTS_HEIGHT * Design.HEIGHT_RATIO;
-    } else if (indexPath.section == CONTACTS_VIEW_SECTION) {
-        return Design.CELL_HEIGHT;
-    }
-    
-    return CGFLOAT_MIN;
+    return Design.CELL_HEIGHT;
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
-    
-    if (section == SPACE_SECTION) {
-        return CGFLOAT_MIN;
-    } else if (section == SELECTED_CONTACTS_VIEW_SECTION) {
-        if (self.hasSpaceSection && self.uiSelectedContacts.count > 0) {
-            return DESIGN_TABLE_VIEW_TOP * Design.HEIGHT_RATIO;
-        } else {
-            return CGFLOAT_MIN;
-        }
-    } else if (section == CONTACTS_VIEW_SECTION && (self.uiSelectedContacts.count > 0 || self.hasSpaceSection)) {
-        return DESIGN_TABLE_VIEW_TOP * Design.HEIGHT_RATIO;
-    }
     
     return CGFLOAT_MIN;
 }
@@ -326,49 +321,29 @@ static const int CONTACTS_VIEW_SECTION = 2;
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     DDLogVerbose(@"%@ tableView: %@ cellForRowAtIndexPath: %@", LOG_TAG, tableView, indexPath);
     
-    if (indexPath.section == SPACE_SECTION) {
-        ChangeSpaceCell *changeSpaceCell = (ChangeSpaceCell *)[tableView dequeueReusableCellWithIdentifier:CHANGE_SPACE_CELL_IDENTIFIER];
-        if (!changeSpaceCell) {
-            changeSpaceCell = [[ChangeSpaceCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:CHANGE_SPACE_CELL_IDENTIFIER];
-        }
-
-        [changeSpaceCell bindWithSpace:self.uiSpace];
-        
-        return changeSpaceCell;
-    } else if (indexPath.section == CONTACTS_VIEW_SECTION) {
-        AddGroupMemberCell *addGroupMemberCell = (AddGroupMemberCell *)[tableView dequeueReusableCellWithIdentifier:ADD_GROUP_MEMBER_CELL_IDENTIFIER];
-        if (!addGroupMemberCell) {
-            addGroupMemberCell = [[AddGroupMemberCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:ADD_GROUP_MEMBER_CELL_IDENTIFIER];
-        }
-        
-        UIContact *uiContact = self.uiContacts[indexPath.row];
-        
-        BOOL hideSeparator = indexPath.row + 1 == self.uiContacts.count ? YES : NO;
-        [addGroupMemberCell bindWithName:uiContact.name avatar:uiContact.avatar isCertified:uiContact.isCertified hideSeparator:hideSeparator];
-        if ([self isSelectedContact:uiContact]) {
-            [addGroupMemberCell setChecked:YES];
-        } else {
-            [addGroupMemberCell setChecked:NO];
-        }
-        
-        TLContact *contact = (TLContact *)uiContact.contact;
-        if ([self.participantsUUID containsObject:contact.peerTwincodeOutboundId]) {
-            [addGroupMemberCell setSelectable:NO];
-        } else {
-            [addGroupMemberCell setSelectable:YES];
-        }
-        
-        return addGroupMemberCell;
-    } else {
-        SelectedMembersCell *selectedMemberCell = (SelectedMembersCell *)[tableView dequeueReusableCellWithIdentifier:SELECTED_CONTACTS_CELL_IDENTIFIER];
-        if (!selectedMemberCell) {
-            selectedMemberCell = [[SelectedMembersCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:SELECTED_CONTACTS_CELL_IDENTIFIER];
-        }
-        
-        [selectedMemberCell bindWithMembers:self.uiSelectedContacts fromCreateGroup:NO adminAvatar:nil];
-        
-        return selectedMemberCell;
+    AddGroupMemberCell *addGroupMemberCell = (AddGroupMemberCell *)[tableView dequeueReusableCellWithIdentifier:ADD_GROUP_MEMBER_CELL_IDENTIFIER];
+    if (!addGroupMemberCell) {
+        addGroupMemberCell = [[AddGroupMemberCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:ADD_GROUP_MEMBER_CELL_IDENTIFIER];
     }
+    
+    UIContact *uiContact = self.uiContacts[indexPath.row];
+    
+    BOOL hideSeparator = indexPath.row + 1 == self.uiContacts.count ? YES : NO;
+    [addGroupMemberCell bindWithName:uiContact.name avatar:uiContact.avatar isCertified:uiContact.isCertified hideSeparator:hideSeparator];
+    if ([self isSelectedContact:uiContact]) {
+        [addGroupMemberCell setChecked:YES];
+    } else {
+        [addGroupMemberCell setChecked:NO];
+    }
+    
+    TLContact *contact = (TLContact *)uiContact.contact;
+    if ([self.participantsUUID containsObject:contact.peerTwincodeOutboundId]) {
+        [addGroupMemberCell setSelectable:NO];
+    } else {
+        [addGroupMemberCell setSelectable:YES];
+    }
+    
+    return addGroupMemberCell;
 }
 
 #pragma mark - UITableViewDelegate
@@ -376,51 +351,77 @@ static const int CONTACTS_VIEW_SECTION = 2;
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     DDLogVerbose(@"%@ tableView: %@ didSelectRowAtIndexPath: %@", LOG_TAG, tableView, indexPath);
     
-    if (indexPath.section == SPACE_SECTION) {
-        SpacesViewController *spacesViewController = [[UIStoryboard storyboardWithName:@"Space" bundle:nil] instantiateViewControllerWithIdentifier:@"SpacesViewController"];
-        spacesViewController.pickerMode = YES;
-        spacesViewController.spacesPickerDelegate = self;
-        TwinmeNavigationController *navigationController = [[TwinmeNavigationController alloc] initWithRootViewController:spacesViewController];
-        [self.navigationController presentViewController:navigationController animated:YES completion:nil];
-    } else  if (indexPath.section == CONTACTS_VIEW_SECTION) {
-        [self.contactsTableView deselectRowAtIndexPath:indexPath animated:YES];
-        
-        UIContact *selectContact = [self.uiContacts objectAtIndex:indexPath.row];
-        TLContact *contact = (TLContact *)selectContact.contact;
-        if ([self.participantsUUID containsObject:contact.peerTwincodeOutboundId]) {
-            return;
-        }
+    [self.tableView deselectRowAtIndexPath:indexPath animated:YES];
+    
+    UIContact *selectContact = [self.uiContacts objectAtIndex:indexPath.row];
+    TLContact *contact = (TLContact *)selectContact.contact;
+    if ([self.participantsUUID containsObject:contact.peerTwincodeOutboundId]) {
+        return;
+    }
 
-        AddGroupMemberCell *addGroupMemberCell = [self.contactsTableView cellForRowAtIndexPath:indexPath];
-        SelectedMembersCell *selectedMemberCell = [self.contactsTableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:SELECTED_CONTACTS_VIEW_SECTION]];
-        
-        NSInteger indexContact = [self indexForSelectedContact:selectContact];
-        if (indexContact != -1) {
-            NSIndexPath *deletedIndexPath = [NSIndexPath indexPathForItem:indexContact inSection:0];
-            [self.uiSelectedContacts removeObjectAtIndex:indexContact];
-            [selectedMemberCell.membersCollectionView deleteItemsAtIndexPaths:@[deletedIndexPath]];
-            [addGroupMemberCell setChecked:NO];
-        } else {
-            NSMutableArray *selectedContacts = [self getNewSelectedContacts];
-            NSUInteger countParticipants = self.participantsUUID.count + selectedContacts.count + 1;
-            if (countParticipants >= self.maxMemberCount && self.maxMemberCount != 0) {
-                AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
-                alertMessageView.alertMessageViewDelegate = self;
-                [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:[NSString stringWithFormat:TwinmeLocalizedString(@"call_view_max_participant_message", nil), self.maxMemberCount]];
-                [self.navigationController.view addSubview:alertMessageView];
-                [alertMessageView showAlertView];
-            } else {
-                [self.uiSelectedContacts addObject:selectContact];
-                NSIndexPath *insertedIndexPath = [NSIndexPath indexPathForItem:self.uiSelectedContacts.count - 1 inSection:0];
-                [selectedMemberCell.membersCollectionView insertItemsAtIndexPaths:@[insertedIndexPath]];
-                [selectedMemberCell.membersCollectionView scrollToItemAtIndexPath:insertedIndexPath atScrollPosition:UICollectionViewScrollPositionRight animated:YES];
-                [addGroupMemberCell setChecked:YES];
-            }
-        }
-        
-        [self updateSelectedContactView];
+    AddGroupMemberCell *addGroupMemberCell = [self.tableView cellForRowAtIndexPath:indexPath];
+    NSInteger indexContact = [self indexForSelectedContact:selectContact];
+    if (indexContact != -1) {
+        NSIndexPath *deletedIndexPath = [NSIndexPath indexPathForItem:indexContact inSection:0];
+        [self.uiSelectedContacts removeObjectAtIndex:indexContact];
+        [self.selectedCollectionView deleteItemsAtIndexPaths:@[deletedIndexPath]];
+        [addGroupMemberCell setChecked:NO];
+    } else {
+        [self.uiSelectedContacts addObject:selectContact];
+        NSIndexPath *insertedIndexPath = [NSIndexPath indexPathForItem:self.uiSelectedContacts.count - 1 inSection:0];
+        [self.selectedCollectionView insertItemsAtIndexPaths:@[insertedIndexPath]];
+        [self.selectedCollectionView scrollToItemAtIndexPath:insertedIndexPath atScrollPosition:UICollectionViewScrollPositionRight animated:YES];
+        [addGroupMemberCell setChecked:YES];
     }
     
+    [self updateBottomHeight];
+    
+    [self.tableView reloadData];
+}
+
+#pragma mark - UICollectionViewDataSource
+
+- (NSInteger)numberOfSectionsInCollectionView:(UICollectionView *)collectionView {
+    DDLogVerbose(@"%@ numberOfSectionsInCollectionView: %@", LOG_TAG, collectionView);
+    
+    return 1;
+}
+
+- (NSInteger)collectionView:(UICollectionView *)collectionView numberOfItemsInSection:(NSInteger)section {
+    DDLogVerbose(@"%@ collectionView: %@ numberOfItemsInSection: %ld", LOG_TAG, collectionView, (long)section);
+    
+    return self.uiSelectedContacts.count;
+}
+
+- (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout sizeForItemAtIndexPath:(NSIndexPath *)indexPath {
+    DDLogVerbose(@"%@ collectionView: %@ layout: %@ sizeForItemAtIndexPath: %@", LOG_TAG, collectionView, collectionViewLayout, indexPath);
+    
+    CGFloat heightCell = DESIGN_COLLECTION_CELL_HEIGHT * Design.HEIGHT_RATIO;
+    return CGSizeMake(heightCell, heightCell);
+}
+
+- (CGFloat)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout minimumLineSpacingForSectionAtIndex:(NSInteger)section {
+    DDLogVerbose(@"%@ collectionView: %@ layout: %@ minimumLineSpacingForSectionAtIndex: %ld", LOG_TAG, collectionView, collectionViewLayout, (long)section);
+    
+    return 0;
+}
+
+- (CGSize)collectionView:(UICollectionView *)collectionView layout:(nonnull UICollectionViewLayout *)collectionViewLayout referenceSizeForHeaderInSection:(NSInteger)section {
+    DDLogVerbose(@"%@ collectionView: %@ layout: %@ referenceSizeForHeaderInSection: %ld", LOG_TAG, collectionView, collectionViewLayout, (long)section);
+    
+    return CGSizeMake(0, 0);
+}
+
+- (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(nonnull NSIndexPath *)indexPath {
+    DDLogVerbose(@"%@ collectionView: %@ cellForItemAtIndexPath: %@", LOG_TAG, collectionView, indexPath);
+    
+    SelectedGroupMemberCell *groupMemberCell = [collectionView dequeueReusableCellWithReuseIdentifier:SELECTED_GROUP_MEMBER_CELL_IDENTIFIER forIndexPath:indexPath];
+    
+    UIContact *uiMember = self.uiSelectedContacts[indexPath.row];
+    UIImage *avatar = uiMember.avatar;
+    [groupMemberCell bindWithAvatar:avatar];
+
+    return groupMemberCell;
 }
 
 #pragma mark - AlertMessageViewDelegate
@@ -446,6 +447,8 @@ static const int CONTACTS_VIEW_SECTION = 2;
     
     [self.uiContacts removeAllObjects];
     [self.uiSelectedContacts removeAllObjects];
+    [self.selectedCollectionView reloadData];
+    [self updateBottomHeight];
     [self updateWithSpace:space];
     [self.callParticipantService getContacts:self.space];
 }
@@ -461,48 +464,104 @@ static const int CONTACTS_VIEW_SECTION = 2;
     [self setNavigationTitle:TwinmeLocalizedString(@"add_call_participant_view_title", nil)];
     
     self.cancelBarButtonItem = [[UIBarButtonItem alloc]initWithTitle:TwinmeLocalizedString(@"application_cancel", nil) style:UIBarButtonItemStylePlain target:self action:@selector(handleCancelTapGesture:)];
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor colorWithWhite:1.0 alpha:0.5]} forState:UIControlStateDisabled];
     self.navigationItem.leftBarButtonItem = self.cancelBarButtonItem;
     
-    self.addBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:TwinmeLocalizedString(@"application_ok", nil) style:UIBarButtonItemStylePlain target:self action:@selector(handleSaveTapGesture:)];
-    [self.addBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
-    [self.addBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor colorWithWhite:1.0 alpha:0.5]} forState:UIControlStateDisabled];
-    self.addBarButtonItem.enabled = NO;
+    if (self.hasSpaceSection) {
+        CGFloat customRightViewWidth = DESIGN_RIGHT_BUTTON_WIDTH * Design.WIDTH_RATIO;
+        UIView *customRightView = [[UIView alloc]initWithFrame:CGRectMake(0, 0, customRightViewWidth, DESIGN_RIGHT_BUTTON_HEIGHT)];
+        customRightView.userInteractionEnabled = YES;
+        UITapGestureRecognizer *avatarGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleSpaceTapGesture:)];
+        [customRightView addGestureRecognizer:avatarGestureRecognizer];
+        customRightView.isAccessibilityElement = YES;
+        
+        self.spaceAvatarImageView = [[UIImageView alloc]initWithFrame:CGRectMake(0, 0, DESIGN_AVATAR_HEIGHT, DESIGN_AVATAR_HEIGHT)];
+        self.spaceAvatarImageView.clipsToBounds = YES;
+        self.spaceAvatarImageView.userInteractionEnabled = YES;
+        self.spaceAvatarImageView.layer.cornerRadius = Design.SPACE_RADIUS_RATIO * DESIGN_AVATAR_HEIGHT;
+        [customRightView addSubview:self.spaceAvatarImageView];
+        self.spaceAvatarImageView.center = CGPointMake(customRightView.frame.size.width * 0.5, customRightView.frame.size.height * 0.5);
+        
+        self.spaceAvatarLabel = [[UILabel alloc]initWithFrame:CGRectMake(0, 0, DESIGN_AVATAR_HEIGHT, DESIGN_AVATAR_HEIGHT)];
+        self.spaceAvatarLabel.textColor = [UIColor whiteColor];
+        self.spaceAvatarLabel.font = Design.FONT_BOLD36;
+        self.spaceAvatarLabel.textAlignment = NSTextAlignmentCenter;
+        [customRightView addSubview:self.spaceAvatarLabel];
+        self.spaceAvatarLabel.center = CGPointMake(customRightView.frame.size.width * 0.5, customRightView.frame.size.height * 0.5);
+        
+        UIBarButtonItem *rightBarButtonItem = [[UIBarButtonItem alloc]initWithCustomView:customRightView];
+        if (@available(iOS 26.0, *)) {
+            rightBarButtonItem.hidesSharedBackground = YES;
+        }
+        self.navigationItem.rightBarButtonItem = rightBarButtonItem;
+        
+        [self updateBarButtonItem:self.currentSpace];
+    }
     
-    self.navigationItem.rightBarButtonItem = self.addBarButtonItem;
-    self.navigationItem.hidesSearchBarWhenScrolling = NO;
-    
-    self.searchController = [[UISearchController alloc] initWithSearchResultsController:nil];
+    self.searchController = [[UISearchController alloc]initWithSearchResultsController:nil];
+    self.searchController.searchBar.delegate = self;
+    self.searchController.searchBar.searchBarStyle = UISearchBarStyleProminent;
     self.searchController.obscuresBackgroundDuringPresentation = NO;
     self.searchController.searchBar.placeholder = TwinmeLocalizedString(@"application_search_hint", nil);
-    
-    UISearchBar *contactSearchBar = self.searchController.searchBar;
-    contactSearchBar.barStyle = UIBarStyleDefault;
-    contactSearchBar.searchBarStyle = UISearchBarStyleProminent;
-    contactSearchBar.translucent = NO;
-    contactSearchBar.barTintColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
-    contactSearchBar.tintColor = [UIColor whiteColor];
-    contactSearchBar.placeholder = TwinmeLocalizedString(@"application_search_hint", nil);
-    contactSearchBar.backgroundImage = [UIImage new];
-    contactSearchBar.backgroundColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
-    contactSearchBar.delegate = self;
-    
     self.searchController.searchBar.backgroundColor = [UIColor clearColor];
-    self.searchController.searchBar.searchTextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.searchController.searchBar.searchTextField.tintColor = [UIColor darkGrayColor];
     self.searchController.searchBar.translucent = NO;
+    self.navigationItem.hidesSearchBarWhenScrolling = NO;
     self.navigationItem.searchController = self.searchController;
     
-    self.contactsTableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
-    self.contactsTableView.delegate = self;
-    self.contactsTableView.dataSource = self;
-    self.contactsTableView.sectionHeaderHeight = 0;
-    self.contactsTableView.sectionFooterHeight = 0;
+    if (@available(iOS 26.0, *)) {
+        self.navigationItem.searchBarPlacementAllowsToolbarIntegration = NO;
+    }
     
-    [self.contactsTableView registerNib:[UINib nibWithNibName:@"AddGroupMemberCell" bundle:nil] forCellReuseIdentifier:ADD_GROUP_MEMBER_CELL_IDENTIFIER];
-    [self.contactsTableView registerNib:[UINib nibWithNibName:@"SelectedMembersCell" bundle:nil] forCellReuseIdentifier:SELECTED_CONTACTS_CELL_IDENTIFIER];
-    [self.contactsTableView registerNib:[UINib nibWithNibName:@"ChangeSpaceCell" bundle:nil] forCellReuseIdentifier:CHANGE_SPACE_CELL_IDENTIFIER];
+    self.tableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
+    self.tableView.delegate = self;
+    self.tableView.dataSource = self;
+    self.tableView.sectionHeaderHeight = 0;
+    self.tableView.sectionFooterHeight = 0;
+    
+    [self.tableView registerNib:[UINib nibWithNibName:@"AddGroupMemberCell" bundle:nil] forCellReuseIdentifier:ADD_GROUP_MEMBER_CELL_IDENTIFIER];
+    
+    self.selectedCollectionViewTopConstraint.constant *= Design.HEIGHT_RATIO;
+    self.selectedCollectionViewHeightConstraint.constant = DESIGN_COLLECTION_CELL_HEIGHT * Design.HEIGHT_RATIO;
+    
+    UICollectionViewFlowLayout* viewFlowLayout = [[UICollectionViewFlowLayout alloc] init];
+    [viewFlowLayout setScrollDirection:UICollectionViewScrollDirectionHorizontal];
+    [viewFlowLayout setMinimumInteritemSpacing:0];
+    [viewFlowLayout setMinimumLineSpacing:0];
+    CGFloat heightCell = DESIGN_COLLECTION_CELL_HEIGHT * Design.HEIGHT_RATIO;
+    [viewFlowLayout setItemSize:CGSizeMake(heightCell, heightCell)];
+    
+    [self.selectedCollectionView setCollectionViewLayout:viewFlowLayout];
+    self.selectedCollectionView.dataSource = self;
+    self.selectedCollectionView.backgroundColor = Design.WHITE_COLOR;
+    [self.selectedCollectionView registerNib:[UINib nibWithNibName:@"SelectedGroupMemberCell" bundle:nil] forCellWithReuseIdentifier:SELECTED_GROUP_MEMBER_CELL_IDENTIFIER];
+    
+    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
+    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
+    
+    self.bottomViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.bottomViewBottomConstraint.constant = 0;
+
+    self.bottomView.backgroundColor = Design.WHITE_COLOR;
+    self.bottomView.hidden = YES;
+    
+    self.addViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
+    self.addViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
+    self.addViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    
+    self.addView.backgroundColor = Design.MAIN_COLOR;
+    self.addView.clipsToBounds = YES;
+    self.addView.layer.cornerRadius =  self.addViewHeightConstraint.constant * 0.5f;
+    self.addView.accessibilityLabel = TwinmeLocalizedString(@"application_ok", nil);
+    self.addView.isAccessibilityElement = YES;
+    [self.addView addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleSaveTapGesture:)]];
+    
+    self.addLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
+    self.addLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
+    
+    self.addLabel.font = Design.FONT_BOLD36;
+    self.addLabel.textColor = [UIColor whiteColor];
+    self.addLabel.text = TwinmeLocalizedString(@"application_ok", nil);
 }
 
 - (void)finish {
@@ -513,7 +572,32 @@ static const int CONTACTS_VIEW_SECTION = 2;
         self.callParticipantService = nil;
     }
     
-    [self dismissViewControllerAnimated:YES completion:nil];
+    [self.navigationController dismissViewControllerAnimated:YES completion:nil];
+}
+
+- (void)updateBarButtonItem:(nonnull TLSpace *)space {
+    DDLogVerbose(@"%@ updateBarButtonItem", LOG_TAG);
+    
+    if (space.avatarId) {
+        self.spaceAvatarLabel.hidden = YES;
+        self.spaceAvatarImageView.layer.borderColor = [UIColor clearColor].CGColor;
+        self.spaceAvatarImageView.layer.borderWidth = 0.0;
+        [self.callParticipantService getImageWithSpace:space withBlock:^(UIImage *image) {
+            self.spaceAvatarImageView.image = image;
+        }];
+    } else {
+        self.spaceAvatarImageView.image = nil;
+        self.spaceAvatarLabel.hidden = NO;
+        self.spaceAvatarImageView.layer.borderColor = [UIColor whiteColor].CGColor;
+        self.spaceAvatarImageView.layer.borderWidth = 1.0;
+        if (space.settings.style) {
+            self.spaceAvatarImageView.backgroundColor = [UIColor colorWithHexString:space.settings.style alpha:1.0];
+        } else {
+            self.spaceAvatarImageView.backgroundColor = Design.MAIN_COLOR;
+        }
+        
+        self.spaceAvatarLabel.text = [NSString firstCharacter:space.settings.name];
+    }
 }
 
 - (void)handleCancelTapGesture:(UIButton *)sender {
@@ -532,17 +616,37 @@ static const int CONTACTS_VIEW_SECTION = 2;
     }
 }
 
-- (void)updateSelectedContactView {
-    DDLogVerbose(@"%@ updateSelectedContactView", LOG_TAG);
+- (void)handleSpaceTapGesture:(UITapGestureRecognizer *)sender {
+    DDLogVerbose(@"%@ handleSpaceTapGesture: %@", LOG_TAG, sender);
     
-    NSMutableArray *selectedContacts = [self getNewSelectedContacts];
-    if (selectedContacts.count > 0) {
-        self.addBarButtonItem.enabled = YES;
+    if (sender.state == UIGestureRecognizerStateEnded) {
+        [self hapticFeedBack:UIImpactFeedbackStyleMedium];
+        
+        SpacesViewController *spacesViewController = [[UIStoryboard storyboardWithName:@"Space" bundle:nil] instantiateViewControllerWithIdentifier:@"SpacesViewController"];
+        spacesViewController.pickerMode = YES;
+        spacesViewController.spacesPickerDelegate = self;
+        TwinmeNavigationController *navigationController = [[TwinmeNavigationController alloc] initWithRootViewController:spacesViewController];
+        [self presentViewController:navigationController animated:YES completion:nil];
+    }
+}
+    
+- (void)updateBottomHeight {
+    DDLogVerbose(@"%@ updateBottomHeight", LOG_TAG);
+    
+    UIWindow *window = [self currentWindow];
+    CGFloat safeAreaInset;
+    if (window) {
+        safeAreaInset = window.safeAreaInsets.bottom;
     } else {
-        self.addBarButtonItem.enabled = NO;
+        safeAreaInset = self.view.safeAreaInsets.bottom;
     }
     
-    [self.contactsTableView reloadSections:[NSIndexSet indexSetWithIndex:SELECTED_CONTACTS_VIEW_SECTION] withRowAnimation:UITableViewRowAnimationNone];
+    CGFloat selectedContactsHeight = self.selectedCollectionViewTopConstraint.constant + self.selectedCollectionViewHeightConstraint.constant + (self.keyboardHidden ? safeAreaInset : 0);
+    CGFloat bottomViewHeight = MAX(selectedContactsHeight, self.addViewHeightConstraint.constant);
+    
+    self.bottomViewHeightConstraint.constant = bottomViewHeight;
+    self.bottomView.hidden = self.uiSelectedContacts.count == 0;
+    self.tableViewBottomConstraint.constant = self.bottomView.hidden ? 0 : bottomViewHeight + self.bottomViewBottomConstraint.constant;
 }
 
 - (BOOL)isSelectedContact:(UIContact *)contact {
@@ -588,13 +692,7 @@ static const int CONTACTS_VIEW_SECTION = 2;
 - (void)updateFont {
     DDLogVerbose(@"%@ updateFont", LOG_TAG);
     
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor colorWithWhite:1.0 alpha:0.5]} forState:UIControlStateDisabled];
-    
-    [self.addBarButtonItem setTitleTextAttributes:@{NSFontAttributeName:Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
-    [self.addBarButtonItem setTitleTextAttributes:@{NSFontAttributeName:Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor colorWithWhite:1.0 alpha:0.5]} forState:UIControlStateDisabled];
-    
-    [self.contactsTableView reloadData];
+    [self.tableView reloadData];
 }
 
 - (void)updateColor {
@@ -602,10 +700,10 @@ static const int CONTACTS_VIEW_SECTION = 2;
     
     self.searchController.searchBar.barTintColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
     self.view.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
-    self.contactsTableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
+    self.tableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
     
     self.searchController.searchBar.backgroundColor = [UIColor clearColor];
-    self.searchController.searchBar.searchTextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.searchController.searchBar.searchTextField.tintColor = Design.FONT_COLOR_DEFAULT;
     self.searchController.searchBar.searchTextField.textColor = Design.FONT_COLOR_DEFAULT;
     

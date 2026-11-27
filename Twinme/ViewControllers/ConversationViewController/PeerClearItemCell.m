@@ -14,12 +14,12 @@
 
 #import <Utils/NSString+Utils.h>
 
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 #import <TwinmeCommon/Design.h>
-#import "PeerClearItem.h"
+#import <TwinmeCommon/UIColor+Hex.h>
 
-#import "UIColor+Hex.h"
+#import "PeerClearItem.h"
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;

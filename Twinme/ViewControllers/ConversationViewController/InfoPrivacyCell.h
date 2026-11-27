@@ -6,7 +6,7 @@
  *   Phetsana Phommarinh (pphommarinh@skyrock.com)
  */
 
-#import "ItemCell.h"
+#import <TwinmeCommon/ItemCell.h>
 
 //
 // Interface: InfoPrivacyCell

@@ -15,7 +15,7 @@
 #import <Twinme/TLGroup.h>
 
 #import "ShareFilesViewController.h"
-#import "UIContact.h"
+#import <TwinmeCommon/UIContact.h>
 #import "UIPreviewInfo.h"
 #import "UIPreviewFile.h"
 #import "UIPreviewMedia.h"

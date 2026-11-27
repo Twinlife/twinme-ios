@@ -9,18 +9,14 @@
  */
 
 #import <CocoaLumberjack.h>
-#include <notify.h>
 
-#import <PushKit/PushKit.h>
 #import <UserNotifications/UserNotifications.h>
-#import <AudioToolbox/AudioToolbox.h>
 
 #import <WebRTC/RTCLogging.h>
 #import <WebRTC/RTCSSLAdapter.h>
 
 #import <Twinlife/TLTwinlife.h>
 #import <Twinlife/TLManagementService.h>
-#import <Twinlife/TLPeerConnectionService.h>
 #import <Twinlife/TLAccountService.h>
 #import <Twinlife/TLConnectivityService.h>
 #import <Twinlife/TLConversationService.h>
@@ -33,7 +29,6 @@
 #import <Twinlife/TLImageService.h>
 #import <Twinlife/TLTwinlifeContext.h>
 #import <Twinlife/TLJobService.h>
-#import <Twinlife/TLPeerConnectionService.h>
 #import <Twinlife/TLPeerCallService.h>
 #import <Twinlife/TLCryptoService.h>
 #import <Twinlife/TLSecureRosterService.h>
@@ -76,6 +71,22 @@ static NSString *APPLICATION_NAME = @"skred";
 
 @class NotificationServicePeerConnectionServiceDelegate;
 @class NotificationServiceConversationServiceDelegate;
+
+//
+// Interface: NotificationServiceExtension
+//
+
+@interface NotificationServiceExtension ()
+
+@property (nonatomic, nullable) UNNotificationRequest *request;
+@property (nonatomic, nullable) UNMutableNotificationContent *notification;
+@property (nonatomic, nullable) void (^contentHandler) (UNNotificationContent * _Nonnull);
+@property int64_t deadline;
+@property BOOL processing;
+
+- (void)unregisterDarwinNotificationCenter;
+
+@end
 
 /**
  * There is only one instance of the NotificationService created when the service extension is created. It creates the Twinlife context,
@@ -195,6 +206,9 @@ static TLEnumSharedConfigIdentifier *shareInvitationModeConfig;
 /// Flush the notifications in readyNotifications and execute their completion handlers.
 - (void)flushNotifications;
 
+/// Remove the notification from every queue once its completion handler has been called.
+- (void)removeNotification:(nonnull NotificationServiceExtension *)notification;
+
 /// Process the notifications that have expired according to the deadline.  By passing a deadline at 0, we force the expiration
 /// of all pending notifications. This is done when we have terminated the P2P connection that triggered the APNs.
 /// In that case, we won't receive anything.
@@ -206,34 +220,34 @@ static TLEnumSharedConfigIdentifier *shareInvitationModeConfig;
 
 - (instancetype)init {
     
-    self = [super initWithName:APPLICATION_NAME applicationVersion:[[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"] serializers:@[[[TLMessageSerializer alloc] init], [[TLTypingSerializer alloc] init], [[TLRoomCommandSerializer alloc] init], [[TLRoomCommandResultSerializer alloc] init]] enableKeepAlive:NO enableSetup:NO enableCaches:NO enableReports:NO enableInvocations:YES enableSpaces:YES refreshBadgeDelay:-1.0];
+    self = [super initWithName:APPLICATION_NAME applicationVersion:[[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"] serializers:@[[[TLMessageSerializer alloc] init], [[TLTypingSerializer alloc] init], [[TLRoomCommandSerializer alloc] init], [[TLRoomCommandResultSerializer alloc] init]] enableKeepAlive:NO enableSetup:NO enableCaches:NO enableReports:NO enableInvocations:YES refreshBadgeDelay:-1.0 modules:nil];
     
     if (self) {
+        self.accountServiceConfiguration.serviceOn = YES;
         // Disable auto registration.
-        self.accountServiceConfiguration.serviceOn = true;
         self.accountServiceConfiguration.defaultAuthenticationAuthority = TLAccountServiceAuthenticationAuthorityUnregistered;
-        self.conversationServiceConfiguration.serviceOn = true;
+        self.conversationServiceConfiguration.serviceOn = YES;
         // We can now enable the conversation scheduler and perform outgoing P2P connection
         // to send pending operations.  This rely heavily on the saving of lastRetryDate and delayPos
         // in the conversation table either by the application itself, or, by the extension.
-        self.conversationServiceConfiguration.enableScheduler = true;
+        self.conversationServiceConfiguration.enableScheduler = YES;
         self.conversationServiceConfiguration.lockIdentifier = 2;
-        self.connectivityServiceConfiguration.serviceOn = true;
-        self.notificationServiceConfiguration.serviceOn = true;
+        self.connectivityServiceConfiguration.serviceOn = YES;
+        self.notificationServiceConfiguration.serviceOn = YES;
         // Don't save the environment in the extension.
-        self.managementServiceConfiguration.saveEnvironment = false;
-        self.peerConnectionServiceConfiguration.serviceOn = true;
-        self.peerConnectionServiceConfiguration.acceptIncomingCalls = true;
+        self.managementServiceConfiguration.saveEnvironment = NO;
+        self.peerConnectionServiceConfiguration.serviceOn = YES;
+        self.peerConnectionServiceConfiguration.acceptIncomingCalls = YES;
         // Disable Audio and Video.
-        self.peerConnectionServiceConfiguration.enableAudioVideo = false;
-        self.repositoryServiceConfiguration.serviceOn = true;
-        self.twincodeFactoryServiceConfiguration.serviceOn = true;
-        self.twincodeInboundServiceConfiguration.serviceOn = true;
-        self.twincodeOutboundServiceConfiguration.serviceOn = true;
-        self.imageServiceConfiguration.serviceOn = true;
-        self.peerCallServiceConfiguration.serviceOn = true;
-        self.cryptoServiceConfiguration.serviceOn = true;
-        self.secureRosterServiceConfiguration.serviceOn = true;
+        self.peerConnectionServiceConfiguration.enableAudioVideo = NO;
+        self.repositoryServiceConfiguration.serviceOn = YES;
+        self.twincodeFactoryServiceConfiguration.serviceOn = YES;
+        self.twincodeInboundServiceConfiguration.serviceOn = YES;
+        self.twincodeOutboundServiceConfiguration.serviceOn = YES;
+        self.imageServiceConfiguration.serviceOn = YES;
+        self.peerCallServiceConfiguration.serviceOn = YES;
+        self.cryptoServiceConfiguration.serviceOn = YES;
+        self.secureRosterServiceConfiguration.serviceOn = YES;
     }
     return self;
 }
@@ -287,7 +301,7 @@ static TLEnumSharedConfigIdentifier *shareInvitationModeConfig;
 
 @property (weak) NotificationService *service;
 
-- (nonnull nonnull instancetype)initWithService:(nonnull NotificationService *)service;
+- (nonnull instancetype)initWithService:(nonnull NotificationService *)service;
 
 @end
 
@@ -608,7 +622,6 @@ static NotificationService *INSTANCE;
                 break;
             }
 
-            case TLPeerConnectionServiceNotificationOperationVideoBell:
             case TLPeerConnectionServiceNotificationOperationVideoCall:
             {
                 [self dispatchNotificationWithBlock:^(NSUUID *notificationId) {
@@ -684,12 +697,26 @@ static NotificationService *INSTANCE;
 - (void)flushExpiringNotifications {
     DDLogVerbose(@"%@ flushExpiringNotifications", LOG_TAG);
 
+    // Take the expired notifications under the lock: sendDefaultNotification removes the notification
+    // from the queues and we must not mutate the array while iterating on it.
+    NSArray<NotificationServiceExtension *> *expiredNotifications;
     @synchronized (self) {
-        for (NotificationServiceExtension *notification in self.expiredNotifications) {
-            [notification sendDefaultNotification];
-        }
-
+        expiredNotifications = [self.expiredNotifications copy];
         [self.expiredNotifications removeAllObjects];
+    }
+
+    for (NotificationServiceExtension *notification in expiredNotifications) {
+        [notification sendDefaultNotification];
+    }
+}
+
+- (void)removeNotification:(nonnull NotificationServiceExtension *)notification {
+    DDLogVerbose(@"%@ removeNotification: %@", LOG_TAG, notification);
+
+    @synchronized (self) {
+        [self.notifications removeObject:notification];
+        [self.readyNotifications removeObject:notification];
+        [self.expiredNotifications removeObject:notification];
     }
 }
 
@@ -774,7 +801,7 @@ static NotificationService *INSTANCE;
 }
 
 - (void)onUpdateAnnotationsWithContact:(id<TLOriginator>)contact conversationId:(NSUUID *)conversationId descriptor:(TLDescriptor *)descriptor annotatingUser:(nonnull TLTwincodeOutbound *)annotatingUser annotations:(nonnull NSSet<TLDescriptorAnnotation *> *)annotations{
-    DDLogVerbose(@"%@ onUpdateDescriptorWithContact: %@ conversationId: %@ descriptor: %@ annotatingUser: %@", LOG_TAG, contact, conversationId, descriptor, annotatingUser);
+    DDLogVerbose(@"%@ onUpdateAnnotationsWithContact: %@ conversationId: %@ descriptor: %@ annotatingUser: %@", LOG_TAG, contact, conversationId, descriptor, annotatingUser);
 
     for (TLDescriptorAnnotation *annotation in annotations) {
         [self dispatchNotificationWithBlock:^(NSUUID *notificationId) {
@@ -813,6 +840,14 @@ static NotificationService *INSTANCE;
     }
 }
 
+- (void)onAuthenticateRequestWithRequest:(TLAuthenticatorRequest *)request {
+    DDLogVerbose(@"%@ onAuthenticateRequestWithRequest: %@", LOG_TAG, request);
+    
+    [self dispatchNotificationWithBlock:^(NSUUID *notificationId) {
+        return [self.notificationTools createNotificationAuthenticatorRequest:request];
+    }];
+}
+
 #pragma mark - Notification support
 
 - (void)touchConversationWithConversation:(id<TLConversation>)conversation type:(SilentNotificationType)type {
@@ -838,7 +873,7 @@ static NotificationService *INSTANCE;
     }
 }
 
-- (void)dispatchNotificationWithBlock:(nullable NotificationInfo * (^)(NSUUID *notificationId))block {
+- (void)dispatchNotificationWithBlock:(nonnull NotificationInfo * _Nullable (^)(NSUUID * _Nullable notificationId))block {
     DDLogVerbose(@"%@ dispatchNotificationWithBlock", LOG_TAG);
 
     // Find a system notification that can be used to get its notification id for the creation
@@ -865,6 +900,9 @@ static NotificationService *INSTANCE;
             @synchronized (self) {
                 notification.processing = NO;
             }
+
+            // The notification was ignored by the expiration while it was processed: re-arm the timeout.
+            [self scheduleTimeout];
         }
         return;
     }
@@ -892,12 +930,12 @@ static NotificationService *INSTANCE;
     UNMutableNotificationContent *notificationContent = [[UNMutableNotificationContent alloc] init];
     notificationId = info.identifier;
     notificationContent.title = info.alertTitle;
-    notificationContent.subtitle = info.alertBody;
+    notificationContent.body = info.alertBody;
     notificationContent.categoryIdentifier = @"NOTIFICATION";
     notificationContent.userInfo = info.userInfo;
     @synchronized (self) {
         self.badgeNumber++;
-        notification.notification.badge = [NSNumber numberWithInteger:self.badgeNumber];
+        notificationContent.badge = [NSNumber numberWithInteger:self.badgeNumber];
     }
     notificationContent.sound = info.alertSound;
     
@@ -965,10 +1003,20 @@ static NotificationService *INSTANCE;
     dispatch_async(dispatch_get_main_queue(), ^{
         @synchronized (self) {
             if (self.notifications.count > 0) {
-                NotificationServiceExtension *first = [self.notifications firstObject];
+                // A notification being processed is moved to the ready queue or put back with
+                // a call to scheduleTimeout by dispatchNotificationWithBlock: don't expire it.
+                NotificationServiceExtension *first = nil;
+                for (NotificationServiceExtension *notification in self.notifications) {
+                    if (!notification.processing) {
+                        first = notification;
+                        break;
+                    }
+                }
 
-                NSDate *d = [NSDate dateWithTimeIntervalSince1970:first.deadline / 1000.0];
-                self.timeoutJob = [self.jobService scheduleWithJob:self deadline:d priority:TLJobPriorityMessage];
+                if (first) {
+                    NSDate *d = [NSDate dateWithTimeIntervalSince1970:first.deadline / 1000.0];
+                    self.timeoutJob = [self.jobService scheduleWithJob:self deadline:d priority:TLJobPriorityMessage];
+                }
 
             } else if (!self.disconnectTimer && [self activeSessionCount] == 0) {
                 // We have no pending notification, there is no P2P session, make sure we disconnect the WebSocket.
@@ -998,6 +1046,12 @@ static NotificationService *INSTANCE;
                 break;
             }
 
+            // The notification content is being updated by dispatchNotificationWithBlock outside of the lock
+            // and it will be moved to the ready queue: it must not be expired at the same time.
+            if (notification.processing) {
+                continue;
+            }
+
             // When sender names are not displayed, keep the notification anonymous.
             if (![self.notificationSettings hasDisplayNotificationSender]) {
                 notification.notification.title = @"";
@@ -1010,11 +1064,6 @@ static NotificationService *INSTANCE;
                     originatorIndex++;
                 } else {
                     originatorIndex = 0;
-                }
-                if ([originator isGroup]) {
-                    notification.groupId = [originator uuid];
-                } else {
-                    notification.contactId = [originator uuid];
                 }
                 notification.notification.title = [originator name];
             } else {
@@ -1131,31 +1180,24 @@ static void darwinNotificationObserver(CFNotificationCenterRef center, void *obs
 - (void)sendDefaultNotification {
     DDLogVerbose(@"%@ sendDefaultNotification", LOG_TAG);
 
-    self.request = nil;
-    if (self.contentHandler) {
-        // If we have the com.apple.developer.usernotifications.filtering entitlement,
-        // we can filter the notification to avoid the annoying message.
-        // This is possible only for iOS >= 13.3 so the issue remains for iOS 13.0 up to 13.2
-        self.contentHandler([[UNNotificationContent alloc] init]);
+    // Leave the notification queues so that a message received later is not dispatched to this
+    // notification whose completion handler was already called.  The content handler is taken under
+    // the service lock because flushNotifications can call it from another thread.
+    NotificationService *notificationService = [NotificationService instance];
+    void (^contentHandler)(UNNotificationContent * _Nonnull);
+    @synchronized (notificationService) {
+        [notificationService removeNotification:self];
+        contentHandler = self.contentHandler;
+        self.contentHandler = nil;
+        self.request = nil;
+        self.notification = nil;
     }
-    self.notification = nil;
 
-    /**
-     * In WWDC 17's Best Practices and What’s New in User Notifications, Teja states:
-     * "     All work should be either about modifying or enhancing this notification. The service extension also doesn't have the power to drop this notification or prevent it from
-     *  being displayed. This notification will get delivered to the device. If instead you want to launch your application in the background and run some additional processing,
-     *  you should send a silent notification. You can also send a silent notification and launch your app in the background and your app can determine whether or not to
-     *  schedule a local notification if you want to present a conditional notification."
-     */
-#if 0
-    if (self.request) {
-        UNUserNotificationCenter *userNotificationCenter = [UNUserNotificationCenter currentNotificationCenter];
-        
-        NSMutableArray *list = [[NSMutableArray alloc] init];
-        [list addObject:self.request.identifier];
-        [userNotificationCenter removeDeliveredNotificationsWithIdentifiers:list];
+    if (contentHandler) {
+        // With the com.apple.developer.usernotifications.filtering entitlement, an empty content
+        // tells iOS to drop the notification instead of displaying the generic message.
+        contentHandler([[UNNotificationContent alloc] init]);
     }
-#endif
 }
 
 @end

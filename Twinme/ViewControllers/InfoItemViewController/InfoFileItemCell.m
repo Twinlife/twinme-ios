@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019-2020 twinlife SA.
+ *  Copyright (c) 2019-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -56,7 +56,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     
     self.iconViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.iconViewLeadingConstraint.constant *= Design.HEIGHT_RATIO;
@@ -111,7 +110,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     self.fileInfoLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.iconView.tintColor = Design.BLACK_COLOR;
 }

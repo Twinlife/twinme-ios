@@ -31,6 +31,7 @@
             <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
             <connections>
                 <outlet property="tableView" destination="ZMq-eR-Pig" id="cE9-nR-3G5"/>
+                <outlet property="tableViewTopConstraint" destination="Q7I-Eg-ve3" id="Paz-J5-A5C"/>
             </connections>
             <point key="canvasLocation" x="83" y="21"/>
         </view>

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2016-2020 twinlife SA.
+ *  Copyright (c) 2016-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -119,6 +119,9 @@ static CGFloat DESIGN_CELL_HEIGHT = 120;
     NotificationSoundSetting* notificationSound = [self.notificationSounds objectAtIndex:indexPath.row];
     
     [cell bindWithName:notificationSound.soundName];
+    [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+    [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+    [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:self.notificationSounds.count - 1];
     
     if ([notificationSound isEqual:selectedNotificationSound]) {
         self.selectedIndexPath = indexPath;

@@ -14,6 +14,6 @@
 
 @interface ReactionCell : UICollectionViewCell
 
-- (void)bindWithReaction:(UIReaction *)uiReaction;
+- (void)bindWithReaction:(UIReaction *)uiReaction selected:(BOOL)selected;
 
 @end

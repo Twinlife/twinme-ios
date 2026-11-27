@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2022 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -23,14 +23,15 @@
 #import "SettingsItemCell.h"
 #import "SettingsInformationCell.h"
 #import "SettingsValueItemCell.h"
-#import <TwinmeCommon/EditSpaceService.h>
 #import "TwinmeSettingsItemCell.h"
-#import <TwinmeCommon/TwinmeNavigationController.h>
 
+#import <TwinmeCommon/AlertView.h>
 #import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/EditSpaceService.h>
+#import <TwinmeCommon/TwinmeNavigationController.h>
+#import <TwinmeCommon/UIColor+Hex.h>
+
 #import "SwitchView.h"
-#import "AlertView.h"
-#import "UIColor+Hex.h"
 #import "SpaceSetting.h"
 
 #if 0
@@ -292,6 +293,9 @@ typedef enum {
         }
         
         [cell bindWithTitle:title subTitle:nil icon:nil stateSwitch:switchState tagSwitch:tag hiddenSwitch:hiddenSwitch disableSwitch:disableSwitch backgroundColor:Design.WHITE_COLOR hiddenSeparator:NO];
+        [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:0];
         
         return cell;
     }

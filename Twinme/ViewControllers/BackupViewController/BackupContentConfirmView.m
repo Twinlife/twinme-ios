@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -11,6 +11,7 @@
 #import "BackupContentConfirmView.h"
 
 #import "BackupContentCell.h"
+#import "SectionHeaderCell.h"
 #import "SettingsInformationCell.h"
 
 #import "UIRestoreItem.h"
@@ -25,7 +26,6 @@
 
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/BackupService.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
 
 #import <Twinlife/TLRestoreContent.h>
 
@@ -37,7 +37,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 
 static NSString *BACKUP_CONTENT_CELL_IDENTIFIER = @"BackupContentCellIdentifier";
 static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCellIdentifier";
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *SECTION_HEADER_CELL_IDENTIFIER = @"SectionHeaderCellIdentifier";
 
 static const CGFloat DESIGN_CONTENT_HEIGHT = 80;
 static const CGFloat DESIGN_INFO_VERTICAL_MARGIN = 10;
@@ -160,14 +160,15 @@ static const CGFloat DESIGN_INFO_HORIZONTAL_MARGIN = 34;
     
     switch ([restoreItem getRestoreItemType]) {
         case UIRestoreItemTypeSection: {
-            SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-            if (!settingsSectionHeaderCell) {
-                settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+            UITableViewCell *reusableCell = [tableView dequeueReusableCellWithIdentifier:SECTION_HEADER_CELL_IDENTIFIER];
+            SectionHeaderCell *sectionHeaderCell = nil;
+            if ([reusableCell isKindOfClass:[SectionHeaderCell class]]) {
+                sectionHeaderCell = (SectionHeaderCell *)reusableCell;
             }
             
-            [settingsSectionHeaderCell bindWithTitle:[restoreItem getText] backgroundColor:Design.POPUP_BACKGROUND_COLOR hideSeparator:NO uppercaseString:YES];
+            [sectionHeaderCell bindWithTitle:[restoreItem getText] backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR uppercaseString:YES];
             
-            return settingsSectionHeaderCell;
+            return sectionHeaderCell;
         }
             
         case UIRestoreItemTypeContent: {
@@ -176,7 +177,7 @@ static const CGFloat DESIGN_INFO_HORIZONTAL_MARGIN = 34;
                 cell = [[BackupContentCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:BACKUP_CONTENT_CELL_IDENTIFIER];
             }
             
-            [cell bind:restoreItem backgroundColor:Design.POPUP_BACKGROUND_COLOR hideSeparator:NO];
+            [cell bind:restoreItem backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR hideSeparator:NO];
             
             return cell;
         }
@@ -211,10 +212,10 @@ static const CGFloat DESIGN_INFO_HORIZONTAL_MARGIN = 34;
     
     self.contentTableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     [self.contentTableView registerNib:[UINib nibWithNibName:@"BackupContentCell" bundle:nil] forCellReuseIdentifier:BACKUP_CONTENT_CELL_IDENTIFIER];
-    [self.contentTableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.contentTableView registerNib:[UINib nibWithNibName:@"SectionHeaderCell" bundle:nil] forCellReuseIdentifier:SECTION_HEADER_CELL_IDENTIFIER];
     [self.contentTableView registerNib:[UINib nibWithNibName:@"SettingsInformationCell" bundle:nil] forCellReuseIdentifier:SETTINGS_INFORMATION_CELL_IDENTIFIER];
     
-    self.contentTableView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.contentTableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.contentTableView.dataSource = self;
     self.contentTableView.scrollEnabled = YES;
     self.contentTableView.rowHeight = roundf(DESIGN_CONTENT_HEIGHT * Design.HEIGHT_RATIO);
@@ -385,7 +386,7 @@ static const CGFloat DESIGN_INFO_HORIZONTAL_MARGIN = 34;
     
     [super updateColor];
     
-    self.contentTableView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.contentTableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
 }
 
 @end

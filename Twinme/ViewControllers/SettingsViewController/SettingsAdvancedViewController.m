@@ -15,7 +15,7 @@
 #import <TwinmeCommon/AbstractTwinmeService.h>
 #import <TwinmeCommon/AbstractTwinmeService+Protected.h>
 #import <TwinmeCommon/Design.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 
 #import <Utils/NSString+Utils.h>
 
@@ -24,6 +24,8 @@
 #import "AddProxyViewController.h"
 #import "ProxyViewController.h"
 #import "DebugSettingsViewController.h"
+#import "AuthenticatorViewController.h"
+#import "InvitationCodeViewController.h"
 
 #import "SettingsItemCell.h"
 #import "SettingsInformationCell.h"
@@ -33,7 +35,7 @@
 #import "SettingsValueItemCell.h"
 
 #import "SwitchView.h"
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertMessageView.h>
 #import "MenuSelectValueView.h"
 #import "UIAppInfo.h"
 
@@ -44,7 +46,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
 static NSString *SETTINGS_CELL_IDENTIFIER = @"SettingsCellIdentifier";
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCellIdentifier";
 static NSString *TWINME_SETTINGS_CELL_IDENTIFIER = @"TwinmeSettingsCellIdentifier";
 static NSString *CONNEXION_STATUS_CELL_IDENTIFIER = @"ConnexionStatusCellIdentifier";
@@ -71,6 +73,7 @@ typedef enum {
     SECTION_PROXIES,
     SECTION_SECURITY,
     SECTION_CONVERSATIONS,
+    SECTION_AUTHENTIFICATION,
     SECTION_DEBUG,
     SECTION_COUNT
 } SettingAdvancedSection;
@@ -198,6 +201,10 @@ static const int MAP_SWITCH_TAG = 2;
 - (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ heightForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
     
+    if (section == SECTION_AUTHENTIFICATION && ![self.twinmeApplication showAuthenticationSection]) {
+        return CGFLOAT_MIN;
+    }
+    
     return Design.SETTING_SECTION_HEIGHT;
 }
 
@@ -209,14 +216,20 @@ static const int MAP_SWITCH_TAG = 2;
 
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ viewForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
+        
+    if (section == SECTION_AUTHENTIFICATION && ![self.twinmeApplication showAuthenticationSection]) {
+        return [[UITableViewHeaderFooterView alloc]init];
+    }
     
-    SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-    if (!settingsSectionHeaderCell) {
-        settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     }
     
     NSString *sectionName = @"";
-    BOOL hideSeparator = YES;
     switch (section) {
         case SECTION_CONNEXION_STATUS:
             sectionName = TwinmeLocalizedString(@"settings_advanced_view_status_connection_title", nil);
@@ -224,7 +237,6 @@ static const int MAP_SWITCH_TAG = 2;
             
         case SECTION_PROXIES:
             sectionName = TwinmeLocalizedString(@"proxy_view_title", nil);
-            hideSeparator = YES;
             break;
             
         case SECTION_SECURITY:
@@ -233,6 +245,10 @@ static const int MAP_SWITCH_TAG = 2;
             
         case SECTION_CONVERSATIONS:
             sectionName = TwinmeLocalizedString(@"conversations_view_title", nil);
+            break;
+            
+        case SECTION_AUTHENTIFICATION:
+            sectionName = TwinmeLocalizedString(@"authenticator_view_authentication_application", nil);
             break;
             
         case SECTION_DEBUG:
@@ -244,9 +260,9 @@ static const int MAP_SWITCH_TAG = 2;
             break;
     }
     
-    [settingsSectionHeaderCell bindWithTitle:sectionName backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:hideSeparator uppercaseString:YES];
+    [settingsSectionHeaderView bindWithTitle:sectionName backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
     
-    return settingsSectionHeaderCell;
+    return settingsSectionHeaderView;
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
@@ -261,6 +277,10 @@ static const int MAP_SWITCH_TAG = 2;
             
         case SECTION_CONVERSATIONS:
             numberOfRowsInSection = 3;
+            break;
+            
+        case SECTION_AUTHENTIFICATION:
+            numberOfRowsInSection = [self.twinmeApplication showAuthenticationSection] ? 2 : 0;
             break;
             
         case SECTION_PROXIES:
@@ -337,6 +357,9 @@ static const int MAP_SWITCH_TAG = 2;
         
         TLProxyDescriptor *currentProxy = [[self.twinmeContext getConnectivityService] currentProxyDescriptor];
         [cell bind:uiAppInfo proxy:currentProxy && currentProxy.isUserProxy ? currentProxy.host : nil];
+        [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPosition:AbstractTableViewCellContainerPositionSingle];
         
         return cell;
     } else if (indexPath.section == SECTION_PROXIES) {
@@ -348,8 +371,10 @@ static const int MAP_SWITCH_TAG = 2;
             
             cell.settingsActionDelegate = self;
                         
-            [cell bindWithTitle:TwinmeLocalizedString(@"proxy_view_enable", nil) subTitle:nil icon:nil stateSwitch:[[self.twinmeContext getConnectivityService] isProxyEnabled] tagSwitch:PROXY_SWITCH_TAG hiddenSwitch:NO disableSwitch:self.proxies.count == 0 backgroundColor:Design.WHITE_COLOR hiddenSeparator:NO];
+            [cell bindWithTitle:TwinmeLocalizedString(@"proxy_view_enable", nil) subTitle:nil icon:nil stateSwitch:[[self.twinmeContext getConnectivityService] isProxyEnabled] tagSwitch:PROXY_SWITCH_TAG hiddenSwitch:NO disableSwitch:self.proxies.count == 0 backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR hiddenSeparator:NO];
             
+            [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            [cell applyContainerPositionForRow:indexPath.row firstRow:1 lastRow:[tableView numberOfRowsInSection:indexPath.section] - 1];
             return cell;
         } else if (indexPath.row == self.proxies.count + 2) {
             TwinmeSettingsItemCell *cell = [tableView dequeueReusableCellWithIdentifier:TWINME_SETTINGS_CELL_IDENTIFIER];
@@ -359,6 +384,9 @@ static const int MAP_SWITCH_TAG = 2;
             
             [cell bindWithTitle:TwinmeLocalizedString(@"proxy_view_add", nil) hiddenAccessory:NO disableSetting:NO color:Design.FONT_COLOR_DEFAULT];
             
+            [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            [cell applyContainerPositionForRow:indexPath.row firstRow:1 lastRow:[tableView numberOfRowsInSection:indexPath.section] - 1];
             return cell;
         } else {
             ProxyCell *cell = [tableView dequeueReusableCellWithIdentifier:PROXY_CELL_IDENTIFIER];
@@ -368,6 +396,9 @@ static const int MAP_SWITCH_TAG = 2;
             
             TLProxyDescriptor *proxyDescriptor = self.proxies[indexPath.row - 2];
             [cell bindWithProxy:proxyDescriptor.proxyDescription showError:proxyDescriptor.proxyStatus != TLConnectionErrorNone hideSeparator:NO];
+            [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            [cell applyContainerPositionForRow:indexPath.row firstRow:1 lastRow:[tableView numberOfRowsInSection:indexPath.section] - 1];
             
             return cell;
         }
@@ -396,7 +427,9 @@ static const int MAP_SWITCH_TAG = 2;
                 break;
         }
         
-        [cell bindWithTitle:TwinmeLocalizedString(@"settings_advanced_view_security_level_title", nil) value:value icon:nil backgroundColor:Design.WHITE_COLOR];
+        [cell bindWithTitle:TwinmeLocalizedString(@"settings_advanced_view_security_level_title", nil) value:value icon:nil backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPositionForRow:indexPath.row firstRow:1 lastRow:1];
         return cell;
         
     } else if (indexPath.section == SECTION_CONVERSATIONS) {
@@ -406,7 +439,7 @@ static const int MAP_SWITCH_TAG = 2;
         }
         
         cell.settingsActionDelegate = self;
-        
+
         NSString *title = @"";
         NSString *subTitle = @"";
         BOOL stateSwitch = NO;
@@ -423,8 +456,10 @@ static const int MAP_SWITCH_TAG = 2;
             tagSwitch = MAP_SWITCH_TAG;
         }
                     
-        [cell bindWithTitle:title subTitle:subTitle icon:nil stateSwitch:stateSwitch tagSwitch:tagSwitch hiddenSwitch:NO disableSwitch:self.twinmeApplication.iceTransportMode == TLPeerConnectionServiceIceTransportModeRelay backgroundColor:Design.WHITE_COLOR hiddenSeparator:NO];
+        [cell bindWithTitle:title subTitle:subTitle icon:nil stateSwitch:stateSwitch tagSwitch:tagSwitch hiddenSwitch:NO disableSwitch:self.twinmeApplication.iceTransportMode == TLPeerConnectionServiceIceTransportModeRelay backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR hiddenSeparator:NO];
         
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPositionForRow:indexPath.row firstRow:1 lastRow:2];
         return cell;
     } else {
         TwinmeSettingsItemCell *cell = [tableView dequeueReusableCellWithIdentifier:TWINME_SETTINGS_CELL_IDENTIFIER];
@@ -432,8 +467,17 @@ static const int MAP_SWITCH_TAG = 2;
             cell = [[TwinmeSettingsItemCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:TWINME_SETTINGS_CELL_IDENTIFIER];
         }
         
-        [cell bindWithTitle:TwinmeLocalizedString(@"settings_advanced_view_developer_settings", nil) hiddenAccessory:NO disableSetting:NO color:Design.FONT_COLOR_DEFAULT];
+        NSString *title = @"";
+        if (indexPath.section == SECTION_DEBUG) {
+            title = TwinmeLocalizedString(@"settings_advanced_view_developer_settings", nil);
+        } else if (indexPath.section == SECTION_AUTHENTIFICATION) {
+            title = indexPath.row == 0 ? TwinmeLocalizedString(@"authenticator_view_paired_sites", nil) : TwinmeLocalizedString(@"invitation_code_view_create_code", nil);
+        }
+        [cell bindWithTitle:title hiddenAccessory:NO disableSetting:NO color:Design.FONT_COLOR_DEFAULT];
         
+        [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:[tableView numberOfRowsInSection:indexPath.section] - 1];
         return cell;
     }
 }
@@ -467,6 +511,15 @@ static const int MAP_SWITCH_TAG = 2;
     } else if (indexPath.section == SECTION_DEBUG) {
         DebugSettingsViewController *debugSettingsViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"DebugSettingsViewController"];
         [self.navigationController pushViewController:debugSettingsViewController animated:YES];
+    } else if (indexPath.section == SECTION_AUTHENTIFICATION) {
+        if (indexPath.row == 0) {
+            AuthenticatorViewController *authenticatorViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"AuthenticatorViewController"];
+            [self.navigationController pushViewController:authenticatorViewController animated:YES];
+        } else if (indexPath.row == 1) {
+            InvitationCodeViewController *invitationCodeViewController = [[UIStoryboard storyboardWithName:@"Contact" bundle:nil] instantiateViewControllerWithIdentifier:@"InvitationCodeViewController"];
+            invitationCodeViewController.authenticatorMode = YES;
+            [self.navigationController pushViewController:invitationCodeViewController animated:YES];
+        }
     }
 }
 
@@ -496,7 +549,7 @@ static const int MAP_SWITCH_TAG = 2;
     self.tableView.rowHeight = UITableViewAutomaticDimension;
     self.tableView.estimatedRowHeight = Design.SETTING_CELL_HEIGHT * Design.HEIGHT_RATIO;
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsItemCell" bundle:nil] forCellReuseIdentifier:SETTINGS_CELL_IDENTIFIER];
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsInformationCell" bundle:nil] forCellReuseIdentifier:SETTINGS_INFORMATION_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"TwinmeSettingsItemCell" bundle:nil] forCellReuseIdentifier:TWINME_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"ConnexionStatusCell" bundle:nil] forCellReuseIdentifier:CONNEXION_STATUS_CELL_IDENTIFIER];
@@ -524,7 +577,7 @@ static const int MAP_SWITCH_TAG = 2;
     
     MenuSelectValueView *menuSelectValueView = [[MenuSelectValueView alloc]init];
     menuSelectValueView.menuSelectValueDelegate = self;
-    [self.tabBarController.view addSubview:menuSelectValueView];
+    [self.navigationController.view addSubview:menuSelectValueView];
     [menuSelectValueView setMenuSelectValueTypeWithType:MenuSelectValueTypeSecurityLevel defaultValue:(int)self.twinmeApplication.iceTransportMode];
     [menuSelectValueView openMenu];
 }
@@ -555,7 +608,7 @@ static const int MAP_SWITCH_TAG = 2;
 
 - (BOOL)isInformationPath:(NSIndexPath *)indexPath {
     
-    if (indexPath.section != SECTION_DEBUG && indexPath.row == 0) {
+    if (indexPath.section != SECTION_DEBUG && indexPath.section != SECTION_AUTHENTIFICATION && indexPath.row == 0) {
         return YES;
     }
     

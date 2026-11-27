@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2016-2025 twinlife SA.
+ *  Copyright (c) 2016-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -41,7 +41,9 @@ static CGFloat DESIGN_INPUT_BAR_MARGIN = 10;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *editImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *editImageView;
 
+@property (strong, nonatomic) UIView *contentView;
 @property (nonatomic) BOOL enable;
+@property (nonatomic) BOOL setupConstraints;
 
 @end
 
@@ -55,12 +57,29 @@ static CGFloat DESIGN_INPUT_BAR_MARGIN = 10;
 
 - (instancetype)init {
     DDLogVerbose(@"%@ init", LOG_TAG);
-    
-    NSArray *objects = [[NSBundle mainBundle] loadNibNamed:@"SendButtonView" owner:self options:nil];
-    self = [objects objectAtIndex:0];
+
+    self = [self initWithFrame:CGRectZero];
+    return self;
+}
+
+- (instancetype)initWithFrame:(CGRect)frame {
+    DDLogVerbose(@"%@ initWithFrame: %@", LOG_TAG, NSStringFromCGRect(frame));
+
+    self = [super initWithFrame:frame];
     if (self) {
-        self.enable = NO;
-        [self initViews];
+        self.setupConstraints = YES;
+        [self loadContentView];
+    }
+    return self;
+}
+
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    DDLogVerbose(@"%@ initWithCoder: %@", LOG_TAG, coder);
+
+    self = [super initWithCoder:coder];
+    if (self) {
+        self.setupConstraints = NO;
+        [self loadContentView];
     }
     return self;
 }
@@ -95,15 +114,17 @@ static CGFloat DESIGN_INPUT_BAR_MARGIN = 10;
 - (void)initViews {
     DDLogVerbose(@"%@ initViews", LOG_TAG);
     
-    self.translatesAutoresizingMaskIntoConstraints = NO;
-    
     CGFloat sendViewHeight = Design.FONT_REGULAR32.lineHeight + (DESIGN_HEIGHT_INSET * Design.HEIGHT_RATIO * 2);
-        
-    NSLayoutConstraint *heightConstraint = [NSLayoutConstraint constraintWithItem:self attribute:NSLayoutAttributeHeight relatedBy:NSLayoutRelationEqual toItem:nil attribute:NSLayoutAttributeNotAnAttribute multiplier:1.0 constant:Design.FONT_REGULAR32.lineHeight + (DESIGN_HEIGHT_INSET * Design.HEIGHT_RATIO * 2) + DESIGN_INPUT_BAR_MARGIN];
-    NSLayoutConstraint *widthConstraint = [NSLayoutConstraint constraintWithItem:self attribute:NSLayoutAttributeWidth relatedBy:NSLayoutRelationEqual toItem:nil attribute:NSLayoutAttributeNotAnAttribute multiplier:1.0 constant:(DESIGN_LEFT_INSET * 2 + sendViewHeight)];
-    
-    [self addConstraint:heightConstraint];
-    [self addConstraint:widthConstraint];
+
+    if (self.setupConstraints) {
+        self.translatesAutoresizingMaskIntoConstraints = NO;
+
+        NSLayoutConstraint *heightConstraint = [NSLayoutConstraint constraintWithItem:self attribute:NSLayoutAttributeHeight relatedBy:NSLayoutRelationEqual toItem:nil attribute:NSLayoutAttributeNotAnAttribute multiplier:1.0 constant:sendViewHeight + DESIGN_INPUT_BAR_MARGIN];
+        NSLayoutConstraint *widthConstraint = [NSLayoutConstraint constraintWithItem:self attribute:NSLayoutAttributeWidth relatedBy:NSLayoutRelationEqual toItem:nil attribute:NSLayoutAttributeNotAnAttribute multiplier:1.0 constant:(DESIGN_LEFT_INSET * 2 + sendViewHeight)];
+
+        [self addConstraint:heightConstraint];
+        [self addConstraint:widthConstraint];
+    }
     
     self.sendViewHeightConstraint.constant = Design.FONT_REGULAR32.lineHeight + (DESIGN_HEIGHT_INSET * Design.HEIGHT_RATIO * 2);
     self.sendView.backgroundColor = Design.MAIN_COLOR;
@@ -118,7 +139,31 @@ static CGFloat DESIGN_INPUT_BAR_MARGIN = 10;
     
     self.editImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.editImageView.tintColor = [UIColor whiteColor];
-    
+}
+
+- (void)loadContentView {
+    DDLogVerbose(@"%@ loadContentView", LOG_TAG);
+
+    if (self.contentView) {
+        return;
+    }
+
+    self.enable = NO;
+
+    NSArray *objects = [[NSBundle mainBundle] loadNibNamed:@"SendButtonView" owner:self options:nil];
+    self.contentView = [objects firstObject];
+    self.contentView.translatesAutoresizingMaskIntoConstraints = NO;
+    self.contentView.backgroundColor = [UIColor clearColor];
+    [self addSubview:self.contentView];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [self.contentView.topAnchor constraintEqualToAnchor:self.topAnchor],
+        [self.contentView.leadingAnchor constraintEqualToAnchor:self.leadingAnchor],
+        [self.contentView.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
+        [self.contentView.bottomAnchor constraintEqualToAnchor:self.bottomAnchor]
+    ]];
+
+    [self initViews];
 }
 
 @end

@@ -1,0 +1,137 @@
+name: Notification
+
+############
+# Options
+############
+
+options:
+  minimumXcodeGenVersion: 2.10
+  groupSortPosition: top
+  generateEmptyDirectories: true
+  createIntermediateGroups: true
+  deploymentTarget: 
+    iOS: "15.0"
+
+projectReferences:
+  Twinlife:
+    path: ../TwinlifeFramework/Twinlife.xcodeproj
+  TwinmeFramework:
+    path: ../TwinmeFramework/Twinme.xcodeproj
+
+############
+# Targets
+############
+
+targetTemplates:
+  Notification:
+    type: library.static
+    platform: iOS
+    # Every flavor produces libNotification.a, the application links the flavor it depends on.
+    productName: Notification
+
+    settings:
+      base:
+        # Used by the Notification Service Extension: only extension-safe APIs are allowed.
+        APPLICATION_EXTENSION_API_ONLY: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) ${flavorName}"
+        GCC_PREFIX_HEADER: "Prefix.pch"
+        PRODUCT_NAME: Notification
+        PUBLIC_HEADERS_FOLDER_PATH: "include/Notification"
+        ONLY_ACTIVE_ARCH: NO
+        SKIP_INSTALL: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        OTHER_LDFLAGS: '$(inherited) -ObjC'
+        HEADER_SEARCH_PATHS:
+          - ${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack
+          - ${SRCROOT}/../Utils
+          - ${SRCROOT}/../WebRTCFramework/Headers
+          - ${SRCROOT}/../Pods/Headers/Public
+          - ${TARGET_BUILD_DIR}/include
+
+    # scheme
+    scheme:
+      gatherCoverageData: false
+
+    # sources
+    sources:
+      - path: Notification
+        includes:
+          - "**/*.m"
+        buildPhase: sources
+
+      - path: Notification
+        includes:
+          - "**/*.h"
+        headerVisibility: public
+        buildPhase:
+          copyFiles:
+            destination: productsDirectory
+            subpath: include/Notification
+
+    # dependencies
+    dependencies:
+      - target: Twinlife/${twinlifeTargetName}
+      - target: TwinmeFramework/${twinmeTargetName}
+
+targets:
+
+  # -----------
+  # Mytwinlife
+  # -----------
+
+  NotificationMytwinlife:
+    templates:
+      - Notification
+    templateAttributes:
+      flavorName: MYTWINLIFE
+      twinlifeTargetName: TwinlifeMytwinlife
+      twinmeTargetName: TwinmeMytwinlife
+
+  # -----------
+  # MytwinlifePlus
+  # -----------
+
+  NotificationMytwinlifePlus:
+    templates:
+      - Notification
+    templateAttributes:
+      flavorName: MYTWINLIFE_PLUS
+      twinlifeTargetName: TwinlifeMytwinlifePlus
+      twinmeTargetName: TwinmeMytwinlifePlus
+
+  # -----------
+  # Twinme
+  # -----------
+
+  NotificationTwinme:
+    templates:
+      - Notification
+    templateAttributes:
+      flavorName: TWINME
+      twinlifeTargetName: TwinlifeTwinme
+      twinmeTargetName: TwinmeTwinme
+
+  # -----------
+  # Twinme Plus
+  # -----------
+
+  NotificationTwinmePlus:
+    templates:
+      - Notification
+    templateAttributes:
+      flavorName: TWINME_PLUS
+      twinlifeTargetName: TwinlifeTwinmePlus
+      twinmeTargetName: TwinmeTwinmePlus
+
+  # -----------
+  # Skred
+  # -----------
+
+  NotificationSkred:
+    templates:
+      - Notification
+    templateAttributes:
+      flavorName: SKRED
+      twinlifeTargetName: TwinlifeSkred
+      twinmeTargetName: TwinmeSkred

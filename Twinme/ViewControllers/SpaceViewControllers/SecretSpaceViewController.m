@@ -17,8 +17,7 @@
 #import <Utils/NSString+Utils.h>
 
 #import <TwinmeCommon/Design.h>
-
-#import "UIColor+Hex.h"
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -154,7 +153,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.secretContainerWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.secretContainerHeightConstraint.constant *= Design.HEIGHT_RATIO;
     
-    self.secretContainerView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.secretContainerView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.secretContainerView.layer.cornerRadius = Design.POPUP_RADIUS;
     
     self.nameViewTopConstraint.constant *= Design.HEIGHT_RATIO;

@@ -300,7 +300,7 @@ static const int ddLogLevel = DDLogLevelWarning;
             self.remoteVideoView.hidden = YES;
         }
         
-        if (self.callParticipant.avatar && ![self.callParticipant.avatar isEqual:[TLTwinmeAttributes DEFAULT_AVATAR]] && (!self.isCallReceiver || !CALL_IS_ACTIVE(self.callStatus))) {
+        if (self.callParticipant.avatar && ![self.callParticipant.avatar isEqual:[TLTwinmeAttributes DEFAULT_AVATAR]] && (!self.callParticipant.isCallReceiver || !CALL_IS_ACTIVE(self.callStatus))) {
             self.noAvatarView.hidden = YES;
             self.avatarView.hidden = NO;
             self.avatarView.image = self.callParticipant.avatar;

@@ -30,11 +30,10 @@
 #import "EditIdentityViewController.h"
 #import "NotificationViewController.h"
 
+#import <TwinmeCommon/AlertMessageView.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/EditIdentityService.h>
 
-#import "AlertMessageView.h"
-#import "MenuPhotoView.h"
 #import "DeviceAuthorization.h"
 #import "MenuPhotoView.h"
 #import "ApplicationAssertion.h"
@@ -121,7 +120,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     }
     return self;
 }
-
 
 - (void)viewDidLoad {
     DDLogVerbose(@"%@ viewDidLoad", LOG_TAG);
@@ -695,7 +693,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     MenuPhotoView *menuPhotoView = [[MenuPhotoView alloc]init];
     menuPhotoView.menuPhotoViewDelegate = self;
-    [self.tabBarController.view addSubview:menuPhotoView];
+    [self.navigationController.view addSubview:menuPhotoView];
     [menuPhotoView openMenu:NO];
 }
 

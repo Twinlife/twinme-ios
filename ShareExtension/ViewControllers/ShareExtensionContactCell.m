@@ -11,7 +11,6 @@
 #import <Twinme/TLTwinmeAttributes.h>
 
 #import <UIKit/UIKit.h>
-#import "UIColor+Hex.h"
 
 #import "DesignExtension.h"
 

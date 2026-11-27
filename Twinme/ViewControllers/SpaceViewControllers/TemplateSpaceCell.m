@@ -14,8 +14,9 @@
 #import "TemplateSpaceCell.h"
 
 #import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/UIColor+Hex.h>
+
 #import "UITemplateSpace.h"
-#import "UIColor+Hex.h"
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;

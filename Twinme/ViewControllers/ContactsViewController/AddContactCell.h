@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -10,7 +10,9 @@
 // Interface: AddContactCell
 //
 
-@interface AddContactCell : UITableViewCell
+#import <TwinmeCommon/AbstractTableViewCell.h>
+
+@interface AddContactCell : AbstractTableViewCell
 
 - (void)bindWithTitle:(NSString *)title subTitle:(NSString *)subTitle  icon:(UIImage *)icon;
 

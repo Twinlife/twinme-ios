@@ -22,10 +22,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 
 #define ICON_BACKGROUND_COLOR [UIColor colorWithRed:213./255. green:213./255. blue:213./255. alpha:1.0]
 
-static const CGFloat DESIGN_AVATAR_HEIGHT = 148;
-static const CGFloat DESIGN_CONFIRM_HEIGHT = 82;
-static const CGFloat DESIGN_CANCEL_HEIGHT = 140;
-
 //
 // Interface: ShareContactViewController
 //

@@ -6,7 +6,7 @@
  *   Fabrice Trescartes (Fabrice.Trescartes@twin.life)
  */
 
-#import "UIContact.h"
+#import <TwinmeCommon/UIContact.h>
 
 //
 // Interface: UISelectableContact

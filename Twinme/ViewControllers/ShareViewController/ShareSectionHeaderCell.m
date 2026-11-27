@@ -55,9 +55,9 @@ static const int ddLogLevel = DDLogLevelWarning;
 }
 
 - (void)prepareForReuse {
-
+    
     [super prepareForReuse];
-
+    
     self.titleLabel.text = nil;
 }
 

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="24765" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24743"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+        <view contentMode="scaleToFill" restorationIdentifier="ShareExtensionHeaderViewIdentifier" id="iN0-l3-epB" customClass="ShareExtensionHeaderView">
+            <rect key="frame" x="0.0" y="0.0" width="750" height="110"/>
+            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+            <subviews>
+                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="tWg-KF-CD2">
+                    <rect key="frame" x="28" y="60" width="694" height="50"/>
+                    <constraints>
+                        <constraint firstAttribute="height" constant="50" id="fye-hP-Wfb"/>
+                    </constraints>
+                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                    <nil key="textColor"/>
+                    <nil key="highlightedColor"/>
+                </label>
+            </subviews>
+            <viewLayoutGuide key="safeArea" id="vUN-kp-3ea"/>
+            <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+            <constraints>
+                <constraint firstItem="vUN-kp-3ea" firstAttribute="trailing" secondItem="tWg-KF-CD2" secondAttribute="trailing" constant="28" id="DKc-4i-kzF"/>
+                <constraint firstAttribute="bottom" secondItem="tWg-KF-CD2" secondAttribute="bottom" id="Xg3-SB-65E"/>
+                <constraint firstItem="tWg-KF-CD2" firstAttribute="leading" secondItem="vUN-kp-3ea" secondAttribute="leading" constant="28" id="q15-Wx-5mt"/>
+            </constraints>
+            <nil key="simulatedTopBarMetrics"/>
+            <nil key="simulatedBottomBarMetrics"/>
+            <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
+            <connections>
+                <outlet property="titleLabel" destination="tWg-KF-CD2" id="PUf-1X-6cA"/>
+                <outlet property="titleLabelHeightConstraint" destination="fye-hP-Wfb" id="rcs-b4-KZZ"/>
+                <outlet property="titleLabelLeadingConstraint" destination="q15-Wx-5mt" id="ecM-JG-hKI"/>
+                <outlet property="titleLabelTrailingConstraint" destination="DKc-4i-kzF" id="I5w-KS-5U5"/>
+            </connections>
+            <point key="canvasLocation" x="139" y="154"/>
+        </view>
+    </objects>
+    <resources>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+    </resources>
+</document>

@@ -14,12 +14,12 @@
 
 #import "OnboardingSpaceViewController.h"
 #import "TemplateSpaceViewController.h"
+#import "WelcomeFlowLayout.h"
 
 #import "OnboardingSpaceFirstPartCell.h"
 #import "OnboardingSpaceSecondPartCell.h"
 #import "OnboardingSpaceThirdPartCell.h"
 
-#import "WelcomeFlowLayout.h"
 #import "UIPremiumFeature.h"
 
 #import <TwinmeCommon/ApplicationDelegate.h>
@@ -214,6 +214,7 @@ static CGFloat DESIGN_TEXT_MARGIN = 30;
     DDLogVerbose(@"%@ didTouchDoNotDisplayAgain", LOG_TAG);
     
     [self hapticFeedBack:UIImpactFeedbackStyleMedium];
+        
     [self.twinmeApplication setShowOnboardingType:OnboardingTypeSpace state:NO];
     [self startSpaceTemplate];
 }
@@ -222,6 +223,7 @@ static CGFloat DESIGN_TEXT_MARGIN = 30;
     DDLogVerbose(@"%@ didTouchCreateSpace", LOG_TAG);
     
     [self hapticFeedBack:UIImpactFeedbackStyleMedium];
+    
     if (self.startFromSupportSection) {
         [self closeActionView];
     } else {
@@ -254,7 +256,7 @@ static CGFloat DESIGN_TEXT_MARGIN = 30;
     
     self.actionView.hidden = YES;
     self.actionView.userInteractionEnabled = YES;
-    self.actionView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.actionView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.actionView.layer.maskedCorners = kCALayerMinXMinYCorner | kCALayerMaxXMinYCorner;
     self.actionView.layer.cornerRadius = 40 * Design.HEIGHT_RATIO;
     self.actionView.clipsToBounds = YES;
@@ -439,7 +441,6 @@ static CGFloat DESIGN_TEXT_MARGIN = 30;
         
         TemplateSpaceViewController *templateSpaceViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"TemplateSpaceViewController"];
         [selectedNavigationController pushViewController:templateSpaceViewController animated:YES];
-        
         [self finish];
     }];
     
@@ -457,7 +458,7 @@ static CGFloat DESIGN_TEXT_MARGIN = 30;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.actionView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.actionView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.titleLabel.textColor = Design.FONT_COLOR_DEFAULT;
 }
 

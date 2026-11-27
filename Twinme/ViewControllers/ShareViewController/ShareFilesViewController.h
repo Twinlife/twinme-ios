@@ -12,7 +12,6 @@
 // Interface: ShareFilesViewController
 //
 
-
 @interface ShareFilesViewController : PreviewFilesViewController
 
 - (void)initWithContacts:(NSArray *)contacts groups:(NSArray *)groups;

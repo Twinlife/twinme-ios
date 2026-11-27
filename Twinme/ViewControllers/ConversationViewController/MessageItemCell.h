@@ -8,7 +8,7 @@
  *   Thibaud David (contact@thibauddavid.com)
  */
 
-#import "ItemCell.h"
+#import <TwinmeCommon/ItemCell.h>
 
 #import "CopyableContent.h"
 

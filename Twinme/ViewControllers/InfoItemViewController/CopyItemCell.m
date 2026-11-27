@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019-2020 twinlife SA.
+ *  Copyright (c) 2019-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -32,8 +32,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *allowCopyImageViewLeadingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *allowCopyImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *allowCopyImageView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @end
 
@@ -51,7 +49,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     
     self.allowCopyLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.allowCopyLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
@@ -60,9 +57,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     self.allowCopyImageViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.allowCopyImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
-    
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 
 - (void)prepareForReuse {
@@ -98,7 +92,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     self.allowCopyLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
     self.allowCopyImageView.tintColor = Design.BLACK_COLOR;

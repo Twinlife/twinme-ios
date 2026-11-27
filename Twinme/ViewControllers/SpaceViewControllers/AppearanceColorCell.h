@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -10,9 +10,11 @@
 // Interface: AppearanceColorCell
 //
 
+#import <TwinmeCommon/AbstractTableViewCell.h>
+
 @class UICustomColor;
 
-@interface AppearanceColorCell : UITableViewCell
+@interface AppearanceColorCell : AbstractTableViewCell
 
 - (void)bindWithColor:(UIColor *)color nameColor:(NSString *)nameColor image:(UIImage *)image;
 

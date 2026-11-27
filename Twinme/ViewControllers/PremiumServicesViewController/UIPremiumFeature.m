@@ -19,6 +19,7 @@
 #import <TwinmeCommon/TwinmeApplication.h>
 
 #import "SpaceSetting.h"
+
 //
 // Implementation: UIExport
 //
@@ -163,7 +164,7 @@
 }
 
 - (void)initFeatureDetails {
-    
+
     ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
     TwinmeApplication *twinmeApplication = [delegate twinmeApplication];
      

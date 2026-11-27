@@ -14,7 +14,7 @@
 #import <Utils/NSString+Utils.h>
 
 #import <TwinmeCommon/Design.h>
-#import "UIColor+Hex.h"
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;

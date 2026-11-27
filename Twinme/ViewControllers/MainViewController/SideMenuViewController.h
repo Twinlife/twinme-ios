@@ -11,18 +11,6 @@
 @class UISpace;
 
 //
-// Protocol: DefaultProfileDelegate
-//
-
-@protocol DefaultProfileDelegate <NSObject>
-
-- (void)addContact;
-
-- (void)showProfile;
-
-@end
-
-//
 // Protocol: SideSpaceDelegate
 //
 
@@ -45,10 +33,6 @@
 - (void)setUISpaces:(NSArray *)uiSpaces;
 
 - (void)setSpace:(UISpace *)space;
-
-- (void)setTransferCall:(TLCallReceiver *)callReceiver;
-
-- (void)deleteTransferCall:(NSUUID *)callReceiverId;
 
 - (void)reloadMenu;
 

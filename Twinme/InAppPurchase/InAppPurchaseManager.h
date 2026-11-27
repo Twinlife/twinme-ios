@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2022 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -21,6 +21,8 @@
 - (void)onTransactionSuccess:(SKPaymentTransaction *)transaction receipt:(NSString *)receipt;
 
 - (void)onTransactionRestored;
+
+- (void)onRestoreFailedWithError:(nonnull NSError *)error;
 
 - (void)onTransactionFailed:(SKPaymentTransaction *)transaction;
 

@@ -9,8 +9,7 @@
 
 #import "InfoPrivacyCell.h"
 
-#import "ConversationViewController.h"
-
+#import <TwinmeCommon/ConversationViewController.h>
 #import <TwinmeCommon/Design.h>
 
 #import <Utils/NSString+Utils.h>

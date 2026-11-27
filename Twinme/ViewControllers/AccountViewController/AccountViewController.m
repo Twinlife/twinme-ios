@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2024 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -23,15 +23,15 @@
 #import "BackupViewController.h"
 #import "BackupsViewController.h"
 
-#import "SettingsIconCell.h"
 #import "SettingsInformationCell.h"
 
-#import "AlertMessageView.h"
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/AlertMessageView.h>
+#import <TwinmeCommon/DefaultConfirmView.h>
 #import <TwinmeCommon/OnboardingConfirmView.h>
 
 #import <TwinmeCommon/Design.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import <TwinmeCommon/SettingsIconCell.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
 
 #if 0
@@ -40,7 +40,7 @@ static const int ddLogLevel = DDLogLevelVerbose;
 static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *SETTINGS_ICON_CELL_IDENTIFIER = @"SettingsIconCellIdentifier";
 static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCellIdentifier";
 
@@ -50,7 +50,7 @@ static int BACKUP_ALERT_TAG = 10;
 // Interface: AccountViewController ()
 //
 
-@interface AccountViewController ()<BottomSheetViewDelegate, AlertMessageViewDelegate, UINavigationControllerDelegate, UIDocumentPickerDelegate, UIDocumentInteractionControllerDelegate, SettingsSectionHeaderDelegate>
+@interface AccountViewController ()<BottomSheetViewDelegate, AlertMessageViewDelegate, UINavigationControllerDelegate, UIDocumentPickerDelegate, UIDocumentInteractionControllerDelegate, SettingsSectionHeaderDelegate, RestoreViewControllerDelegate>
 
 @property (weak, nonatomic) IBOutlet UITableView *tableView;
 @property (nonatomic) BOOL verifyBackupMode;
@@ -182,15 +182,17 @@ typedef enum {
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ viewForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
     
-    SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-    if (!settingsSectionHeaderCell) {
-        settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     }
     
-    settingsSectionHeaderCell.delegate = self;
+    settingsSectionHeaderView.delegate = self;
     
     NSString *sectionName = @"";
-    BOOL hideSeparator = NO;
     NSString *badgeTitle = nil;
     switch (section) {
         case SECTION_TRANSFER:
@@ -204,7 +206,6 @@ typedef enum {
             
         case SECTION_CONVERSATIONS:
             sectionName = TwinmeLocalizedString(@"account_view_conversations_content_title", nil);
-            hideSeparator = YES;
             break;
             
         case SECTION_DELETE:
@@ -213,9 +214,9 @@ typedef enum {
             break;
     }
     
-    [settingsSectionHeaderCell bindWithTitle:sectionName backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:hideSeparator uppercaseString:YES badgeTitle:badgeTitle];
+    [settingsSectionHeaderView bindWithTitle:sectionName backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES badgeTitle:badgeTitle];
     
-    return settingsSectionHeaderCell;
+    return settingsSectionHeaderView;
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
@@ -304,6 +305,10 @@ typedef enum {
         }
         
         [cell bindWithTitle:title icon:icon textColor:textColor iconTintColor:iconTintColor hideSeparator:NO];
+        
+        [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:indexPath.section == SECTION_BACKUP ? 3 : [tableView numberOfRowsInSection:indexPath.section] - 1];
         
         return cell;
     }
@@ -414,7 +419,7 @@ typedef enum {
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     self.tableView.rowHeight = UITableViewAutomaticDimension;
     self.tableView.estimatedRowHeight = Design.SETTING_CELL_HEIGHT * Design.HEIGHT_RATIO;
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsIconCell" bundle:nil] forCellReuseIdentifier:SETTINGS_ICON_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsInformationCell" bundle:nil] forCellReuseIdentifier:SETTINGS_INFORMATION_CELL_IDENTIFIER];
     self.tableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
@@ -538,8 +543,15 @@ typedef enum {
     
     RestoreViewController *restoreViewController = [[UIStoryboard storyboardWithName:@"Backup" bundle:nil] instantiateViewControllerWithIdentifier:@"RestoreViewController"];
     [restoreViewController initWithFileURL:filePath verifyMode:self.verifyBackupMode pickFileInApp:YES];
+    restoreViewController.delegate = self;
     TwinmeNavigationController *navigationController = [[TwinmeNavigationController alloc] initWithRootViewController:restoreViewController];
     [self presentViewController:navigationController animated:YES completion:nil];
+}
+
+- (void)restoreViewControllerDidRequestBackup {
+    DDLogVerbose(@"%@ restoreViewControllerDidRequestBackup", LOG_TAG);
+
+    [self startBackupViewController:0];
 }
 
 - (OnboardingType)getOnboardingTypeForIndex:(int)index {

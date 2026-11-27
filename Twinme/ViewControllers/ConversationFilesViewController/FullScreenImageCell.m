@@ -15,7 +15,7 @@
 
 #import <Twinlife/TLConversationService.h>
 
-#import "Item.h"
+#import <TwinmeCommon/Item.h>
 #import "ImageItem.h"
 #import "PeerImageItem.h"
 #import "UIPreviewMedia.h"

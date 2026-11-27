@@ -21,12 +21,12 @@
 
 #import "NotificationCell.h"
 #import "UINotification.h"
-#import "UIReaction.h"
+#import <TwinmeCommon/UIReaction.h>
 
 #import <TwinmeCommon/Design.h>
-#import "NotificationViewController.h"
+#import <TwinmeCommon/UIColor+Hex.h>
 
-#import "UIColor+Hex.h"
+#import "NotificationViewController.h"
 
 static UIColor *DESIGN_TIME_COLOR;
 

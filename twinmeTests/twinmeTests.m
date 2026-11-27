@@ -1,6 +1,8 @@
 /*
- *  Copyright (c) 2021-2023 twinlife SA.
+ *  Copyright (c) 2021-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
+ *
+ *  All Rights Reserved.
  *
  *  Contributors:
  *   Stephane Carrez (Stephane.Carrez@twin.life)
@@ -20,7 +22,6 @@
 #import <Twinlife/TLConnectivityService.h>
 #import <Twinlife/TLConversationService.h>
 #import <Twinlife/TLNotificationService.h>
-#import <Twinlife/TLPeerConnectionService.h>
 #import <Twinlife/TLRepositoryService.h>
 #import <Twinlife/TLTwincodeFactoryService.h>
 #import <Twinlife/TLTwincodeInboundService.h>
@@ -28,7 +29,6 @@
 #import <Twinlife/TLImageService.h>
 #import <Twinlife/TLTwinlifeContext.h>
 #import <Twinlife/TLJobService.h>
-#import <Twinlife/TLPeerConnectionService.h>
 #import <Twinlife/TLApplication.h>
 #import <Twinlife/TLAssertion.h>
 

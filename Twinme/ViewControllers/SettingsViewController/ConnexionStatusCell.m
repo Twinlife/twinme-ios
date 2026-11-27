@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -34,8 +34,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *iconViewTrailingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *iconViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *iconView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @end
 
@@ -54,7 +52,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     [super awakeFromNib];
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     
     self.nameLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.nameLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
@@ -64,8 +61,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.iconViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
     self.iconViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
 
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 
 - (void)bind:(UIAppInfo *)uiAppInfo proxy:(NSString *)proxy {
@@ -97,7 +92,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 

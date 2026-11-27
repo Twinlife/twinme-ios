@@ -55,7 +55,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     if (twinmeApplication.displayMode == DisplayModeLight && darkModeStyle) {
         self.contentView.backgroundColor = [UIColor colorWithRed:72./255. green:72./255. blue:72./255. alpha:1];
     } else {
-        self.contentView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+        self.contentView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     }
 
     self.datePicker.maximumDate = [NSDate date];

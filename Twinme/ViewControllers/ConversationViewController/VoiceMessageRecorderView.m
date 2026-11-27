@@ -9,18 +9,14 @@
 #import "VoiceMessageRecorderView.h"
 
 #import <Twinme/TLSpace.h>
-
 #import <Twinme/TLTwinmeContext.h>
 
 #import <AVFoundation/AVFoundation.h>
 
 #import <Utils/NSString+Utils.h>
 
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
-#import "AudioTrackView.h"
-#import "RecordView.h"
-#import "UIView+Toast.h"
 #import <TwinmeCommon/ApplicationDelegate.h>
 #import <TwinmeCommon/AudioPlayerManager.h>
 #import <TwinmeCommon/Design.h>
@@ -28,7 +24,10 @@
 #import <TwinmeCommon/UIViewController+Utils.h>
 #import <TwinmeCommon/Utils.h>
 
+#import "AudioTrackView.h"
+#import "RecordView.h"
 #import "SpaceSetting.h"
+#import "UIView+Toast.h"
 
 static CGFloat DESIGN_AUDIO_TRACK_INITIAL_LEADING = 10;
 
@@ -416,7 +415,7 @@ static CGFloat MIN_DECIBEL = 45;
     if (self.url || self.recordURL) {
         ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
         [Utils hapticFeedback:UIImpactFeedbackStyleMedium];
-
+        
         TLSpaceSettings *spaceSettings = self.conversationViewController.space.settings;
         if ([self.conversationViewController.space.settings getBooleanWithName:PROPERTY_DEFAULT_MESSAGE_SETTINGS defaultValue:YES]) {
             spaceSettings = delegate.twinmeContext.defaultSpaceSettings;
@@ -723,8 +722,13 @@ static CGFloat MIN_DECIBEL = 45;
                 self.sendFile = NO;
                 
                 dispatch_async(dispatch_get_main_queue(), ^{
+                    ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
                     TLSpaceSettings *spaceSettings = self.conversationViewController.space.settings;
-                    BOOL allowCopyFile = self.conversationViewController.space.settings.fileCopyAllowed;
+                    if ([self.conversationViewController.space.settings getBooleanWithName:PROPERTY_DEFAULT_MESSAGE_SETTINGS defaultValue:YES]) {
+                        spaceSettings = delegate.twinmeContext.defaultSpaceSettings;
+                    }
+                    
+                    BOOL allowCopyFile = spaceSettings.fileCopyAllowed;
                     BOOL allowEphemeral = [spaceSettings getBooleanWithName:PROPERTY_ALLOW_EPHEMERAL_MESSAGE defaultValue:NO];
                     int64_t timeout = [[spaceSettings getStringWithName:PROPERTY_TIMEOUT_EPHEMERAL_MESSAGE defaultValue:[NSString stringWithFormat:@"%d", DEFAULT_TIMEOUT_MESSAGE]]integerValue];
                     

@@ -6,8 +6,9 @@
  *   Fabrice Trescartes (Fabrice.Trescartes@twin.life)
  */
 
-#import <TwinmeCommon/AbstractTwinmeViewController.h>
 #import "CustomAppearance.h"
+
+#import <TwinmeCommon/AbstractTwinmeViewController.h>
 
 //
 // Interface: ConversationAppearanceViewController

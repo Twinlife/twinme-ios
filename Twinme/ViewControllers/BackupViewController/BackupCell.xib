@@ -18,6 +18,9 @@
                 <rect key="frame" x="0.0" y="0.0" width="750" height="120"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
+                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CXV-000-001">
+                        <rect key="frame" x="0.0" y="0.0" width="750" height="120"/>
+                        <subviews>
                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text=".label" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="RvM-1r-Hsh">
                         <rect key="frame" x="34" y="45.666666666666664" width="682" height="28.666666666666664"/>
                         <fontDescription key="fontDescription" type="system" pointSize="24"/>
@@ -31,14 +34,22 @@
                             <constraint firstAttribute="height" constant="1" id="Ysa-g2-qlf"/>
                         </constraints>
                     </view>
+                        </subviews>
+                        <constraints>
+                            <constraint firstAttribute="trailing" secondItem="RvM-1r-Hsh" secondAttribute="trailing" constant="34" id="GHY-Vf-TB4"/>
+                            <constraint firstItem="0SD-WD-RMY" firstAttribute="centerX" secondItem="CXV-000-001" secondAttribute="centerX" id="H7m-G4-HWW"/>
+                            <constraint firstAttribute="bottom" secondItem="0SD-WD-RMY" secondAttribute="bottom" id="Ryp-KY-gBC"/>
+                            <constraint firstItem="RvM-1r-Hsh" firstAttribute="centerY" secondItem="CXV-000-001" secondAttribute="centerY" id="a9D-or-iCc"/>
+                            <constraint firstItem="RvM-1r-Hsh" firstAttribute="leading" secondItem="CXV-000-001" secondAttribute="leading" constant="34" id="cDN-CK-1kn"/>
+                            <constraint firstItem="0SD-WD-RMY" firstAttribute="width" secondItem="CXV-000-001" secondAttribute="width" id="qG2-OH-GOu"/>
+                        </constraints>
+                    </view>
                 </subviews>
                 <constraints>
-                    <constraint firstAttribute="trailing" secondItem="RvM-1r-Hsh" secondAttribute="trailing" constant="34" id="GHY-Vf-TB4"/>
-                    <constraint firstItem="0SD-WD-RMY" firstAttribute="centerX" secondItem="H2p-sc-9uM" secondAttribute="centerX" id="H7m-G4-HWW"/>
-                    <constraint firstAttribute="bottom" secondItem="0SD-WD-RMY" secondAttribute="bottom" id="Ryp-KY-gBC"/>
-                    <constraint firstItem="RvM-1r-Hsh" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="a9D-or-iCc"/>
-                    <constraint firstItem="RvM-1r-Hsh" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="34" id="cDN-CK-1kn"/>
-                    <constraint firstItem="0SD-WD-RMY" firstAttribute="width" secondItem="H2p-sc-9uM" secondAttribute="width" id="qG2-OH-GOu"/>
+                    <constraint id="CXV-000-002" firstAttribute="top" secondItem="H2p-sc-9uM" secondAttribute="top" firstItem="CXV-000-001"/>
+                    <constraint id="CXV-000-003" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" firstItem="CXV-000-001"/>
+                    <constraint id="CXV-000-004" firstAttribute="bottom" secondItem="CXV-000-001" secondAttribute="bottom"/>
+                    <constraint id="CXV-000-005" firstAttribute="trailing" secondItem="CXV-000-001" secondAttribute="trailing"/>
                 </constraints>
             </tableViewCellContentView>
             <viewLayoutGuide key="safeArea" id="aW0-zy-SZf"/>
@@ -48,6 +59,11 @@
                 <outlet property="backupLabelTrailingConstraint" destination="GHY-Vf-TB4" id="Lev-RC-JSi"/>
                 <outlet property="separatorView" destination="0SD-WD-RMY" id="e9w-9Q-FXQ"/>
                 <outlet property="separatorViewHeightConstraint" destination="Ysa-g2-qlf" id="EjJ-hO-AFH"/>
+                <outlet property="containerView" destination="CXV-000-001" id="CXV-000-006"/>
+                <outlet property="containerTopConstraint" destination="CXV-000-002" id="CXV-000-007"/>
+                <outlet property="containerLeadingConstraint" destination="CXV-000-003" id="CXV-000-008"/>
+                <outlet property="containerBottomConstraint" destination="CXV-000-004" id="CXV-000-009"/>
+                <outlet property="containerTrailingConstraint" destination="CXV-000-005" id="CXV-000-010"/>
             </connections>
             <point key="canvasLocation" x="-211" y="20"/>
         </tableViewCell>

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -22,7 +22,7 @@
 #import <TwinmeCommon/CallReceiverService.h>
 #import <TwinmeCommon/CallViewController.h>
 #import <TwinmeCommon/Design.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 
 #import <Utils/NSString+Utils.h>
 
@@ -32,7 +32,7 @@
 #import "WeeklyScheduleCell.h"
 #import "SettingsInformationCell.h"
 
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertMessageView.h>
 #import "DeviceAuthorization.h"
 #import "MenuCallCapabilitiesView.h"
 #import "MenuDateTimeView.h"
@@ -49,7 +49,7 @@ static const int ddLogLevel = DDLogLevelVerbose;
 static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *SCHEDULE_CELL_IDENTIFIER = @"ScheduleCellIdentifier";
 static NSString *WEEKLY_SCHEDULE_CELL_IDENTIFIER = @"WeeklyScheduleCellIdentifier";
 static NSString *SETTINGS_VALUE_CELL_IDENTIFIER = @"SettingsValueCellIdentifier";
@@ -309,15 +309,18 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ viewForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
         
-    SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-    if (!settingsSectionHeaderCell) {
-        settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     }
         
     NSString *title = TwinmeLocalizedString(@"create_external_call_view_call_configuration", nil);
-    [settingsSectionHeaderCell bindWithTitle:title backgroundColor:Design.WHITE_COLOR hideSeparator:YES uppercaseString:YES];
+    [settingsSectionHeaderView bindWithTitle:title backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
     
-    return settingsSectionHeaderCell;
+    return settingsSectionHeaderView;
 }
 
 - (UIView *)tableView:(UITableView *)tableView viewForFooterInSection:(NSInteger)section {
@@ -346,7 +349,7 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
             } else {
                 value = [UIConfigExternalCall getCallCapabilities:self.configExternalCall.allowVoiceCall allowVideo:self.configExternalCall.allowVideoCall allowGroup:self.configExternalCall.allowGroupCall];
             }
-            [cell bindWithTitle:[configItem getTitle] value:value icon:nil backgroundColor:Design.WHITE_COLOR];
+            [cell bindWithTitle:[configItem getTitle] value:value icon:nil backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
             
             return cell;
         }
@@ -407,7 +410,7 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
                 stateSwitch = self.configExternalCall.notificationCallSetting;
             }
             
-            [cell bindWithTitle:[configItem getTitle] subTitle:nil icon:nil stateSwitch:stateSwitch tagSwitch:configItem.configExternalCallSettings hiddenSwitch:NO disableSwitch:NO backgroundColor:Design.WHITE_COLOR hiddenSeparator:YES];
+            [cell bindWithTitle:[configItem getTitle] subTitle:nil icon:nil stateSwitch:stateSwitch tagSwitch:configItem.configExternalCallSettings hiddenSwitch:NO disableSwitch:NO backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR hiddenSeparator:YES];
                              
             return cell;
         }
@@ -719,13 +722,13 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
     
     self.settingsTableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     self.settingsTableView.rowHeight = UITableViewAutomaticDimension;
-    self.settingsTableView.backgroundColor = Design.WHITE_COLOR;
+    self.settingsTableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.settingsTableView.delegate = self;
     self.settingsTableView.dataSource = self;
     self.settingsTableView.scrollEnabled = NO;
     self.settingsTableView.estimatedRowHeight = Design.SETTING_CELL_HEIGHT * Design.HEIGHT_RATIO;
     
-    [self.settingsTableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.settingsTableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     [self.settingsTableView registerNib:[UINib nibWithNibName:@"WeeklyScheduleCell" bundle:nil] forCellReuseIdentifier:WEEKLY_SCHEDULE_CELL_IDENTIFIER];
     [self.settingsTableView registerNib:[UINib nibWithNibName:@"ScheduleCell" bundle:nil] forCellReuseIdentifier:SCHEDULE_CELL_IDENTIFIER];
     [self.settingsTableView registerNib:[UINib nibWithNibName:@"SettingsValueItemCell" bundle:nil] forCellReuseIdentifier:SETTINGS_VALUE_CELL_IDENTIFIER];
@@ -800,7 +803,7 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
     DDLogVerbose(@"%@ handleVideoTapGesture: %@", LOG_TAG, sender);
     
     if (self.callReceiver && sender.state == UIGestureRecognizerStateEnded && !self.twinmeApplication.inCall && self.callReceiver.capabilities.hasVideo && ![self hasSchedule]) {
-        [self startVideoCallWithPermissionCheck:NO];
+        [self startVideoCallWithPermissionCheck];
     } else if (!self.configExternalCall.allowVideoCall) {
         dispatch_async(dispatch_get_main_queue(), ^{
             UIWindow *window = [self currentWindow];
@@ -813,8 +816,8 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
     }
 }
 
-- (void)startVideoCallWithPermissionCheck:(BOOL)videoBell {
-    DDLogVerbose(@"%@ startVideoCallWithPermissionCheck: %d", LOG_TAG, videoBell);
+- (void)startVideoCallWithPermissionCheck {
+    DDLogVerbose(@"%@ startVideoCallWithPermissionCheck", LOG_TAG);
         
     AVAuthorizationStatus cameraAuthorizationStatus = [DeviceAuthorization deviceCameraAuthorizationStatus];
     switch (cameraAuthorizationStatus) {
@@ -827,7 +830,7 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
                             [[AVAudioSession sharedInstance] requestRecordPermission:^(BOOL granted) {
                                 if (granted) {
                                     dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                        [self startVideoCallViewController:videoBell];
+                                        [self startVideoCallViewController];
                                     });
                                 }
                             }];
@@ -840,7 +843,7 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
                             
                         case AVAudioSessionRecordPermissionGranted: {
                             dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                [self startVideoCallViewController:videoBell];
+                                [self startVideoCallViewController];
                             });
                             break;
                         }
@@ -862,7 +865,7 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
                     [[AVAudioSession sharedInstance] requestRecordPermission:^(BOOL granted) {
                         if (granted) {
                             dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                [self startVideoCallViewController:videoBell];
+                                [self startVideoCallViewController];
                             });
                         }
                     }];
@@ -875,7 +878,7 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
                     
                 case AVAudioSessionRecordPermissionGranted: {
                     dispatch_async(dispatch_get_main_queue(), ^(void) {
-                        [self startVideoCallViewController:videoBell];
+                        [self startVideoCallViewController];
                     });
                     break;
                 }
@@ -885,12 +888,12 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
     }
 }
 
-- (void)startVideoCallViewController:(BOOL)videoBell {
-    DDLogVerbose(@"%@ startVideoCallViewController: %d", LOG_TAG, videoBell);
+- (void)startVideoCallViewController {
+    DDLogVerbose(@"%@ startVideoCallViewController", LOG_TAG);
     
     if (self.callReceiver) {
         CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-        [callViewController startCallWithOriginator:self.callReceiver videoBell:NO isVideoCall:YES isCertifyCall:NO];
+        [callViewController startCallWithOriginator:self.callReceiver isVideoCall:YES isCertifyCall:NO];
         [self.navigationController pushViewController:callViewController animated:YES];
     }
 }
@@ -898,7 +901,10 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
 - (void)handleAudioTapGesture:(UITapGestureRecognizer *)sender {
     DDLogVerbose(@"%@ handleAudioTapGesture: %@", LOG_TAG, sender);
     
-    if (self.callReceiver && sender.state == UIGestureRecognizerStateEnded && !self.twinmeApplication.inCall && self.callReceiver.capabilities.hasAudio && ![self hasSchedule]) {
+    if (!self.callReceiver) {
+        return;
+    }
+    if (sender.state == UIGestureRecognizerStateEnded && !self.twinmeApplication.inCall && self.callReceiver.capabilities.hasAudio && ![self hasSchedule]) {
         AVAudioSessionRecordPermission audioSessionRecordPermission = [DeviceAuthorization deviceMicrophonePermissionStatus];
         switch (audioSessionRecordPermission) {
             case AVAudioSessionRecordPermissionUndetermined: {
@@ -940,7 +946,7 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
     
     if (self.callReceiver) {
         CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-        [callViewController startCallWithOriginator:self.callReceiver videoBell:NO isVideoCall:NO isCertifyCall:NO];
+        [callViewController startCallWithOriginator:self.callReceiver isVideoCall:NO isCertifyCall:NO];
         [self.navigationController pushViewController:callViewController animated:YES];
     }
 }
@@ -1039,7 +1045,7 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
     
     MenuCallCapabilitiesView *menuCallCapabilitiesView = [[MenuCallCapabilitiesView alloc]init];
     menuCallCapabilitiesView.menuCallCapabilitiesDelegate = self;
-    [self.tabBarController.view addSubview:menuCallCapabilitiesView];
+    [self.navigationController.view addSubview:menuCallCapabilitiesView];
     
     TLCapabilities *capabilities;
     if (!self.callReceiver.capabilities) {
@@ -1056,7 +1062,7 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
     
      MenuDateTimeView *menuDateTimeView = [[MenuDateTimeView alloc]init];
      menuDateTimeView.menuDateTimeViewDelegate = self;
-     [self.tabBarController.view addSubview:menuDateTimeView];
+     [self.navigationController.view addSubview:menuDateTimeView];
      
      [menuDateTimeView setMenuDateTimeTypeWithType:menuDateTimeType isPeriodic:self.configExternalCall.linkValidity == TLLinkValidityPeriodic];
      [menuDateTimeView openMenu:minimumDate date:date];
@@ -1067,7 +1073,7 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
         
     MenuSelectValueView *menuSelectValueView = [[MenuSelectValueView alloc]init];
     menuSelectValueView.menuSelectValueDelegate = self;
-    [self.tabBarController.view addSubview:menuSelectValueView];
+    [self.navigationController.view addSubview:menuSelectValueView];
     [menuSelectValueView setMenuSelectValueTypeWithType:menuSelectValueType defaultValue:defaultValue];
     [menuSelectValueView openMenu];
 }
@@ -1160,7 +1166,7 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
     AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
     alertMessageView.alertMessageViewDelegate = self;
     [alertMessageView initWithTitle:TwinmeLocalizedString(@"show_call_view_schedule_call", nil) message:message];
-    [self.tabBarController.view addSubview:alertMessageView];
+    [self.navigationController.view addSubview:alertMessageView];
     [alertMessageView showAlertView];
 }
 

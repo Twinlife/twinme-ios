@@ -17,7 +17,7 @@
 #import <Utils/NSString+Utils.h>
 
 #import "ShowSpaceViewController.h"
-#import <TwinmeCommon/TwinmeNavigationController.h>
+
 #import "EditProfileViewController.h"
 #import "EditSpaceViewController.h"
 #import "ContactsSpaceViewController.h"
@@ -26,19 +26,20 @@
 #import "SettingsSpaceViewController.h"
 #import "SpacesViewController.h"
 #import "ShowProfileViewController.h"
-#import <TwinmeCommon/MainViewController.h>
+
 #import "ExportViewController.h"
 #import "TypeCleanUpViewController.h"
 
-#import <TwinmeCommon/ShowSpaceService.h>
-
-#import "UIContact.h"
-
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertMessageView.h>
 #import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/MainViewController.h>
+#import <TwinmeCommon/ShowSpaceService.h>
+#import <TwinmeCommon/TwinmeNavigationController.h>
+#import <TwinmeCommon/UIContact.h>
+#import <TwinmeCommon/UIColor+Hex.h>
+
 #import "InsideBorderView.h"
 #import "MenuSelectValueView.h"
-#import "UIColor+Hex.h"
 
 #import "UIViewController+ProgressIndicator.h"
 #import "SlideContactView.h"
@@ -259,12 +260,12 @@ static CGFloat DESIGN_PROFILE_AVATAR_HEIGHT = 216;
 
 - (int)getActionViewHeight {
     DDLogVerbose(@"%@ getActionViewHeight", LOG_TAG);
-    
+        
     UIWindow *window = [self currentWindow];
     CGFloat safeAreaInset = 0;
     if (window) {
         safeAreaInset = window.safeAreaInsets.bottom;
-    }    
+    }
     
     return self.cleanView.frame.origin.y + self.cleanViewHeightConstraint.constant + safeAreaInset - self.identityAvatarViewTopConstraint.constant;
 }
@@ -506,7 +507,7 @@ static CGFloat DESIGN_PROFILE_AVATAR_HEIGHT = 216;
     self.contactsView.userInteractionEnabled = true;
     self.contactsView.isAccessibilityElement = YES;
     self.contactsView.accessibilityLabel = TwinmeLocalizedString(@"create_space_view_contact_list", nil);
-    self.contactsView.backgroundColor = Design.WHITE_COLOR;
+    self.contactsView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     
     UITapGestureRecognizer *contactsViewGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleContactsTapGesture:)];
     [self.contactsView addGestureRecognizer:contactsViewGestureRecognizer];
@@ -540,7 +541,7 @@ static CGFloat DESIGN_PROFILE_AVATAR_HEIGHT = 216;
     [self.configurationView setBorder:Design.SEPARATOR_COLOR_GREY borderWidth:Design.SEPARATOR_HEIGHT width:screenWidth  height:self.configurationViewHeightConstraint.constant left:false right:false top:true bottom:true];
     
     self.configurationView.userInteractionEnabled = true;
-    self.configurationView.backgroundColor = Design.WHITE_COLOR;
+    self.configurationView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.configurationView.isAccessibilityElement = YES;
     self.configurationView.accessibilityLabel = TwinmeLocalizedString(@"navigation_view_settings", nil);
     
@@ -566,7 +567,7 @@ static CGFloat DESIGN_PROFILE_AVATAR_HEIGHT = 216;
     
     self.secretViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     
-    self.secretView.backgroundColor = Design.WHITE_COLOR;
+    self.secretView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.secretView.isAccessibilityElement = YES;
     self.secretView.accessibilityLabel = TwinmeLocalizedString(@"settings_space_view_secret_title", nil);
     
@@ -690,7 +691,7 @@ static CGFloat DESIGN_PROFILE_AVATAR_HEIGHT = 216;
         AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
         alertMessageView.alertMessageViewDelegate = self;
         [alertMessageView initWithTitle:TwinmeLocalizedString(@"settings_space_view_secret_title", nil) message:TwinmeLocalizedString(@"settings_space_view_secret_message", nil)];
-        [self.tabBarController.view addSubview:alertMessageView];
+        [self.navigationController.view addSubview:alertMessageView];
         [alertMessageView showAlertView];
     }
 }
@@ -702,7 +703,7 @@ static CGFloat DESIGN_PROFILE_AVATAR_HEIGHT = 216;
         AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
         alertMessageView.alertMessageViewDelegate = self;
         [alertMessageView initWithTitle:TwinmeLocalizedString(@"settings_space_view_secret_title", nil) message:TwinmeLocalizedString(@"show_space_view_secret_disabled_message", nil)];
-        [self.tabBarController.view addSubview:alertMessageView];
+        [self.navigationController.view addSubview:alertMessageView];
         [alertMessageView showAlertView];
     }
 }
@@ -712,7 +713,7 @@ static CGFloat DESIGN_PROFILE_AVATAR_HEIGHT = 216;
     
     MenuSelectValueView *menuSelectValueView = [[MenuSelectValueView alloc]init];
     menuSelectValueView.menuSelectValueDelegate = self;
-    [self.tabBarController.view addSubview:menuSelectValueView];
+    [self.navigationController.view addSubview:menuSelectValueView];
     [menuSelectValueView setMenuSelectValueTypeWithType:MenuSelectValueTypeEditSpace defaultValue:-1];
     [menuSelectValueView openMenu];
 }
@@ -741,7 +742,7 @@ static CGFloat DESIGN_PROFILE_AVATAR_HEIGHT = 216;
         [showProfileViewController initWithProfile:self.space.profile];
         [self.navigationController pushViewController:showProfileViewController animated:YES];
     } else {
-        EditProfileViewController *editProfileViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"EditProfileViewController"];
+        EditProfileViewController *editProfileViewController = [[UIStoryboard storyboardWithName:@"iPhone" bundle:nil] instantiateViewControllerWithIdentifier:@"EditProfileViewController"];
         [editProfileViewController initWithSpace:self.space];
         [self.navigationController pushViewController:editProfileViewController animated:YES];
     }
@@ -759,7 +760,7 @@ static CGFloat DESIGN_PROFILE_AVATAR_HEIGHT = 216;
             AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
             alertMessageView.alertMessageViewDelegate = self;
             [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"show_space_view_move_message", nil)];
-            [self.tabBarController.view addSubview:alertMessageView];
+            [self.navigationController.view addSubview:alertMessageView];
             [alertMessageView showAlertView];
         } else if (self.space.profile) {
             ContactsSpaceViewController *contactsSpaceViewController = [[UIStoryboard storyboardWithName:@"Space" bundle:nil] instantiateViewControllerWithIdentifier:@"ContactsSpaceViewController"];
@@ -809,7 +810,7 @@ static CGFloat DESIGN_PROFILE_AVATAR_HEIGHT = 216;
         AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
         alertMessageView.alertMessageViewDelegate = self;
         [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"spaces_view_permission_not_allowed", nil)];
-        [self.tabBarController.view addSubview:alertMessageView];
+        [self.navigationController.view addSubview:alertMessageView];
         [alertMessageView showAlertView];
     } else {
         AddContactViewController *addContactViewController = [[UIStoryboard storyboardWithName:@"iPhone" bundle:nil] instantiateViewControllerWithIdentifier:@"AddContactViewController"];
@@ -904,6 +905,7 @@ static CGFloat DESIGN_PROFILE_AVATAR_HEIGHT = 216;
         [self.secretSwitch setOn:self.space.settings.isSecret];
         [self.secretSwitch setConfirm:!self.space.settings.isSecret];
         
+        
         if (([mainViewController numberSpaces:NO] > 1 && !self.space.settings.isSecret) || self.space.settings.isSecret) {
             [self.secretSwitch setEnabled:YES];
             self.secretView.alpha = 1.0;
@@ -948,9 +950,9 @@ static CGFloat DESIGN_PROFILE_AVATAR_HEIGHT = 216;
     
     self.view.backgroundColor = Design.WHITE_COLOR;
     self.identityAvatarView.layer.borderColor = Design.WHITE_COLOR.CGColor;
-    self.contactsView.backgroundColor = Design.WHITE_COLOR;
+    self.contactsView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.contactsLabel.textColor = Design.FONT_COLOR_DEFAULT;
-    self.configurationView.backgroundColor = Design.WHITE_COLOR;
+    self.configurationView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.configurationLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.contactsImageView.tintColor = Design.UNSELECTED_TAB_COLOR;
     self.configurationImageView.tintColor = Design.UNSELECTED_TAB_COLOR;
@@ -958,7 +960,7 @@ static CGFloat DESIGN_PROFILE_AVATAR_HEIGHT = 216;
     self.configurationAccessoryImageView.tintColor = Design.ACCESSORY_COLOR;
     self.descriptionLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.secretLabel.textColor = Design.FONT_COLOR_DEFAULT;
-    self.secretView.backgroundColor = Design.WHITE_COLOR;
+    self.secretView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.secretImageView.tintColor = Design.UNSELECTED_TAB_COLOR;
     self.settingsTitleLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.conversationsTitleLabel.textColor = Design.FONT_COLOR_DEFAULT;

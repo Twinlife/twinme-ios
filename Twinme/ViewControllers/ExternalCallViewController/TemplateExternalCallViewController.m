@@ -24,7 +24,7 @@
 #import <TwinmeCommon/AbstractTwinmeService.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/MainViewController.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
 
 
@@ -36,7 +36,7 @@ static const int ddLogLevel = DDLogLevelVerbose;
 static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *TEMPLATE_EXTERNAL_CALL_CELL_IDENTIFIER = @"TemplateExternalCallCellIdentifier";
 
 
@@ -125,9 +125,12 @@ typedef enum {
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ viewForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
     
-    SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-    if (!settingsSectionHeaderCell) {
-        settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     }
     
     NSString *sectionName = @"";
@@ -137,7 +140,7 @@ typedef enum {
         case SECTION_CONFERENCE:
             sectionName = TwinmeLocalizedString(@"create_external_call_view_conference_call_title", nil);
             badgeTitle = TwinmeLocalizedString(@"application_new", nil);
-            settingsSectionHeaderCell.delegate = self;
+            settingsSectionHeaderView.delegate = self;
             break;
             
         case SECTION_DIRECT:
@@ -153,9 +156,9 @@ typedef enum {
             break;
     }
     
-    [settingsSectionHeaderCell bindWithTitle:sectionName backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES  badgeTitle:badgeTitle];
+    [settingsSectionHeaderView bindWithTitle:sectionName backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES  badgeTitle:badgeTitle];
     
-    return settingsSectionHeaderCell;
+    return settingsSectionHeaderView;
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
@@ -184,19 +187,23 @@ typedef enum {
     }
     
     UITemplateExternalCall *uiTemplateExternalCall;
-    BOOL hideSeparator = NO;
+    NSInteger lastRow;
     if (indexPath.section == SECTION_CONFERENCE) {
         uiTemplateExternalCall = [self.uiTemplateConference objectAtIndex:indexPath.row];
-        hideSeparator = indexPath.row + 1 == self.uiTemplateConference.count ? YES : NO;
+        lastRow = self.uiTemplateConference.count - 1;
     } else if (indexPath.section == SECTION_DIRECT) {
         uiTemplateExternalCall = [self.uiTemplateDirect objectAtIndex:indexPath.row];
-        hideSeparator = indexPath.row + 1 == self.uiTemplateDirect.count ? YES : NO;
+        lastRow = self.uiTemplateDirect.count - 1;
     } else {
         uiTemplateExternalCall = [self.uiTemplateDefault objectAtIndex:indexPath.row];
-        hideSeparator = indexPath.row + 1 == self.uiTemplateDefault.count ? YES : NO;
+        lastRow = self.uiTemplateDefault.count - 1;
     }
     
-    [templateExternalCallCell bindWithTemplate:uiTemplateExternalCall hideSeparator:hideSeparator];
+    [templateExternalCallCell bindWithTemplate:uiTemplateExternalCall];
+    [templateExternalCallCell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+    [templateExternalCallCell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+    templateExternalCallCell.separatorView.hidden = NO;
+    [templateExternalCallCell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:lastRow];
     
     return templateExternalCallCell;
 }
@@ -272,7 +279,7 @@ typedef enum {
     self.templatesTableView.estimatedRowHeight =  Design.CELL_HEIGHT;
     self.templatesTableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     [self.templatesTableView registerNib:[UINib nibWithNibName:@"TemplateExternalCallCell" bundle:nil] forCellReuseIdentifier:TEMPLATE_EXTERNAL_CALL_CELL_IDENTIFIER];
-    [self.templatesTableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.templatesTableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
 }
 
 - (void)initTemplates {

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2024 twinlife SA.
+ *  Copyright (c) 2024-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -29,7 +29,7 @@
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/EditContactCapabilitiesService.h>
 #import <TwinmeCommon/OnboardingConfirmView.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
 
 #import "SwitchView.h"
@@ -42,7 +42,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
 static NSString *SETTINGS_CELL_IDENTIFIER = @"SettingsCellIdentifier";
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCellIdentifier";
 static NSString *SCHEDULE_CELL_IDENTIFIER = @"ScheduleCellIdentifier";
 static NSString *SETTINGS_VALUE_CELL_IDENTIFIER = @"SettingsValueCellIdentifier";
@@ -154,7 +154,6 @@ typedef enum {
             self.allowVideoCall = updatedSwitch.isOn;
             break;
             
-
         case TAG_ENABLE_SCHEDULE:
             self.scheduleEnable = updatedSwitch.isOn;
             break;
@@ -234,15 +233,17 @@ typedef enum {
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ viewForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
     
-    SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-    if (!settingsSectionHeaderCell) {
-        settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     }
     
-    settingsSectionHeaderCell.delegate = self;
+    settingsSectionHeaderView.delegate = self;
     
     NSString *sectionName = @"";
-    BOOL hideSeparator = NO;
     NSString *badgeTitle = nil;
     switch (section) {
         case SECTION_CALL_PERMISSIONS:
@@ -251,12 +252,10 @@ typedef enum {
             
         case SECTION_CONTROL_CAMERA:
             sectionName = TwinmeLocalizedString(@"call_view_camera_control", nil);
-            hideSeparator = YES;
             break;
             
         case SECTION_PROGRAMMED_CALL:
             sectionName = TwinmeLocalizedString(@"show_call_view_schedule_call", nil).uppercaseString;;
-            hideSeparator = YES;
             break;
             
         default:
@@ -264,9 +263,9 @@ typedef enum {
             break;
     }
     
-    [settingsSectionHeaderCell bindWithTitle:sectionName backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:hideSeparator uppercaseString:YES badgeTitle:badgeTitle];
+    [settingsSectionHeaderView bindWithTitle:sectionName backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES badgeTitle:badgeTitle];
     
-    return settingsSectionHeaderCell;
+    return settingsSectionHeaderView;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
@@ -308,6 +307,11 @@ typedef enum {
         } else {
             [cell bind:ScheduleTypeEnd date:self.scheduleEndDate time:self.scheduleEndTime isRecurrent:NO];
         }
+        [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        cell.separatorView.hidden = NO;
+        [cell applyContainerPositionForRow:indexPath.row firstRow:1 lastRow:3];
+
         return cell;
     } else if (indexPath.section == SECTION_CONTROL_CAMERA) {
         SettingsValueItemCell *cell = [tableView dequeueReusableCellWithIdentifier:SETTINGS_VALUE_CELL_IDENTIFIER];
@@ -324,8 +328,11 @@ typedef enum {
             value = TwinmeLocalizedString(@"contact_capabilities_view_camera_control_allow", nil);
         }
         
-        [cell bindWithTitle:nil value:value icon:nil backgroundColor:Design.WHITE_COLOR];
-
+        [cell bindWithTitle:nil value:value icon:nil backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPositionForRow:indexPath.row firstRow:1 lastRow:1];
+        
         return cell;
     } else {
         SettingsItemCell *cell = [tableView dequeueReusableCellWithIdentifier:SETTINGS_CELL_IDENTIFIER];
@@ -366,8 +373,11 @@ typedef enum {
                 break;
         }
 
-        [cell bindWithTitle:title subTitle:nil icon:nil stateSwitch:switchState tagSwitch:tag hiddenSwitch:hiddenSwitch disableSwitch:NO backgroundColor:Design.WHITE_COLOR hiddenSeparator:NO];
-
+        [cell bindWithTitle:title subTitle:nil icon:nil stateSwitch:switchState tagSwitch:tag hiddenSwitch:hiddenSwitch disableSwitch:NO backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR hiddenSeparator:NO];
+        [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPositionForRow:indexPath.row firstRow:indexPath.section == SECTION_CALL_PERMISSIONS ? 0 : 1 lastRow:indexPath.section == SECTION_PROGRAMMED_CALL && self.scheduleEnable ? 3 : 1];
+        
         return cell;
     }
 }
@@ -584,7 +594,7 @@ typedef enum {
     
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     self.tableView.rowHeight = UITableViewAutomaticDimension;
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     self.tableView.estimatedRowHeight = Design.SETTING_CELL_HEIGHT * Design.HEIGHT_RATIO;
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsItemCell" bundle:nil] forCellReuseIdentifier:SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsInformationCell" bundle:nil] forCellReuseIdentifier:SETTINGS_INFORMATION_CELL_IDENTIFIER];
@@ -638,7 +648,7 @@ typedef enum {
     
     MenuDateTimeView *menuDateTimeView = [[MenuDateTimeView alloc]init];
     menuDateTimeView.menuDateTimeViewDelegate = self;
-    [self.tabBarController.view addSubview:menuDateTimeView];
+    [self.navigationController.view addSubview:menuDateTimeView];
     
     [menuDateTimeView setMenuDateTimeTypeWithType:menuDateTimeType isPeriodic:NO];
     [menuDateTimeView openMenu:minimumDate date:date];

@@ -428,7 +428,7 @@ static const NSString * CSToastQueueKey             = @"CSToastQueueKey";
 - (instancetype)initWithDefaultStyle {
     self = [super init];
     if (self) {
-        self.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+        self.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
         self.titleColor = Design.FONT_COLOR_DEFAULT;
         self.messageColor = Design.FONT_COLOR_DEFAULT;
         self.maxWidthPercentage = 0.8;

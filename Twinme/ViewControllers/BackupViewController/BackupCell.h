@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -10,10 +10,12 @@
 // Interface: BackupCell
 //
 
+#import <TwinmeCommon/AbstractTableViewCell.h>
+
 @class UIBackupInfo;
 
-@interface BackupCell : UITableViewCell
+@interface BackupCell : AbstractTableViewCell
 
-- (void)bindWithBackupInfo:(UIBackupInfo *)backupInfo hiddenSeparator:(BOOL)hiddenSeparator;
+- (void)bindWithBackupInfo:(nonnull UIBackupInfo *)backupInfo;
 
 @end

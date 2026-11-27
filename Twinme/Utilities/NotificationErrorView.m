@@ -185,7 +185,7 @@ static CGFloat DESIGN_NOTIFICATION_LINE_HEIGHT = 22.f;
     self.popupViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.popupViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
     
-    self.popupView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.popupView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     
     CALayer *poupViewLayer = self.popupView.layer;
     poupViewLayer.cornerRadius = Design.POPUP_RADIUS;

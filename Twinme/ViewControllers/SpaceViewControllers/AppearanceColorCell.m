@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2021 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -12,7 +12,7 @@
 #import "AppearanceColorCell.h"
 
 #import <TwinmeCommon/Design.h>
-#import "UIColor+Hex.h"
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -35,9 +35,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *colorViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *colorViewTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UIView *colorView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewBottomConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @end
 
@@ -71,9 +69,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.colorView.layer.borderWidth = Design.ITEM_BORDER_WIDTH;
     
     self.separatorViewBottomConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
     
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
     self.separatorView.alpha = 0.5f;
 }
 
@@ -103,7 +99,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 
 - (void)updateColor {
     
-    self.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
     self.colorLabel.textColor = Design.FONT_COLOR_DEFAULT;
 }
 

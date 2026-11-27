@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2022 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -133,10 +133,23 @@ static InAppPurchaseManager *sharedInstance = nil;
                 break;
         }
     };
-    
+}
+
+- (void)paymentQueueRestoreCompletedTransactionsFinished:(SKPaymentQueue *)queue {
+    DDLogVerbose(@"%@ paymentQueueRestoreCompletedTransactionsFinished: %@", LOG_TAG, queue);
+
     if (self.restoreMode) {
         self.restoreMode = NO;
         [self.inAppPurchaseManagerDelegate onTransactionRestored];
+    }
+}
+
+- (void)paymentQueue:(SKPaymentQueue *)queue restoreCompletedTransactionsFailedWithError:(NSError *)error {
+    DDLogVerbose(@"%@ paymentQueue: %@ restoreCompletedTransactionsFailedWithError: %@", LOG_TAG, queue, error);
+
+    if (self.restoreMode) {
+        self.restoreMode = NO;
+        [self.inAppPurchaseManagerDelegate onRestoreFailedWithError:error];
     }
 }
 

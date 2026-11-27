@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -7,12 +7,15 @@
  */
 
 #import <CocoaLumberjack.h>
+#import <QuartzCore/QuartzCore.h>
 
 #import "MenuReactionView.h"
 
 #import "ReactionCell.h"
 
-#import "UIReaction.h"
+#import <TwinmeCommon/UIReaction.h>
+#import <TwinmeCommon/ApplicationDelegate.h>
+#import <TwinmeCommon/TwinmeApplication.h>
 
 #import <TwinmeCommon/Design.h>
 
@@ -27,13 +30,16 @@ static const CGFloat DESIGN_MENU_VIEW_HEIGHT = 100;
 static const CGFloat DESIGN_LEADING_MENU = 96;
 static const CGFloat DESIGN_TRAILING_MENU = 52;
 
+static const int VISIBLE_REACTIONS = 8;
+static const CGFloat DESIGN_GRADIENT_WIDTH = 32;
+
 static NSString *REACTION_CELL_IDENTIFIER = @"ReactionCellIdentifier";
 
 //
 // Interface: MenuReactionView ()
 //
 
-@interface MenuReactionView()<UICollectionViewDataSource, UICollectionViewDelegate>
+@interface MenuReactionView()<UICollectionViewDataSource, UICollectionViewDelegate, UICollectionViewDelegateFlowLayout>
 
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *reactionContainerViewLeadingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *reactionContainerViewWidthConstraint;
@@ -44,6 +50,9 @@ static NSString *REACTION_CELL_IDENTIFIER = @"ReactionCellIdentifier";
 @property (weak, nonatomic) IBOutlet UICollectionView *reactionCollectionView;
 
 @property (nonatomic) NSMutableArray *reactions;
+@property (nonatomic) CAGradientLayer *leftGradientLayer;
+@property (nonatomic) CAGradientLayer *rightGradientLayer;
+@property (nonatomic) NSInteger selectedReactionType;
 
 @end
 
@@ -66,6 +75,7 @@ static NSString *REACTION_CELL_IDENTIFIER = @"ReactionCellIdentifier";
     self.frame = CGRectMake(0, 0, Design.DISPLAY_WIDTH, DESIGN_MENU_VIEW_HEIGHT * Design.HEIGHT_RATIO);
     
     self.reactions = [[NSMutableArray alloc]init];
+    self.selectedReactionType = -1;
     if (self) {
         [self initViews];
     }
@@ -73,10 +83,25 @@ static NSString *REACTION_CELL_IDENTIFIER = @"ReactionCellIdentifier";
     return self;
 }
 
-- (void)openMenu:(BOOL)isPeerItem displayAvatar:(BOOL)displayAvatar {
+- (void)openMenu:(BOOL)isPeerItem displayAvatar:(BOOL)displayAvatar reactionType:(NSInteger)reactionType {
     DDLogVerbose(@"%@ openMenu", LOG_TAG);
+
+    self.selectedReactionType = reactionType;
+    [self initReactions];
     
-    self.reactionContainerViewWidthConstraint.constant = self.reactionCollectionViewLeadingConstraint.constant + self.reactionCollectionViewTrailingConstraint.constant + (self.reactions.count * (DESIGN_COLLECTION_CELL_WIDTH * Design.WIDTH_RATIO));
+    if (reactionType != -1) {
+        NSInteger insertIndex = VISIBLE_REACTIONS - 2;
+        for (NSInteger index = insertIndex; index < self.reactions.count; index++) {
+            UIReaction *reaction = self.reactions[index];
+            if (reaction.reactionType == reactionType) {
+                [self.reactions removeObjectAtIndex:index];
+                [self.reactions insertObject:reaction atIndex:insertIndex];
+                break;
+            }
+        }
+    }
+    
+    self.reactionContainerViewWidthConstraint.constant = self.reactionCollectionViewLeadingConstraint.constant + self.reactionCollectionViewTrailingConstraint.constant + (VISIBLE_REACTIONS * (DESIGN_COLLECTION_CELL_WIDTH * Design.WIDTH_RATIO));
     
     if (isPeerItem) {
         if (displayAvatar) {
@@ -88,8 +113,13 @@ static NSString *REACTION_CELL_IDENTIFIER = @"ReactionCellIdentifier";
         self.reactionContainerViewLeadingConstraint.constant = Design.DISPLAY_WIDTH - (self.reactionContainerViewWidthConstraint.constant + DESIGN_TRAILING_MENU * Design.WIDTH_RATIO);
     }
     
+    CGFloat gradientWidth = DESIGN_GRADIENT_WIDTH * Design.WIDTH_RATIO;
+    self.leftGradientLayer.frame = CGRectMake(0, 0, gradientWidth, self.reactionContainerViewHeightConstraint.constant);
+    self.rightGradientLayer.frame = CGRectMake(self.reactionContainerViewWidthConstraint.constant - gradientWidth, 0, gradientWidth, self.reactionContainerViewHeightConstraint.constant);
+    
     [self updateColor];
     [self.reactionCollectionView reloadData];
+    [self.reactionCollectionView setContentOffset:CGPointZero animated:NO];
 }
 
 #pragma mark - UICollectionViewDataSource
@@ -122,7 +152,13 @@ static NSString *REACTION_CELL_IDENTIFIER = @"ReactionCellIdentifier";
 - (CGSize)collectionView:(UICollectionView *)collectionView layout:(nonnull UICollectionViewLayout *)collectionViewLayout referenceSizeForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ collectionView: %@ layout: %@ referenceSizeForHeaderInSection: %ld", LOG_TAG, collectionView, collectionViewLayout, (long)section);
     
-    return CGSizeMake(0, 0);
+    return CGSizeMake(DESIGN_GRADIENT_WIDTH * Design.WIDTH_RATIO * 0.5, self.reactionCollectionView.frame.size.height);
+}
+
+- (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout referenceSizeForFooterInSection:(NSInteger)section {
+    DDLogVerbose(@"%@ collectionView: %@ layout: %@ referenceSizeForFooterInSection: %ld", LOG_TAG, collectionView, collectionViewLayout, (long)section);
+    
+    return CGSizeMake(DESIGN_GRADIENT_WIDTH * Design.WIDTH_RATIO * 0.5, self.reactionCollectionView.frame.size.height);
 }
 
 - (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(nonnull NSIndexPath *)indexPath {
@@ -131,7 +167,7 @@ static NSString *REACTION_CELL_IDENTIFIER = @"ReactionCellIdentifier";
     ReactionCell *reactionCell = [collectionView dequeueReusableCellWithReuseIdentifier:REACTION_CELL_IDENTIFIER forIndexPath:indexPath];
     
     UIReaction *uiReaction = self.reactions[indexPath.row];
-    [reactionCell bindWithReaction:uiReaction];
+    [reactionCell bindWithReaction:uiReaction selected:uiReaction.reactionType == self.selectedReactionType];
     
     return reactionCell;
 }
@@ -181,27 +217,50 @@ static NSString *REACTION_CELL_IDENTIFIER = @"ReactionCellIdentifier";
     self.reactionCollectionView.delegate = self;
     self.reactionCollectionView.backgroundColor = [UIColor clearColor];
     [self.reactionCollectionView registerNib:[UINib nibWithNibName:@"ReactionCell" bundle:nil] forCellWithReuseIdentifier:REACTION_CELL_IDENTIFIER];
+
+    self.leftGradientLayer = [CAGradientLayer layer];
+    self.leftGradientLayer.startPoint = CGPointMake(0, 0.5);
+    self.leftGradientLayer.endPoint = CGPointMake(1, 0.5);
+    [self.reactionContainerView.layer addSublayer:self.leftGradientLayer];
+
+    self.rightGradientLayer = [CAGradientLayer layer];
+    self.rightGradientLayer.startPoint = CGPointMake(0, 0.5);
+    self.rightGradientLayer.endPoint = CGPointMake(1, 0.5);
+    [self.reactionContainerView.layer addSublayer:self.rightGradientLayer];
+
+    [self updateColor];
     
     [self initReactions];
 }
     
 - (void)initReactions {
     DDLogVerbose(@"%@ initReactions", LOG_TAG);
-    
-    [self.reactions addObject:[[UIReaction alloc]initWithReaction:ReactionTypeLike image:[UIImage imageNamed:@"ReactionLike"]]];
-    [self.reactions addObject:[[UIReaction alloc]initWithReaction:ReactionTypeUnlike image:[UIImage imageNamed:@"ReactionUnlike"]]];
-    [self.reactions addObject:[[UIReaction alloc]initWithReaction:ReactionTypeLove image:[UIImage imageNamed:@"ReactionLove"]]];
-    [self.reactions addObject:[[UIReaction alloc]initWithReaction:ReactionTypeCry image:[UIImage imageNamed:@"ReactionCry"]]];
-    [self.reactions addObject:[[UIReaction alloc]initWithReaction:ReactionTypeHunger image:[UIImage imageNamed:@"ReactionHunger"]]];
-    [self.reactions addObject:[[UIReaction alloc]initWithReaction:ReactionTypeSurprised image:[UIImage imageNamed:@"ReactionSurprised"]]];
-    [self.reactions addObject:[[UIReaction alloc]initWithReaction:ReactionTypeScreaming image:[UIImage imageNamed:@"ReactionScreaming"]]];
-    [self.reactions addObject:[[UIReaction alloc]initWithReaction:ReactionTypeFire image:[UIImage imageNamed:@"ReactionFire"]]];
+
+    [self.reactions removeAllObjects];
+    [self.reactions addObject:[[UIReaction alloc] initWithReaction:ReactionTypeLike]];
+    [self.reactions addObject:[[UIReaction alloc] initWithReaction:ReactionTypeLove]];
+    [self.reactions addObject:[[UIReaction alloc] initWithReaction:ReactionTypeHunger]];
+    [self.reactions addObject:[[UIReaction alloc] initWithReaction:ReactionTypeSurprised]];
+    [self.reactions addObject:[[UIReaction alloc] initWithReaction:ReactionTypeCry]];
+    [self.reactions addObject:[[UIReaction alloc] initWithReaction:ReactionTypeThanks]];
+    [self.reactions addObject:[[UIReaction alloc] initWithReaction:ReactionTypeFire]];
+    [self.reactions addObject:[[UIReaction alloc] initWithReaction:ReactionTypeApplause]];
+    [self.reactions addObject:[[UIReaction alloc] initWithReaction:ReactionTypeCelebration]];
+    [self.reactions addObject:[[UIReaction alloc] initWithReaction:ReactionTypeAngry]];
+    [self.reactions addObject:[[UIReaction alloc] initWithReaction:ReactionTypeScreaming]];
+    [self.reactions addObject:[[UIReaction alloc] initWithReaction:ReactionTypeUnlike]];
 }
 
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.reactionContainerView.backgroundColor = Design.MENU_REACTION_BACKGROUND_COLOR;
+    UIColor *backgroundColor = Design.MENU_REACTION_BACKGROUND_COLOR;
+    UIColor *transparentBackgroundColor = [backgroundColor colorWithAlphaComponent:0];
+    CGColorRef opaqueColor = backgroundColor.CGColor;
+    CGColorRef transparentColor = transparentBackgroundColor.CGColor;
+    self.reactionContainerView.backgroundColor = backgroundColor;
+    self.leftGradientLayer.colors = @[(__bridge id)opaqueColor, (__bridge id)transparentColor];
+    self.rightGradientLayer.colors = @[(__bridge id)transparentColor, (__bridge id)opaqueColor];
 }
 
 @end

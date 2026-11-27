@@ -9,7 +9,7 @@
  *   Fabrice Trescartes (Fabrice.Trescartes@twin.life)
  */
 
-#import "ItemCell.h"
+#import <TwinmeCommon/ItemCell.h>
 
 //
 // Interface: ImageItemCell

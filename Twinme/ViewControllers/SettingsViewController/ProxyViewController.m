@@ -25,7 +25,7 @@
 
 #import "DeviceAuthorization.h"
 #import <TwinmeCommon/OnboardingConfirmView.h>
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/DefaultConfirmView.h>
 #import "ProxyView.h"
 #import "UIView+Toast.h"
 
@@ -243,7 +243,7 @@ static const CGFloat DESIGN_QRCODE_TOP_MARGIN = 60;
     self.containerViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.containerViewTopConstraint.constant *= Design.HEIGHT_RATIO;
     
-    self.containerView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.containerView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.containerView.clipsToBounds = YES;
     
     self.containerView.layer.shadowOpacity = Design.SHADOW_OPACITY;
@@ -675,7 +675,7 @@ static const CGFloat DESIGN_QRCODE_TOP_MARGIN = 60;
     
     self.view.backgroundColor = Design.GREY_BACKGROUND_COLOR;
     self.proxyLabel.textColor = Design.FONT_COLOR_DEFAULT;
-    self.containerView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.containerView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.messageLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.saveLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.editLabel.textColor = Design.FONT_COLOR_DEFAULT;

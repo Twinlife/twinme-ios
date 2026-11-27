@@ -87,6 +87,10 @@ static const int ddLogLevel = DDLogLevelWarning;
             self.errorMessage = TwinmeLocalizedString(@"application_wrong_configuration", nil);
             break;
             
+        case TLBaseServiceErrorCodeDatabaseDowngradeError:
+            self.errorMessage = TwinmeLocalizedString(@"fatal_error_view_error_database_downgrade", nil);
+            break;
+            
         case TLBaseServiceErrorCodeDatabaseError:
             if (databaseError) {
                 self.customMessage = YES;
@@ -136,7 +140,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     self.logoViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.logoViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
-        
+    
     self.logoImageWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.logoImageHeightConstraint.constant *= Design.HEIGHT_RATIO;
     

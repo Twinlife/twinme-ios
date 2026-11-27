@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2024 twinlife SA.
+ *  Copyright (c) 2024-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -45,9 +45,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *timeLabelLeadingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *timeLabelTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UILabel *timeLabel;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewBottomConstraint;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @property (nonatomic) ScheduleType scheduleType;
 
@@ -67,9 +64,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     [super awakeFromNib];
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
-    
+        
     self.titleLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.titleLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
     
@@ -112,15 +107,11 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.timeLabel.font = Design.FONT_REGULAR32;
     self.timeLabel.textColor = Design.FONT_COLOR_DEFAULT;
     
-    self.separatorViewBottomConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
     self.separatorView.alpha = 0.5f;
 }
 
 - (void)resetMargins {
-    
+
     self.titleLabelLeadingConstraint.constant = 0;
     self.timeViewTrailingConstraint.constant = 0;
 }

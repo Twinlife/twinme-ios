@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2022-2024 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -18,13 +18,12 @@
 
 #import "UIView+GradientBackgroundColor.h"
 #import "CustomProgressBarView.h"
-#import "TTTAttributedLabel.h"
-#import "DefaultConfirmView.h"
-
 
 #import <TwinmeCommon/ApplicationDelegate.h>
+#import <TwinmeCommon/DefaultConfirmView.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/InAppSubscriptionService.h>
+#import <TwinmeCommon/TTTAttributedLabel.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
 #import <TwinmeCommon/UIViewController+Utils.h>
 
@@ -188,10 +187,32 @@ static const int DESIGN_IMAGE_BOTTOM_MARGN = 6;
 @property (weak, nonatomic) IBOutlet UIView *subscribeView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *subscribeLabelWidthConstraint;
 @property (weak, nonatomic) IBOutlet UILabel *subscribeLabel;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *walletViewWidthConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *walletViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *walletViewTopConstraint;
+@property (weak, nonatomic) IBOutlet UIView *walletView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *walletIconViewLeadingConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *walletIconViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet UIImageView *walletIconView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *walletLabelLeadingConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *walletLabelTrailingConstraint;
+@property (weak, nonatomic) IBOutlet UILabel *walletLabel;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *walletAccessoryImageViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *walletAccessoryImageViewTrailingConstraint;
+@property (weak, nonatomic) IBOutlet UIImageView *walletAccessoryImageView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *restoreViewWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *restoreViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *restoreViewTopConstraint;
 @property (weak, nonatomic) IBOutlet UIView *restoreView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *restoreIconViewLeadingConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *restoreIconViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet UIImageView *restoreIconView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *restoreLabelLeadingConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *restoreLabelTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UILabel *restoreLabel;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *restoreAccessoryImageViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *restoreAccessoryImageViewTrailingConstraint;
+@property (weak, nonatomic) IBOutlet UIImageView *restoreAccessoryImageView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *inviteViewWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *inviteViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIView *inviteView;
@@ -376,6 +397,13 @@ static const int DESIGN_IMAGE_BOTTOM_MARGN = 6;
 - (void)onTransactionRestored {
     DDLogVerbose(@"%@ onTransactionRestored", LOG_TAG);
     
+    self.subscribeInProgress = NO;
+    [self updateViews];
+}
+
+- (void)onRestoreFailedWithError:(NSError *)error {
+    DDLogVerbose(@"%@ onRestoreFailedWithError: %@", LOG_TAG, error);
+
     self.subscribeInProgress = NO;
     [self updateViews];
 }
@@ -831,14 +859,35 @@ static const int DESIGN_IMAGE_BOTTOM_MARGN = 6;
     
     self.restoreViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.restoreViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.restoreViewTopConstraint.constant *= Design.HEIGHT_RATIO;
     
-    self.restoreView.userInteractionEnabled = YES;
-    self.restoreView.hidden = YES;
+    self.restoreView.layer.cornerRadius = Design.CONTAINER_RADIUS;
+    self.restoreView.backgroundColor = Design.REPLY_BACKGROUND_COLOR;
+    self.restoreView.clipsToBounds = YES;
+    self.restoreView.isAccessibilityElement = YES;
     [self.restoreView addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleRestoreTapGesture:)]];
     
-    self.restoreLabel.font = Design.FONT_BOLD36;
+    self.restoreIconViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
+    self.restoreIconViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.restoreIconView.tintColor = Design.BLACK_COLOR;
+    
+    self.restoreLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
+    self.restoreLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
+    
+    self.restoreLabel.text = TwinmeLocalizedString(@"in_app_subscription_view_restore_title", nil);
+    self.restoreLabel.font = Design.FONT_MEDIUM34;
     self.restoreLabel.textColor = Design.FONT_COLOR_DEFAULT;
-    self.restoreLabel.text = TwinmeLocalizedString(@"in_app_subscription_view_restore_title", nil).uppercaseString;
+    
+    self.restoreAccessoryImageViewHeightConstraint.constant = Design.ACCESSORY_HEIGHT;
+    self.restoreAccessoryImageViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
+    self.restoreAccessoryImageView.image = [self.restoreAccessoryImageView.image imageFlippedForRightToLeftLayoutDirection];
+    self.restoreAccessoryImageView.tintColor = Design.FONT_COLOR_DEFAULT;
+    
+    if (![self.twinmeApplication showWallet]) {
+        self.walletViewHeightConstraint.constant = 0;
+        self.walletViewTopConstraint.constant = 0;
+        self.walletView.hidden = YES;
+    }
     
     self.inviteViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.inviteViewHeightConstraint.constant = 0;
@@ -1300,7 +1349,8 @@ static const int DESIGN_IMAGE_BOTTOM_MARGN = 6;
     self.oneMonthSubscriptionPriceLabel.font = Design.FONT_MEDIUM38;
     self.subscribeLabel.font = Design.FONT_BOLD36;
     self.laterLabel.font = Design.FONT_BOLD32;
-    self.restoreLabel.font = Design.FONT_BOLD32;
+    self.walletLabel.font = Design.FONT_MEDIUM34;
+    self.restoreLabel.font = Design.FONT_MEDIUM34;
     self.inviteLabel.font = Design.FONT_BOLD32;
     self.footerLabel.font = Design.FONT_REGULAR34;
     self.freeTrialLabel.font = Design.FONT_MEDIUM36;
@@ -1315,6 +1365,7 @@ static const int DESIGN_IMAGE_BOTTOM_MARGN = 6;
     self.closeImageView.tintColor = Design.BLACK_COLOR;
     self.footerLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.laterLabel.textColor = Design.FONT_COLOR_DEFAULT;
+    self.walletLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.restoreLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.inviteLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.skredPlusLabel.textColor = Design.FONT_COLOR_DEFAULT;

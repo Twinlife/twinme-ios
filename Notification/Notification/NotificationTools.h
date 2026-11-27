@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2024 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -16,6 +16,7 @@
 @class TLContact;
 @class TLNotification;
 @class TLAttributeNameValue;
+@class TLAuthenticatorRequest;
 @class UNNotificationSound;
 @protocol TLOriginator;
 
@@ -34,6 +35,7 @@
 @property (nullable) NSDictionary<NSString *, id <NSSecureCoding>> *userInfo;
 @property (nullable) TLNotification *notification;
 @property (nullable) id<TLOriginator> originator;
+@property (nullable) TLImageId *avatarId;
 @property (nullable) NotificationSoundSetting *soundSettings;
 @property BOOL vibrate;
 
@@ -78,5 +80,8 @@
 - (nullable NotificationInfo *)contactNotificationWithContact:(nonnull id<TLOriginator>)contact notificationMessage:(nonnull NSString *)notificationMessage type:(TLNotificationType)type canRing:(BOOL)canRing notificationId:(nullable NSUUID *)notificationId;
 
 - (nullable NotificationInfo *)createNotificationConference:(nonnull id<TLOriginator>)conference;
+
+/// Create a new notification for authentication request
+- (nullable NotificationInfo *)createNotificationAuthenticatorRequest:(nonnull TLAuthenticatorRequest *)request;
 
 @end

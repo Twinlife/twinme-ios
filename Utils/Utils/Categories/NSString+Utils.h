@@ -26,6 +26,8 @@
 
 + (nonnull NSString *)formatTimeInterval:(NSTimeInterval)interval;
 
++ (nonnull NSString *)formatCallDateInterval:(NSTimeInterval)interval;
+
 + (nonnull NSString *)formatCallTimeInterval:(NSTimeInterval)interval;
 
 + (nonnull NSString *)formatBackupTimeInterval:(NSTimeInterval)interval isLastBackup:(BOOL)isLastBackup;

@@ -45,7 +45,7 @@ static UIColor *DESIGN_LIGHT_GREY_BACKGROUND_COLOR;
 static UIColor *DESIGN_NAVIGATION_BACKGROUND_COLOR;
 static UIColor *DESIGN_SEPARATOR_COLOR_GREY;
 static UIColor *DESIGN_BACKGROUND_COLOR_GREY;
-static UIColor *DESIGN_POPUP_BACKGROUND_COLOR;
+static UIColor *DESIGN_BOTTOM_SHEET_BACKGROUND_COLOR;
 static UIColor *DESIGN_FONT_COLOR_PROFILE_GREY;
 static UIColor *DESIGN_MAIN_COLOR;
 static UIColor *DESIGN_CHECKMARK_BORDER_COLOR;
@@ -90,6 +90,7 @@ static CGFloat DESIGN_CHECKMARK_BORDER_WIDTH;
     DESIGN_CHECKMARK_BORDER_COLOR = [UIColor colorWithRed:114./255. green:140./255. blue:161./255. alpha:0.56];
     DESIGN_DEFAULT_COLOR = [UIColor colorWithRed:251./255. green:28./255. blue:91./255. alpha:1];
     DESIGN_CHECKMARK_BORDER_WIDTH = 0.5;
+    
     DESIGN_SEPARATOR_HEIGHT = 0.5;
     
     [self setupColors];
@@ -113,7 +114,7 @@ static CGFloat DESIGN_CHECKMARK_BORDER_WIDTH;
     DESIGN_NAVIGATION_BACKGROUND_COLOR = [UIColor blackColor];
     DESIGN_SEPARATOR_COLOR_GREY = [UIColor colorWithRed:199./255. green:199./255. blue:255./255. alpha:0.3];
     DESIGN_BACKGROUND_COLOR_GREY = [UIColor colorWithRed:72./255. green:72./255. blue:72./255. alpha:1];
-    DESIGN_POPUP_BACKGROUND_COLOR = [UIColor colorWithRed:72./255. green:72./255. blue:72./255. alpha:1];
+    DESIGN_BOTTOM_SHEET_BACKGROUND_COLOR = [UIColor colorWithRed:72./255. green:72./255. blue:72./255. alpha:1];
 }
 
 + (void)setupLightColors {
@@ -125,7 +126,19 @@ static CGFloat DESIGN_CHECKMARK_BORDER_WIDTH;
     DESIGN_NAVIGATION_BACKGROUND_COLOR = [UIColor colorWithRed:251./255. green:28./255. blue:91./255. alpha:1];
     DESIGN_SEPARATOR_COLOR_GREY = [UIColor colorWithRed:199./255. green:199./255. blue:204./255. alpha:1];
     DESIGN_BACKGROUND_COLOR_GREY = [UIColor colorWithRed:239./255. green:239./255. blue:239./255. alpha:1];
-    DESIGN_POPUP_BACKGROUND_COLOR = [UIColor whiteColor];
+    DESIGN_BOTTOM_SHEET_BACKGROUND_COLOR = [UIColor whiteColor];
+}
+
++ (UIColor *)colorWithHexString:(NSString *)hexString alpha:(float)alpha {
+    
+    unsigned rgbValue = 0;
+    NSScanner *scanner = [NSScanner scannerWithString:hexString];
+    if ([hexString hasPrefix:@"#"]) {
+        [scanner setScanLocation:1];
+    }
+    [scanner scanHexInt:&rgbValue];
+    
+    return [UIColor colorWithRed:((rgbValue & 0xFF0000) >> 16) / 255. green:((rgbValue & 0xFF00) >> 8) / 255. blue:(rgbValue & 0xFF) / 255. alpha:alpha];
 }
 
 + (CGFloat)REFERENCE_HEIGHT {
@@ -263,15 +276,16 @@ static CGFloat DESIGN_CHECKMARK_BORDER_WIDTH;
     return DESIGN_BACKGROUND_COLOR_GREY;
 }
 
-+ (UIColor *)POPUP_BACKGROUND_COLOR {
++ (UIColor *)BOTTOM_SHEET_BACKGROUND_COLOR {
     
-    return DESIGN_POPUP_BACKGROUND_COLOR;
+    return DESIGN_BOTTOM_SHEET_BACKGROUND_COLOR;
 }
 
 + (UIColor *)FONT_COLOR_PROFILE_GREY {
     
     return DESIGN_FONT_COLOR_PROFILE_GREY;
 }
+
 
 + (CGFloat)SPACE_RADIUS_RATIO {
     

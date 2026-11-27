@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -18,7 +18,7 @@
 #import <TwinmeCommon/Design.h>
 
 #import <Lottie/Lottie.h>
-#import "UIColor+Hex.h"
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;

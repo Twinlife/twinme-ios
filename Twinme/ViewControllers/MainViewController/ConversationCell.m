@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2017-2021 twinlife SA.
+ *  Copyright (c) 2017-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -12,13 +12,12 @@
 #import <Twinme/TLTwinmeAttributes.h>
 #import <Twinme/TLGroupMember.h>
 
-#import "UIContact.h"
 #import "UIConversation.h"
 #import "UIGroupConversation.h"
 
-#import "UIColor+Hex.h"
-
 #import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/UIContact.h>
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #import <Utils/NSString+Utils.h>
 
@@ -92,7 +91,7 @@ static const CGFloat DESIGN_NAME_TRAILING = 20;
     
     [super awakeFromNib];
     
-    self.backgroundColor = Design.WHITE_COLOR;
+    self.backgroundColor = [UIColor clearColor];
     
     UILongPressGestureRecognizer *longPressGesture = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(onLongPressInsideContent:)];
     longPressGesture.delegate = self;
@@ -206,7 +205,7 @@ static const CGFloat DESIGN_NAME_TRAILING = 20;
 - (void)bindWithConversation:(UIConversation *)uiConversation topMargin:(CGFloat)topMargin hideSeparator:(BOOL)hideSeparator {
     
     self.uiConversation = uiConversation;
-        
+    
     self.avatarImageView.backgroundColor = [UIColor clearColor];
     self.avatarImageView.tintColor = [UIColor clearColor];
     self.tagView.hidden = YES;
@@ -219,10 +218,12 @@ static const CGFloat DESIGN_NAME_TRAILING = 20;
     if ([uiConversation isKindOfClass:[UIGroupConversation class]]) {
         UIGroupConversation *groupConversation = (UIGroupConversation *)uiConversation;
         if (![groupConversation.uiContact.avatar isEqual:[TLTwinmeAttributes DEFAULT_GROUP_AVATAR]] || groupConversation.groupAvatars.count < 2) {
+            
             if ([groupConversation.uiContact.avatar isEqual:[TLTwinmeAttributes DEFAULT_GROUP_AVATAR]]) {
                 self.avatarImageView.backgroundColor = [UIColor colorWithHexString:Design.DEFAULT_COLOR alpha:1.0];
                 self.avatarImageView.tintColor = [UIColor whiteColor];
             }
+            
             self.avatarImageView.image = groupConversation.uiContact.avatar;
             self.avatarImageView.hidden = NO;
             
@@ -353,6 +354,21 @@ static const CGFloat DESIGN_NAME_TRAILING = 20;
     
     self.backgroundColor = Design.WHITE_COLOR;
     self.moreMembersLabel.backgroundColor = Design.FONT_COLOR_GREY;
+    
+    self.avatarImageView.backgroundColor = [UIColor clearColor];
+    self.avatarImageView.tintColor = [UIColor clearColor];
+    
+    if ([self.uiConversation isKindOfClass:[UIGroupConversation class]]) {
+        UIGroupConversation *groupConversation = (UIGroupConversation *)self.uiConversation;
+        BOOL defaultAvatar = [groupConversation.uiContact.avatar isEqual:[TLTwinmeAttributes DEFAULT_GROUP_AVATAR]];
+        
+        if (defaultAvatar && groupConversation.groupAvatars.count < 2) {
+            self.avatarImageView.backgroundColor = [UIColor colorWithHexString:Design.DEFAULT_COLOR alpha:1.0];
+            self.avatarImageView.tintColor = [UIColor whiteColor];
+        }
+    }
+    
+    self.moreMembersLabel.backgroundColor = Design.MAIN_COLOR;
     self.unreadView.backgroundColor = Design.MAIN_COLOR;
     self.nameLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;

@@ -19,18 +19,18 @@
 
 #import <Utils/NSString+Utils.h>
 
-#import <TwinmeCommon/InvitationSubscriptionService.h>
-
 #import "AcceptInvitationSubscriptionViewController.h"
-#import <TwinmeCommon/MainViewController.h>
 
+#import <TwinmeCommon/AlertMessageView.h>
 #import <TwinmeCommon/ApplicationDelegate.h>
 #import <TwinmeCommon/Design.h>
-#import "UIColor+Hex.h"
+#import <TwinmeCommon/InvitationSubscriptionService.h>
+#import <TwinmeCommon/MainViewController.h>
+#import <TwinmeCommon/TwinmeNavigationController.h>
+#import <TwinmeCommon/UIColor+Hex.h>
+
 #import "UIView+Toast.h"
 #import "UIViewController+ProgressIndicator.h"
-#import <TwinmeCommon/TwinmeNavigationController.h>
-#import "AlertMessageView.h"
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -254,7 +254,7 @@ static const CGFloat DESIGN_CANCEL_HEIGHT = 140;
     
     self.actionView.hidden = YES;
     self.actionView.userInteractionEnabled = YES;
-    self.actionView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.actionView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.actionView.layer.maskedCorners = kCALayerMinXMinYCorner | kCALayerMaxXMinYCorner;
     self.actionView.layer.cornerRadius = 40 * Design.HEIGHT_RATIO;
     self.actionView.clipsToBounds = YES;
@@ -493,7 +493,7 @@ static const CGFloat DESIGN_CANCEL_HEIGHT = 140;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.actionView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.actionView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.messageLabel.textColor = Design.FONT_COLOR_GREY;
     self.cancelLabel.textColor = Design.FONT_COLOR_DEFAULT;
 }

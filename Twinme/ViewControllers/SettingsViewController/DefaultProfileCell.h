@@ -1,10 +1,12 @@
 /*
- *  Copyright (c) 2020-2021 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
  *   Fabrice Trescartes (Fabrice.Trescartes@twin.life)
  */
+
+#import <TwinmeCommon/AbstractTableViewCell.h>
 
 //
 // Interface: DefaultProfileCell
@@ -12,9 +14,7 @@
 
 @protocol DefaultProfileDelegate;
 
-@interface DefaultProfileCell : UITableViewCell
-
-@property (nonatomic, weak) id<DefaultProfileDelegate>delegate;
+@interface DefaultProfileCell : AbstractTableViewCell
 
 - (void)bindWithName:(NSString *)name avatar:(UIImage *)avatar;
 

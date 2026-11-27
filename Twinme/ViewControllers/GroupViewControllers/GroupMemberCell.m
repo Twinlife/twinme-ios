@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2018-2020 twinlife SA.
+ *  Copyright (c) 2018-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -42,7 +42,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet UILabel *nameLabel;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewBottomConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @end
 
@@ -60,7 +59,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     [super awakeFromNib];
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.WHITE_COLOR];
     
     self.avatarViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.avatarViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
@@ -144,7 +143,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 
 - (void)updateColor {
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.WHITE_COLOR];
     self.nameLabel.textColor = Design.FONT_COLOR_DEFAULT;
 }
 

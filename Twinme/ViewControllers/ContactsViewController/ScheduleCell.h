@@ -1,11 +1,13 @@
 /*
- *  Copyright (c) 2024 twinlife SA.
+ *  Copyright (c) 2024-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
  *   Fabrice Trescartes (Fabrice.Trescartes@twin.life)
  */
 
+
+#import <TwinmeCommon/AbstractTableViewCell.h>
 
 typedef enum {
     ScheduleTypeStart,
@@ -31,7 +33,7 @@ typedef enum {
 // Interface: ScheduleCell
 //
 
-@interface ScheduleCell : UITableViewCell
+@interface ScheduleCell : AbstractTableViewCell
 
 @property (weak, nonatomic) id<ScheduleDelegate> scheduleDelegate;
 

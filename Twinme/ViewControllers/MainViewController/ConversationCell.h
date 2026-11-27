@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2017-2023 twinlife SA.
+ *  Copyright (c) 2017-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -20,5 +20,7 @@
 @property (weak, nonatomic) id<ConversationsActionDelegate> conversationsActionDelegate;
 
 - (void)bindWithConversation:(UIConversation *)uiConversation topMargin:(CGFloat)topMargin hideSeparator:(BOOL)hideSeparator;
+
+- (void)updateColor;
 
 @end

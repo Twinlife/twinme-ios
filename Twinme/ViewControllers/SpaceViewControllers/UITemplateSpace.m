@@ -9,7 +9,8 @@
 #import "UITemplateSpace.h"
 
 #import <Utils/NSString+Utils.h>
-#import "UIColor+Hex.h"
+
+#import <TwinmeCommon/UIColor+Hex.h>
 
 //
 // Interface: UITemplateSpace ()

@@ -25,8 +25,8 @@
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/GroupInvitationService.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
+#import <TwinmeCommon/UIColor+Hex.h>
 
-#import "UIColor+Hex.h"
 #import "InsideBorderView.h"
 #import "UIViewController+ProgressIndicator.h"
 
@@ -216,7 +216,7 @@ static const CGFloat DESIGN_CANCEL_HEIGHT = 140;
         self.rightAvatarView.backgroundColor = [UIColor clearColor];
         self.rightAvatarView.tintColor = [UIColor clearColor];
     }
-        
+    
     self.rightAvatarView.image = avatar;
     
     [self updateInvitationDescriptor];
@@ -313,7 +313,7 @@ static const CGFloat DESIGN_CANCEL_HEIGHT = 140;
     
     self.actionView.hidden = YES;
     self.actionView.userInteractionEnabled = YES;
-    self.actionView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.actionView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.actionView.layer.maskedCorners = kCALayerMinXMinYCorner | kCALayerMaxXMinYCorner;
     self.actionView.layer.cornerRadius = 40 * Design.HEIGHT_RATIO;
     self.actionView.clipsToBounds = YES;
@@ -541,7 +541,7 @@ static const CGFloat DESIGN_CANCEL_HEIGHT = 140;
 
 - (void)closeActionView {
     DDLogVerbose(@"%@ closeActionView", LOG_TAG);
-    
+
     [UIView animateWithDuration:Design.ANIMATION_VIEW_DURATION
                           delay:0
                         options:0
@@ -853,7 +853,7 @@ static const CGFloat DESIGN_CANCEL_HEIGHT = 140;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.actionView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.actionView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.nameLeftLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.nameRightLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.messageLabel.textColor = Design.FONT_COLOR_GREY;

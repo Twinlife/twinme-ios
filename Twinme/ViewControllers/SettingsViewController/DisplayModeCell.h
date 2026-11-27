@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2022 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -11,6 +11,7 @@
 //
 
 #import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/AbstractTableViewCell.h>
 
 @protocol DisplayModeDelegate <NSObject>
 
@@ -22,7 +23,7 @@
 // Interface: DisplayModeCell
 //
 
-@interface DisplayModeCell : UITableViewCell
+@interface DisplayModeCell : AbstractTableViewCell
 
 @property (nonatomic, weak) id<DisplayModeDelegate>delegate;
 

@@ -7,7 +7,7 @@
  *   Chedi Baccari (Chedi.Baccari@twinlife-systems.com)
  */
 
-#import "Item.h"
+#import <TwinmeCommon/Item.h>
 
 //
 // Interface: TimeItem

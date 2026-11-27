@@ -12,8 +12,8 @@
 
 #import "AddGroupMemberCell.h"
 
-#import "UIColor+Hex.h"
 #import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -120,7 +120,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     }
     self.avatarView.hidden = NO;
     self.avatarView.image = avatar;
-    
     self.nameLabel.text = name;
     self.separatorView.hidden = hideSeparator;
     

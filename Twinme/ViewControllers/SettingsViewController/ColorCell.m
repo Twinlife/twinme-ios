@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2025 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -13,7 +13,7 @@
 #import "EditSpaceViewController.h"
 
 #import <TwinmeCommon/Design.h>
-#import "UIColor+Hex.h"
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -89,7 +89,7 @@ static CGFloat DESIGN_CONTENT_PROPORTIONNAL_HEIGHT = 0.75f;
         self.colorView.layer.borderColor = Design.BLACK_COLOR.CGColor;
     } else {
         self.colorView.layer.borderWidth = 0.0;
-    }    
+    }
 }
 
 - (void)bindWithEditStyle:(BOOL)isSelected {
@@ -109,6 +109,7 @@ static CGFloat DESIGN_CONTENT_PROPORTIONNAL_HEIGHT = 0.75f;
     
     [self updateColor];
 }
+
 
 - (void)onTouchUpInsideContentView:(UITapGestureRecognizer *)tapGesture {
     DDLogVerbose(@"%@ onTouchUpInsideContentView: %@", LOG_TAG, tapGesture);

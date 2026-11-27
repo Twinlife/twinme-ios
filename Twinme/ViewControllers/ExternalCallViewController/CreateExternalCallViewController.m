@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023-2024 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -36,7 +36,7 @@
 #import "SettingsItemCell.h"
 #import "WeeklyScheduleCell.h"
 #import "SettingsInformationCell.h"
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertMessageView.h>
 
 #import "MenuPhotoView.h"
 #import "UIPremiumFeature.h"
@@ -48,9 +48,7 @@
 #import <TwinmeCommon/CallReceiverService.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/MainViewController.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
-#import <TwinmeCommon/TwinmeNavigationController.h>
-
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -58,7 +56,7 @@ static const int ddLogLevel = DDLogLevelVerbose;
 static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *SCHEDULE_CELL_IDENTIFIER = @"ScheduleCellIdentifier";
 static NSString *WEEKLY_SCHEDULE_CELL_IDENTIFIER = @"WeeklyScheduleCellIdentifier";
 static NSString *SETTINGS_VALUE_CELL_IDENTIFIER = @"SettingsValueCellIdentifier";
@@ -71,7 +69,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
 // Interface: CreateExternalCallViewController ()
 //
 
-@interface CreateExternalCallViewController ()<UITextFieldDelegate, UINavigationControllerDelegate, UIImagePickerControllerDelegate, UITextViewDelegate, UITableViewDelegate, UITableViewDataSource, CallReceiverServiceDelegate, MenuCallCapabilitiesDelegate, MenuDateTimeViewDelegate, UIAdaptivePresentationControllerDelegate, MenuPhotoViewDelegate, ScheduleDelegate, SettingsActionDelegate, UIGestureRecognizerDelegate, MenuSelectValueDelegate, WeeklyScheduleDelegate, AlertMessageViewDelegate, PHPickerViewControllerDelegate>
+@interface CreateExternalCallViewController ()<UITextFieldDelegate, UINavigationControllerDelegate, UIImagePickerControllerDelegate, UITextViewDelegate, UITableViewDelegate, UITableViewDataSource, CallReceiverServiceDelegate, MenuCallCapabilitiesDelegate, MenuDateTimeViewDelegate, UIAdaptivePresentationControllerDelegate, MenuPhotoViewDelegate, ScheduleDelegate, SettingsActionDelegate, UIGestureRecognizerDelegate, MenuSelectValueDelegate, WeeklyScheduleDelegate, AlertMessageViewDelegate, PHPickerViewControllerDelegate, BottomSheetViewDelegate>
 
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *avatarPlaceholderImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *avatarPlaceholderImageView;
@@ -177,7 +175,16 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(keyboardWillShow:) name:UIKeyboardWillShowNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(keyboardWillHide:) name:UIKeyboardWillHideNotification object:nil];
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(keyboardWillChangeFrame:) name:UIKeyboardWillChangeFrameNotification object:nil];
+    
+    if (!self.showPremiumFeatureDescription && self.isTransfert && [self.twinmeApplication startOnboarding:OnboardingTypeTransferCall]) {
+        self.showPremiumFeatureDescription = YES;
+        
+        OnboardingDetailView *onboardingDetailView = [[OnboardingDetailView alloc] init];
+        onboardingDetailView.bottomSheetViewDelegate = self;
+        [onboardingDetailView initWithPremiumFeature:[[UIPremiumFeature alloc]initWithFeatureType:FeatureTypeTransfertCall spaceSettings:[self currentSpaceSettings]]];
+        [self.navigationController.view addSubview:onboardingDetailView];
+        [onboardingDetailView showConfirmView];
+    }
 }
 
 - (void)viewWillDisappear:(BOOL)animated {
@@ -187,7 +194,6 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     [[NSNotificationCenter defaultCenter] removeObserver:self name:UIKeyboardWillShowNotification object:nil];
     [[NSNotificationCenter defaultCenter] removeObserver:self name:UIKeyboardWillHideNotification object:nil];
-    [[NSNotificationCenter defaultCenter] removeObserver:self name:UIKeyboardWillChangeFrameNotification object:nil];
 }
 
 - (void)viewDidAppear:(BOOL)animated {
@@ -198,6 +204,10 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
 
 - (int)getActionViewHeight {
     DDLogVerbose(@"%@ getActionViewHeight", LOG_TAG);
+    
+    if (self.isTransfert) {
+        return -1;
+    }
     
     UIWindow *window = [self currentWindow];
     CGFloat safeAreaInset;
@@ -276,6 +286,16 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     [self setUpdated];
 }
 
+- (void)backTap {
+    DDLogVerbose(@"%@ backTap", LOG_TAG);
+    
+    if (self.isTransfert) {
+        [self finish];
+    }
+    
+    [super backTap];
+}
+
 #pragma mark - UITableViewDataSource
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
@@ -311,17 +331,20 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ viewForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
         
-    SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-    if (!settingsSectionHeaderCell) {
-        settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     }
     
-    [settingsSectionHeaderCell resetMargins];
+    [settingsSectionHeaderView resetMargins];
     
     NSString *title = TwinmeLocalizedString(@"create_external_call_view_call_configuration", nil);
-    [settingsSectionHeaderCell bindWithTitle:title backgroundColor:Design.WHITE_COLOR hideSeparator:YES uppercaseString:YES];
+    [settingsSectionHeaderView bindWithTitle:title backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
     
-    return settingsSectionHeaderCell;
+    return settingsSectionHeaderView;
 }
 
 - (UIView *)tableView:(UITableView *)tableView viewForFooterInSection:(NSInteger)section {
@@ -354,7 +377,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
             } else {
                 value = [UIConfigExternalCall getCallCapabilities:self.configExternalCall.allowVoiceCall allowVideo:self.configExternalCall.allowVideoCall allowGroup:self.configExternalCall.allowGroupCall];
             }
-            [cell bindWithTitle:[configItem getTitle] value:value  icon:nil backgroundColor:Design.WHITE_COLOR];
+            [cell bindWithTitle:[configItem getTitle] value:value icon:nil backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
             
             return cell;
         }
@@ -417,7 +440,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
                 stateSwitch = self.configExternalCall.notificationCallSetting;
             }
             
-            [cell bindWithTitle:[configItem getTitle] subTitle:nil  icon:nil stateSwitch:stateSwitch tagSwitch:configItem.configExternalCallSettings hiddenSwitch:NO disableSwitch:NO backgroundColor:Design.WHITE_COLOR hiddenSeparator:YES];
+            [cell bindWithTitle:[configItem getTitle] subTitle:nil  icon:nil stateSwitch:stateSwitch tagSwitch:configItem.configExternalCallSettings hiddenSwitch:NO disableSwitch:NO backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR hiddenSeparator:YES];
                  
             [cell resetMargins];
             
@@ -703,6 +726,33 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     self.navigationController.navigationBarHidden = YES;
 }
 
+#pragma mark - BottomSheetViewDelegate
+
+- (void)didTapConfirm:(nonnull AbstractBottomSheetView *)abstractBottomSheetView {
+    DDLogVerbose(@"%@ didTapConfirm: %@", LOG_TAG, abstractBottomSheetView);
+    
+    [abstractBottomSheetView closeConfirmView];
+}
+
+- (void)didTapCancel:(nonnull AbstractBottomSheetView *)abstractBottomSheetView {
+    DDLogVerbose(@"%@ didTapCancel: %@", LOG_TAG, abstractBottomSheetView);
+    
+    [abstractBottomSheetView closeConfirmView];
+    [self.twinmeApplication setShowOnboardingType:OnboardingTypeTransferCall state:NO];
+}
+
+- (void)didClose:(nonnull AbstractBottomSheetView *)abstractBottomSheetView {
+    DDLogVerbose(@"%@ didClose: %@", LOG_TAG, abstractBottomSheetView);
+    
+    [abstractBottomSheetView closeConfirmView];
+}
+
+- (void)didFinishCloseAnimation:(nonnull AbstractBottomSheetView *)abstractBottomSheetView {
+    DDLogVerbose(@"%@ didFinishCloseAnimation: %@", LOG_TAG, abstractBottomSheetView);
+    
+    [abstractBottomSheetView removeFromSuperview];
+}
+
 #pragma mark - AlertMessageViewDelegate
 
 - (void)didCloseAlertMessage:(nonnull AlertMessageView *)alertMessageView {
@@ -895,13 +945,13 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     self.settingsTableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     self.settingsTableView.rowHeight = UITableViewAutomaticDimension;
-    self.settingsTableView.backgroundColor = Design.WHITE_COLOR;
+    self.settingsTableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.settingsTableView.delegate = self;
     self.settingsTableView.dataSource = self;
     self.settingsTableView.scrollEnabled = NO;
     self.settingsTableView.estimatedRowHeight = Design.SETTING_CELL_HEIGHT * Design.HEIGHT_RATIO;
     
-    [self.settingsTableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.settingsTableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     [self.settingsTableView registerNib:[UINib nibWithNibName:@"WeeklyScheduleCell" bundle:nil] forCellReuseIdentifier:WEEKLY_SCHEDULE_CELL_IDENTIFIER];
     [self.settingsTableView registerNib:[UINib nibWithNibName:@"ScheduleCell" bundle:nil] forCellReuseIdentifier:SCHEDULE_CELL_IDENTIFIER];
     [self.settingsTableView registerNib:[UINib nibWithNibName:@"SettingsValueItemCell" bundle:nil] forCellReuseIdentifier:SETTINGS_VALUE_CELL_IDENTIFIER];
@@ -914,6 +964,8 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     self.saveView.backgroundColor = Design.MAIN_COLOR;
     self.saveView.userInteractionEnabled = YES;
+    self.saveView.isAccessibilityElement = YES;
+    self.saveView.accessibilityLabel = TwinmeLocalizedString(@"application_save", nil);
     self.saveView.layer.cornerRadius = Design.CONTAINER_RADIUS;
     self.saveView.clipsToBounds = YES;
     [self.saveView addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleSaveTapGesture:)]];
@@ -940,19 +992,21 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
 
 - (void)finish {
     DDLogVerbose(@"%@ finish", LOG_TAG);
-    
+        
     if (self.callReceiverService) {
         [self.callReceiverService dispose];
         self.callReceiverService = nil;
-    } else {
-        return;
     }
     
     if (self.callReceiver) {
         [self showCallReceiver:self.callReceiver];
         self.callReceiver = nil;
     } else {
-        [self.navigationController popViewControllerAnimated:YES];
+        if (self.navigationController.presentingViewController) {
+            [self.navigationController dismissViewControllerAnimated:YES completion:nil];
+        } else {
+            [self.navigationController popViewControllerAnimated:YES];
+        }
     }
 }
 
@@ -978,13 +1032,10 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     self.keyboardHidden = NO;
     NSDictionary *info = [notification userInfo];
     CGSize keyboardSize = [[info objectForKey:UIKeyboardFrameEndUserInfoKey] CGRectValue].size;
-    CGRect descriptionViewFrame = self.descriptionView.frame;
+    CGRect saveViewFrame = self.saveView.frame;
     CGRect frame = self.view.frame;
-    CGFloat slidePosition = frame.size.height - (keyboardSize.height + descriptionViewFrame.origin.y + descriptionViewFrame.size.height + self.descriptionViewTopConstraint.constant);
+    CGFloat slidePosition = frame.size.height - (keyboardSize.height + saveViewFrame.origin.y + saveViewFrame.size.height + self.saveViewTopConstraint.constant);
     [self moveSlideToPosition:slidePosition];
-    
-    frame.origin.y = -keyboardSize.height;
-    self.view.frame = frame;
     
     if ([self.twinmeApplication getDefaultKeyboardHeight] != keyboardSize.height) {
         [self.twinmeApplication setDefaultKeyboardHeight:keyboardSize.height];
@@ -996,21 +1047,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     self.keyboardHidden = YES;
     
-    CGRect frame = self.view.frame;
-    frame.origin.y = 0;
-    self.view.frame = frame;
-    
     [self moveSlideToInitialPosition];
-}
-
-- (void)keyboardWillChangeFrame:(NSNotification *)notification {
-    DDLogVerbose(@"%@ keyboardWillChangeFrame: %@", LOG_TAG, notification);
-    
-    NSDictionary *info = [notification userInfo];
-    CGSize keyboardSize = [[info objectForKey:UIKeyboardFrameEndUserInfoKey] CGRectValue].size;
-    CGRect frame = CGRectMake(0, 0, Design.DISPLAY_WIDTH, Design.DISPLAY_HEIGHT);
-    frame.origin.y = -keyboardSize.height;
-    self.view.frame = frame;
 }
 
 - (void)dismissKeyboard {
@@ -1155,26 +1192,26 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
 - (void)showCallReceiver:(nonnull TLCallReceiver *)callReceiver {
     DDLogVerbose(@"%@ showCallReceiver: %@", LOG_TAG, callReceiver);
         
-    [CATransaction begin];
-    [CATransaction setCompletionBlock:^{
+    UINavigationController *navigationController = self.navigationController;
+    NSMutableArray<UIViewController *> *viewControllers = [navigationController.viewControllers mutableCopy];
+
+    NSUInteger index = [viewControllers indexOfObjectIdenticalTo:self];
+    if (index != NSNotFound) {
+        
         self.navigationController.navigationBarHidden = NO;
-        ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
-        MainViewController *mainViewController = delegate.mainViewController;
-        TwinmeNavigationController *selectedNavigationController = mainViewController.selectedViewController;
         if (self.isTransfert) {
             TransferCallViewController *transferCallViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"TransferCallViewController"];
             [transferCallViewController initWithCallReceiver:callReceiver];
-            [selectedNavigationController pushViewController:transferCallViewController animated:YES];
+            viewControllers[index] = transferCallViewController;
         } else {
             InvitationExternalCallViewController *invitationExternalCallViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"InvitationExternalCallViewController"];
             [invitationExternalCallViewController initWithCallReceiver:callReceiver];
-            [selectedNavigationController pushViewController:invitationExternalCallViewController animated:YES];
+            UIViewController *rootViewController = viewControllers.firstObject;
+            viewControllers = [NSMutableArray arrayWithObjects:rootViewController, invitationExternalCallViewController, nil];
         }
-    }];
-    
-    [self.navigationController popToRootViewControllerAnimated:YES];
 
-    [CATransaction commit];
+        [navigationController setViewControllers:viewControllers animated:YES];
+    }
 }
 
 - (void)initCallReceiver {
@@ -1231,7 +1268,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     MenuCallCapabilitiesView *menuCallCapabilitiesView = [[MenuCallCapabilitiesView alloc]init];
     menuCallCapabilitiesView.menuCallCapabilitiesDelegate = self;
-    [self.tabBarController.view addSubview:menuCallCapabilitiesView];
+    [self.navigationController.view addSubview:menuCallCapabilitiesView];
     
     TLCapabilities *capabilities = [[TLCapabilities alloc]init];
     [capabilities setCapAudioWithValue:self.configExternalCall.allowVoiceCall];
@@ -1248,7 +1285,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     MenuSelectValueView *menuSelectValueView = [[MenuSelectValueView alloc]init];
     menuSelectValueView.menuSelectValueDelegate = self;
-    [self.tabBarController.view addSubview:menuSelectValueView];
+    [self.navigationController.view addSubview:menuSelectValueView];
     [menuSelectValueView setMenuSelectValueTypeWithType:menuSelectValueType defaultValue:defaultValue];
     [menuSelectValueView openMenu];
 }
@@ -1260,7 +1297,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     MenuPhotoView *menuPhotoView = [[MenuPhotoView alloc]init];
     menuPhotoView.menuPhotoViewDelegate = self;
-    [self.tabBarController.view addSubview:menuPhotoView];
+    [self.navigationController.view addSubview:menuPhotoView];
     [menuPhotoView openMenu:YES];
 }
 
@@ -1271,7 +1308,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     MenuDateTimeView *menuDateTimeView = [[MenuDateTimeView alloc]init];
     menuDateTimeView.menuDateTimeViewDelegate = self;
-    [self.tabBarController.view addSubview:menuDateTimeView];
+    [self.navigationController.view addSubview:menuDateTimeView];
         
     [menuDateTimeView setMenuDateTimeTypeWithType:menuDateTimeType isPeriodic:self.configExternalCall.linkValidity == TLLinkValidityPeriodic];
     [menuDateTimeView openMenu:minimumDate date:date];
@@ -1283,9 +1320,9 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     if (self.isTransfert) {
         self.settingsTableView.hidden = YES;
         self.settingsTableViewHeightConstraint.constant = 0;
+    } else {
+        self.settingsTableViewHeightConstraint.constant = (self.configExternalCall.configItems.count + 1) * Design.SETTING_CELL_HEIGHT;
     }
-    
-    self.settingsTableViewHeightConstraint.constant = (self.configExternalCall.configItems.count + 1) * Design.SETTING_CELL_HEIGHT;
     [self.settingsTableView reloadData];
     
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 0.3f * NSEC_PER_SEC), dispatch_get_main_queue(), ^{

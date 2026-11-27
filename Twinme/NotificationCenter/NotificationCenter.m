@@ -18,6 +18,8 @@
 #import <Twinlife/TLNotificationService.h>
 #import <Twinlife/TLRepositoryService.h>
 
+#import <Twinme/TLAuthenticatorProtocol.h>
+#import <Twinme/TLAuthenticator.h>
 #import <Twinme/TLTwinmeContext.h>
 #import <Twinme/TLOriginator.h>
 #import <Twinme/TLContact.h>
@@ -45,7 +47,7 @@
 #import <TwinmeCommon/UIViewController+Utils.h>
 
 #import "ConversationsViewController.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 #import "AcceptGroupInvitationViewController.h"
 #import "ShowContactViewController.h"
 #import "ShowGroupViewController.h"
@@ -53,7 +55,7 @@
 #import "ShowExternalCallViewController.h"
 #import "AcceptInvitationViewController.h"
 #import "ApplicationAssertion.h"
-#import "ConversationsViewController.h"
+#import "AuthenticatorRequestViewController.h"
 
 #import "NotificationView.h"
 
@@ -73,7 +75,8 @@ typedef enum {
     SystemNotificationTypeIncomingCall,
     SystemNotificationTypeNewMessage,
     SystemNotificationTypeContact,
-    SystemNotificationTypeConference
+    SystemNotificationTypeConference,
+    SystemNotificationTypeAuthenticateRequest
 } SystemNotificationType;
 
 @interface SystemNotification ()
@@ -115,7 +118,7 @@ typedef enum {
 @property BOOL accepted;
 @property (nullable) CallViewController *callViewController;
 
-- (nonnull instancetype)initWithNotificationId:(nullable NSUUID *)peerConnectionId originator:(id<TLOriginator>)originator audio:(BOOL)audio video:(BOOL)video videoBell:(BOOL)videoBell;
+- (nonnull instancetype)initWithNotificationId:(nullable NSUUID *)peerConnectionId originator:(id<TLOriginator>)originator audio:(BOOL)audio video:(BOOL)video;
 
 @end
 
@@ -125,7 +128,7 @@ typedef enum {
 
 @implementation IncomingCallNotification
 
-- (instancetype)initWithNotificationId:(NSUUID *)notificationId originator:(id<TLOriginator>)originator audio:(BOOL)audio video:(BOOL)video videoBell:(BOOL)videoBell {
+- (instancetype)initWithNotificationId:(NSUUID *)notificationId originator:(id<TLOriginator>)originator audio:(BOOL)audio video:(BOOL)video {
     
     self = [super initWithType:SystemNotificationTypeIncomingCall notificationId:notificationId];
     
@@ -133,7 +136,6 @@ typedef enum {
         _originator = originator;
         _audio = audio;
         _video = video;
-        _videoBell = videoBell;
         _missed = NO;
         _accepted = NO;
     }
@@ -237,11 +239,41 @@ typedef enum {
 @end
 
 //
+// Interface: AuthenticateRequestNotification
+//
+
+@interface AuthenticateRequestNotification : SystemNotification
+
+@property (readonly, nonnull) TLAuthenticatorRequest *authenticatorRequest;
+
+- (nonnull instancetype)initWithNotificationId:(nonnull NSUUID *)notificationId authenticatorRequest:(nonnull TLAuthenticatorRequest *)authenticatorRequest;
+
+@end
+
+//
+// Implementation: AuthenticateRequestNotification
+//
+
+@implementation AuthenticateRequestNotification
+
+- (nonnull instancetype)initWithNotificationId:(nonnull NSUUID *)notificationId authenticatorRequest:(nonnull TLAuthenticatorRequest *)authenticatorRequest {
+
+    self = [super initWithType:SystemNotificationTypeAuthenticateRequest notificationId:notificationId];
+    if (self) {
+        _authenticatorRequest = authenticatorRequest;
+    }
+    return self;
+}
+
+@end
+
+//
 // Interface: NotificationCenter ()
 //
 
 @interface NotificationCenter () <NotificationViewDelegate>
 
+@property (nonatomic, weak, readonly, nullable) TwinmeApplication *twinmeApplication;
 @property (nonatomic) CallService *callService;
 @property (nonatomic) AccountMigrationService *accountMigrationService;
 @property BOOL inBackground;
@@ -255,7 +287,7 @@ typedef enum {
 
 - (nullable IncomingCallNotification *)cancelNotificationWithNotificationId:(nonnull NSUUID *)notificationId;
 
-- (nonnull UIImage *)getAvatarWithOriginator:(nonnull id<TLOriginator>)originator;
+- (nonnull UIImage *)getAvatarWithImageId:(nullable TLImageId *)imageId isGroup:(BOOL)isGroup;
 
 @end
 
@@ -274,6 +306,7 @@ typedef enum {
     self = [super initWithTwinmeContext:twinmeContext settings:twinmeApplication.settings];
     
     if (self) {
+        _twinmeApplication = twinmeApplication;
         _inBackground = YES;
         _notificationId = 0;
         _notifications = [[NSMutableDictionary alloc] init];
@@ -317,8 +350,8 @@ typedef enum {
     }
 }
 
-- (nullable IncomingCallNotification *)createIncomingCallNotificationWithOriginator:(nonnull id<TLOriginator>)originator notificationId:(nonnull NSUUID *)notificationId audio:(BOOL)audio video:(BOOL)video videoBell:(BOOL)videoBell {
-    DDLogVerbose(@"%@ createIncomingCallNotificationWithOriginator: %@ notificationId: %@ audio: %@ video: %@ videoBell: %@", LOG_TAG, originator, notificationId, audio ? @"YES" : @"NO", video ? @"YES" : @"NO", videoBell ? @"YES" : @"NO");
+- (nullable IncomingCallNotification *)createIncomingCallNotificationWithOriginator:(nonnull id<TLOriginator>)originator notificationId:(nonnull NSUUID *)notificationId audio:(BOOL)audio video:(BOOL)video {
+    DDLogVerbose(@"%@ createIncomingCallNotificationWithOriginator: %@ notificationId: %@ audio: %@ video: %@", LOG_TAG, originator, notificationId, audio ? @"YES" : @"NO", video ? @"YES" : @"NO");
     
     if (!video && !audio) {
         return nil;
@@ -326,7 +359,7 @@ typedef enum {
     
     NotificationInfo *notificationInfo = [self createNotificationIncomingCallWithContact:originator video:video notificationId:notificationId];
     
-    IncomingCallNotification *incomingCallNotification = [[IncomingCallNotification alloc] initWithNotificationId:notificationId originator:originator audio:audio video:video videoBell:videoBell];
+    IncomingCallNotification *incomingCallNotification = [[IncomingCallNotification alloc] initWithNotificationId:notificationId originator:originator audio:audio video:video];
     @synchronized(self) {
         // If this notification was already triggered, don't raise it again.
         if (self.notificationId2Notifications[notificationId]) {
@@ -338,17 +371,13 @@ typedef enum {
     
     // For the Audio/Video call, the sound is played and managed by the CallService.
     // Handle the vibration here.
-    BOOL hasSounds = [self.settings hasSoundEnable];
-    if (hasSounds) {
-        if (video) {
-            if ([self.settings hasVibrationWithType:NotificationSoundTypeVideoCall]) {
-                AudioServicesPlayAlertSound(kSystemSoundID_Vibrate);
-            }
-            
-        } else if (audio) {
-            if ([self.settings hasVibrationWithType:NotificationSoundTypeAudioCall]) {
-                AudioServicesPlayAlertSound(kSystemSoundID_Vibrate);
-            }
+    if (video) {
+        if ([self.settings hasVibrationWithType:NotificationSoundTypeVideoCall]) {
+            AudioServicesPlayAlertSound(kSystemSoundID_Vibrate);
+        }
+    } else if (audio) {
+        if ([self.settings hasVibrationWithType:NotificationSoundTypeAudioCall]) {
+            AudioServicesPlayAlertSound(kSystemSoundID_Vibrate);
         }
     }
     
@@ -360,7 +389,7 @@ typedef enum {
             NSString *title = originator.name;
             NSString *message = notificationInfo.alertTitle;
          
-            UIImage *avatar = [self getAvatarWithOriginator:originator];
+            UIImage *avatar = [self getAvatarWithImageId:notificationInfo.avatarId isGroup:originator.isGroup];
             
             if (title) {
                 NotificationView *notificationView = [[NotificationView alloc] initWithNotificationId:notificationId title:title message:message avatar:avatar notificationSound:nil actionButtons:YES notificationViewDelegate:self];
@@ -453,7 +482,7 @@ typedef enum {
     } else if (notificationInfo.alertPrivateTitle && notificationInfo.alertBody) {
         // Ignore silent notifications.
         dispatch_async(dispatch_get_main_queue(), ^{
-            UIImage *avatar = [self getAvatarWithOriginator:notificationInfo.originator];
+            UIImage *avatar = [self getAvatarWithImageId:notificationInfo.avatarId isGroup:notificationInfo.originator.isGroup];
             
             NotificationSound* notificationSound;
             if (notificationInfo.alertSound) {
@@ -487,8 +516,6 @@ typedef enum {
         
         [self messageNotificationWithContact:contact notification:notificationInfo conversationId:conversationId descriptor:descriptor annotation:annotation];
     }
-    
-    
 }
 
 - (void)onSetActiveConversationWithConversationId:(nonnull NSUUID *)conversationId {
@@ -583,12 +610,16 @@ typedef enum {
 - (void)userNotificationCenter:(UNUserNotificationCenter *)center didReceiveNotificationResponse:(UNNotificationResponse *)response  withCompletionHandler:(void (^)(void))completionHandler {
     DDLogVerbose(@"%@ userNotificationCenter: %@ response: %@ completionHandler: %@", LOG_TAG, center, response, completionHandler);
     
+    ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
+    delegate.openedApplicationFromNotification = YES;
+
     UNNotification *notification = response.notification;
     UNNotificationRequest *request = notification.request;
     NSUUID *notificationId =  [[NSUUID alloc] initWithUUIDString:request.identifier];
     NSUUID *conferenceId = [[NSUUID alloc] initWithUUIDString:request.content.userInfo[@"conferenceId"]];
+    NSString *requestId = request.content.userInfo[@"requestId"];
 
-    if (notificationId && !conferenceId) {
+    if (notificationId && !conferenceId && !requestId) {
         [self.twinmeContext getNotificationWithNotificationId:notificationId withBlock:^(TLBaseServiceErrorCode status, TLNotification *notification) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (notification) {
@@ -632,6 +663,21 @@ typedef enum {
         return;
     }
     
+    if (requestId) {
+        NSString *serviceName = request.content.userInfo[@"serviceName"];
+        NSString *avatarIdString = request.content.userInfo[@"avatarId"];
+        NSUUID *avatarPublicId = [avatarIdString isKindOfClass:[NSString class]] ? [[NSUUID alloc] initWithUUIDString:avatarIdString] : nil;
+        TLImageId *avatarId = avatarPublicId ? [[self.twinmeContext getImageService] imageWithPublicId:avatarPublicId] : nil;
+        BOOL isBindRequest = request.content.userInfo[@"isBindRequest"] ? [request.content.userInfo[@"isBindRequest"] boolValue] : NO;
+        int64_t deadline = [request.content.userInfo[@"deadline"] longLongValue];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self handleNotificationAuthenticateRequest:requestId isBindRequest:isBindRequest serviceName:serviceName
+                                               avatarId:avatarId deadline:deadline];
+            completionHandler();
+        });
+        return;
+    }
+    
     // Call notification handler but we don't really handle the notification.
     completionHandler();
 }
@@ -643,9 +689,10 @@ typedef enum {
         MainViewController *mainViewController = delegate.mainViewController;
         TwinmeNavigationController *selectedNavigationController = mainViewController.selectedViewController;
         if ([selectedNavigationController.topViewController isKindOfClass:[CallViewController class]]) {
-            CallViewController *callViewConroller = (CallViewController *) selectedNavigationController.topViewController;
-            [callViewConroller back];
+            CallViewController *callViewController = (CallViewController *) selectedNavigationController.topViewController;
+            [callViewController back];
         }
+        
         [selectedNavigationController popToRootViewControllerAnimated:NO];
         
         id<TLRepositoryObject> subject = notification.subject;
@@ -781,6 +828,33 @@ typedef enum {
     }];
 }
 
+- (void)handleNotificationAuthenticateRequest:(nonnull NSString *)requestId isBindRequest:(BOOL)isBindRequest
+                                serviceName:(nonnull NSString *)serviceName avatarId:(nullable TLImageId *)avatarId
+                                   deadline:(int64_t)deadline {
+    DDLogVerbose(@"%@ handleNotificationAuthenticateRequest: %@ avatarId: %@ deadline: %lld",
+                 LOG_TAG, requestId, avatarId, deadline);
+
+    [self.twinmeApplication setShowAuthenticationSection:YES];
+    
+    [self dismissModalViewController:^{
+        ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
+        MainViewController *mainViewController = delegate.mainViewController;
+        [mainViewController selectTab:0];
+        
+        TwinmeNavigationController *selectedNavigationController = mainViewController.selectedViewController;
+        if ([selectedNavigationController.topViewController isKindOfClass:[ConversationViewController class]]) {
+            [selectedNavigationController popViewControllerAnimated:NO];
+        }
+        
+        AuthenticatorRequestViewController *authenticatorRequestViewController = [[UIStoryboard storyboardWithName:@"iPhone" bundle:nil] instantiateViewControllerWithIdentifier:@"AuthenticatorRequestViewController"];
+        [authenticatorRequestViewController initWithAuthRequest:requestId isBindRequest:isBindRequest
+                                                   serviceName:serviceName avatarId:avatarId deadline:deadline];
+        
+        TwinmeNavigationController *authenticatorNavigationController = [[TwinmeNavigationController alloc]initWithRootViewController:authenticatorRequestViewController];
+        [selectedNavigationController presentViewController:authenticatorNavigationController animated:YES completion:nil];
+    }];
+}
+
 #pragma mark - NotificationViewDelegate
 
 - (void)handleSwipeActionWithNotificationId:(nonnull NSUUID *)notificationId {
@@ -824,7 +898,24 @@ typedef enum {
                 return;
             }
                 
-            
+            case SystemNotificationTypeAuthenticateRequest: {
+                AuthenticateRequestNotification *authenticateRequestNotification = (AuthenticateRequestNotification *)notification;
+                TLAuthenticatorRequest *authenticatorRequest = authenticateRequestNotification.authenticatorRequest;
+                TLImageId *avatarId = nil;
+                if ([authenticatorRequest isKindOfClass:[TLAuthenticatorAuthRequest class]]) {
+                    TLAuthenticatorAuthRequest *authRequest = (TLAuthenticatorAuthRequest *)authenticatorRequest;
+                    avatarId = authRequest.authenticator.avatarId;
+                } else if ([authenticatorRequest isKindOfClass:[TLAuthenticatorBindRequest class]]) {
+                    TLAuthenticatorBindRequest *authRequest = (TLAuthenticatorBindRequest *)authenticatorRequest;
+                    avatarId = authRequest.serviceTwincode.avatarId;
+                }
+                [self handleNotificationAuthenticateRequest:authenticatorRequest.requestId
+                                             isBindRequest:[authenticatorRequest isKindOfClass:[TLAuthenticatorBindRequest class]]
+                                              serviceName:authenticatorRequest.serviceName
+                                                   avatarId:avatarId deadline:authenticatorRequest.deadline];
+                return;
+            }
+                
             default:
                 break;
         }
@@ -1007,6 +1098,44 @@ typedef enum {
     }
 }
 
+- (void)onAuthenticateRequestWithRequest:(TLAuthenticatorRequest *)request {
+    DDLogVerbose(@"%@ onAuthenticateRequestWithRequest: %@", LOG_TAG, request);
+
+    [self.twinmeApplication setShowAuthenticationSection:YES];
+    
+    NotificationInfo *notificationInfo = [self createNotificationAuthenticatorRequest:request];
+    if (!notificationInfo) {
+        return;
+    }
+    
+    AuthenticateRequestNotification *notification = [[AuthenticateRequestNotification alloc] initWithNotificationId:notificationInfo.identifier authenticatorRequest:request];
+    self.notifications[notificationInfo.identifier] = notification;
+    
+    if (self.inBackground) {
+        [self postNotificationWithNotificationInfo:notificationInfo];
+        
+    } else if (notificationInfo.alertPrivateTitle && notificationInfo.alertBody) {
+        // Ignore silent notifications.
+        dispatch_async(dispatch_get_main_queue(), ^{
+            UIImage *avatar = [self getAvatarWithImageId:notificationInfo.avatarId isGroup:NO];
+            
+            NotificationSound* notificationSound;
+            if (notificationInfo.alertSound) {
+                notificationSound = [[NotificationSound alloc] initWithSettings:notificationInfo.soundSettings];
+            }
+            
+            NotificationView *notificationView = [[NotificationView alloc] initWithNotificationId:notificationInfo.identifier title:notificationInfo.alertPrivateTitle message:notificationInfo.alertBody avatar:avatar notificationSound:notificationSound actionButtons:NO notificationViewDelegate:self];
+                notification.notificationView = notificationView;
+                
+            // Vibrate only in the foreground and when sounds and vibration is enabled.
+            if (notificationInfo.vibrate) {
+                AudioServicesPlayAlertSound(kSystemSoundID_Vibrate);
+            }
+            [notificationView showInView:[[[UIApplication sharedApplication] delegate]window]];
+        });
+    }
+}
+
 - (void)cancelNotification:(SystemNotification *)notification {
     DDLogVerbose(@"%@ cancelNotification: %@", LOG_TAG, notification);
     
@@ -1044,6 +1173,7 @@ typedef enum {
             
         case SystemNotificationTypeContact:
         case SystemNotificationTypeConference:
+        case SystemNotificationTypeAuthenticateRequest:
             break;
     }
 }
@@ -1085,6 +1215,10 @@ typedef enum {
 - (void)dismissModalViewController:(void (^)(void))completion {
     DDLogVerbose(@"%@ dismissModalViewController", LOG_TAG);
     
+    ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
+    MainViewController *mainViewController = delegate.mainViewController;
+    [mainViewController closeSideMenu:NO];
+    
     UIViewController *topViewController = [UIViewController topViewController];
     if ([topViewController isKindOfClass:[UISearchController class]]) {
         UIViewController *presentingViewController = topViewController.presentingViewController;
@@ -1118,17 +1252,16 @@ typedef enum {
     }
 }
 
-- (nonnull UIImage *)getAvatarWithOriginator:(nonnull id<TLOriginator>)originator {
+- (nonnull UIImage *)getAvatarWithImageId:(nullable TLImageId *)imageId isGroup:(BOOL)isGroup {
     
     TLImageService *imageService = [self.twinmeContext getImageService];
     
     UIImage *image = nil;
-    TLImageId *imageId = [originator avatarId];
     if (imageId) {
         image = [imageService getCachedImageWithImageId:imageId kind:TLImageServiceKindThumbnail];
     }
     if (!image) {
-        if (originator.isGroup) {
+        if (isGroup) {
             image = [TLTwinmeAttributes DEFAULT_GROUP_AVATAR];
         } else {
             image = [TLTwinmeAttributes DEFAULT_AVATAR];

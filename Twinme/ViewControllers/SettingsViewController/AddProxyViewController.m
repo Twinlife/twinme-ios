@@ -17,8 +17,8 @@
 #import <TwinmeCommon/Design.h>
 
 #import <TwinmeCommon/OnboardingConfirmView.h>
-#import "DefaultConfirmView.h"
-#import "AlertMessageView.h"
+#import <TwinmeCommon/DefaultConfirmView.h>
+#import <TwinmeCommon/AlertMessageView.h>
 #import "TwinmeTextField.h"
 
 #import <TwinmeCommon/ProxyService.h>
@@ -315,7 +315,11 @@ static NSString * IP_PATTERN = @"^(?:[0-9]{1,3}\\.){3}[0-9]{1,3}$";
     } else {
         self.messageLabelTopConstraint.constant = 0;
         UIBarButtonItem *infoBarButtonItem =  [[UIBarButtonItem alloc]initWithImage:[UIImage imageNamed:@"OnboardingInfoIcon"] style:UIBarButtonItemStylePlain target:self action:@selector(handleInfoTapGesture:)];
-        infoBarButtonItem.tintColor = [UIColor whiteColor];
+        if (@available(iOS 26.0, *)) {
+            infoBarButtonItem.tintColor = Design.BLACK_COLOR;
+        } else {
+            infoBarButtonItem.tintColor = [UIColor whiteColor];
+        }
         infoBarButtonItem.accessibilityLabel = TwinmeLocalizedString(@"conversation_view_menu_item_view_info_title", nil);
         self.navigationItem.rightBarButtonItem = infoBarButtonItem;
     }

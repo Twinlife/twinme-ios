@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2016-2021 twinlife SA.
+ *  Copyright (c) 2016-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -19,23 +19,20 @@
 
 #import "MessageItemCell.h"
 
-#import "AnnotationCell.h"
-#import "AnnotationCountCell.h"
+#import <TwinmeCommon/AnnotationCell.h>
+#import <TwinmeCommon/AnnotationCountCell.h>
 
 #import "MessageItem.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
+#import "CustomAppearance.h"
 #import <TwinmeCommon/AsyncImageLoader.h>
 #import <TwinmeCommon/AsyncVideoLoader.h>
-#import "CustomAppearance.h"
 #import <TwinmeCommon/Design.h>
-#import "DecoratedLabel.h"
-#import "EphemeralView.h"
+#import <TwinmeCommon/UIColor+Hex.h>
+#import <TwinmeCommon/DecoratedLabel.h>
 #import "UIView+Toast.h"
-#import "UIColor+Hex.h"
-
-#import <TwinmeCommon/Design.h>
-
+#import <TwinmeCommon/EphemeralView.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -108,6 +105,7 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
 @property (nonatomic) BOOL isDeleteAnimationStarted;
 
 @property (weak, nonatomic) UIFont *messageFont;
+@property (nonatomic) CGFloat annotationCollectionViewHeightValue;
 
 @property (nonatomic) NSTimer *updateEphemeralTimer;
 
@@ -197,7 +195,6 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
     self.replyLabel.font = self.messageFont;
     self.replyLabel.numberOfLines = 3;
     self.replyLabel.translatesAutoresizingMaskIntoConstraints = NO;
-        
     self.replyLabel.preferredMaxLayoutWidth = Design.MESSAGE_CELL_MAX_WIDTH;
     self.replyLabel.textColor = Design.REPLY_FONT_COLOR;
     [self.replyLabel setPaddingWithTop:heightPadding left:widthPadding bottom:heightPadding right:widthPadding];
@@ -237,6 +234,8 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
     
     self.annotationCollectionViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.annotationCollectionViewWidthConstraint.constant *= Design.WIDTH_RATIO;
+    
+    self.annotationCollectionViewHeightValue = self.annotationCollectionViewHeightConstraint.constant;
     
     UICollectionViewFlowLayout* viewFlowLayout = [[UICollectionViewFlowLayout alloc] init];
     [viewFlowLayout setScrollDirection:UICollectionViewScrollDirectionHorizontal];
@@ -332,11 +331,14 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
         
     if (item.likeDescriptorAnnotations.count > 0 || item.forwarded || [item isEditedtem]) {
         self.annotationCollectionView.hidden = NO;
+        self.annotationCollectionViewHeightConstraint.constant = self.annotationCollectionViewHeightValue;
         self.annotationCollectionViewWidthConstraint.constant = [self annotationCollectionWidth];
-        [self.annotationCollectionView reloadData];
     } else {
         self.annotationCollectionView.hidden = YES;
+        self.annotationCollectionViewHeightConstraint.constant = 0;
     }
+    
+    [self.annotationCollectionView reloadData];
     
     int countEmoji = [self countEmoji:messageItem.content];
     
@@ -553,10 +555,12 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
             self.stateImageView.hidden = NO;
             [self.stateImageView.layer removeAllAnimations];
             self.stateImageView.image = [conversationViewController getContactAvatarWithUUID:[messageItem peerTwincodeOutboundId]];
+            
             if ([self.stateImageView.image isEqual:[TLTwinmeAttributes DEFAULT_GROUP_AVATAR]]) {
                 self.stateImageView.backgroundColor = [UIColor colorWithHexString:Design.DEFAULT_COLOR alpha:1.0];
                 self.stateImageView.tintColor = [UIColor whiteColor];
             }
+            
             break;
             
         case ItemStateNotSent:
@@ -640,7 +644,6 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
         } else if (percent > 1) {
             percent = 1.0;
         }
-    
         [self.ephemeralView updateWithPercent:percent color:[self.customAppearance getMessageTextColor] size:self.ephemeralViewHeightConstraint.constant];
     } else {
         [self.ephemeralView updateWithPercent:1.0 color:[self.customAppearance getMessageTextColor] size:self.ephemeralViewHeightConstraint.constant];
@@ -772,7 +775,7 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
         }
         
         return annotationCell;
-    } else {
+    } else if (indexPath.row < self.item.likeDescriptorAnnotations.count) {
         AnnotationWithCount *descriptorAnnotation = [self.item.likeDescriptorAnnotations objectAtIndex:indexPath.row];
         if (descriptorAnnotation.count == 1) {
             AnnotationCell *annotationCell = [collectionView dequeueReusableCellWithReuseIdentifier:ANNOTATION_CELL_IDENTIFIER forIndexPath:indexPath];
@@ -785,6 +788,8 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
             [annotationCountCell bindWithAnnotation:descriptorAnnotation.annotation count:descriptorAnnotation.count descriptorId:self.item.descriptorId isPeerItem:NO];
             return annotationCountCell;
         }
+    } else {
+        return [collectionView dequeueReusableCellWithReuseIdentifier:ANNOTATION_CELL_IDENTIFIER forIndexPath:indexPath];
     }
 }
 

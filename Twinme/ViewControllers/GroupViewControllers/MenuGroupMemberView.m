@@ -15,7 +15,7 @@
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/UIViewController+Utils.h>
 
-#import "UIContact.h"
+#import <TwinmeCommon/UIContact.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -115,7 +115,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     [super initViews];
     
     self.headerViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
-    self.headerView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.headerView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     
     self.avatarViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.avatarViewTopConstraint.constant *= Design.HEIGHT_RATIO;
@@ -134,7 +134,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     self.inviteViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     
-    self.inviteView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.inviteView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.inviteView.userInteractionEnabled = YES;
     
     UITapGestureRecognizer *tapInviteGesture = [[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(handleInviteViewTapGesture:)];
@@ -168,7 +168,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     self.removeViewBottomConstraint.constant = safeAreaInset;
     
-    self.removeView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.removeView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.removeView.userInteractionEnabled = YES;
     
     UITapGestureRecognizer *tapRemoveGesture = [[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(handleRemoveViewTapGesture:)];

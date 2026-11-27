@@ -20,6 +20,7 @@
 
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *titleLabelLeadingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *titleLabelTrailingConstraint;
+@property (nonatomic) IBOutlet UILabel *titleLabel;
 
 @end
 
@@ -43,6 +44,11 @@
     
     self.titleLabel.font = Design.FONT_BOLD28;
     self.titleLabel.textColor = Design.FONT_COLOR_DEFAULT;
+}
+
+- (void)bindWithTitle:(NSString *)title {
+    
+    self.titleLabel.text = title;
 }
 
 @end

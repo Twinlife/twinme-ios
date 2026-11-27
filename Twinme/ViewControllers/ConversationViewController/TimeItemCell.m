@@ -14,13 +14,12 @@
 #import "TimeItemCell.h"
 
 #import "TimeItem.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 #import <TwinmeCommon/Design.h>
 #import <Utils/NSString+Utils.h>
 
 #import "DashedLine.h"
-
 #import "CustomAppearance.h"
 
 #if 0
@@ -94,9 +93,9 @@ static const int ddLogLevel = DDLogLevelWarning;
     DDLogVerbose(@"%@ bindWithItem: %@ conversationViewController: %@", LOG_TAG, item, conversationViewController);
     
     self.item = item;
-    
+
     [self.messageLabel setTextColor:[[conversationViewController getCustomAppearance] getConversationBackgroundText]];
-    
+
     TimeItem *timeItem = (TimeItem *)item;
     self.messageLabel.text = [NSString formatItemTimeInterval:timeItem.timestamp / 1000];
     
@@ -107,6 +106,7 @@ static const int ddLogLevel = DDLogLevelWarning;
         self.overlayView.hidden = YES;
     }
     
+    [self updateColor];
     [self setNeedsDisplay];
 }
 
@@ -121,6 +121,11 @@ static const int ddLogLevel = DDLogLevelWarning;
 #pragma mark - PanGestureRecognizerDelegate
 
 - (void)onSwipeInsideContentView:(UIPanGestureRecognizer *)panGesture {
+}
+
+- (void)updateColor {
+    
+    self.overlayView.backgroundColor = Design.BACKGROUND_COLOR_WHITE_OPACITY85;
 }
 
 @end

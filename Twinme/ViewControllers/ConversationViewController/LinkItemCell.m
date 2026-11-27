@@ -19,22 +19,22 @@
 
 #import "LinkItemCell.h"
 
-#import "AnnotationCell.h"
-#import "AnnotationCountCell.h"
+#import <TwinmeCommon/AnnotationCell.h>
+#import <TwinmeCommon/AnnotationCountCell.h>
 
 #import "LinkItem.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 #import <TwinmeCommon/AsyncImageLoader.h>
 #import <TwinmeCommon/AsyncVideoLoader.h>
 #import <TwinmeCommon/Design.h>
-#import "DecoratedLabel.h"
+#import <TwinmeCommon/DecoratedLabel.h>
 #import "UIView+Toast.h"
-#import "EphemeralView.h"
 #import "CustomAppearance.h"
-#import "UIColor+Hex.h"
+#import <TwinmeCommon/EphemeralView.h>
 
 #import <TwinmeCommon/AsyncLinkLoader.h>
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -120,6 +120,7 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
 @property (nonatomic) CGFloat topRightRadius;
 @property (nonatomic) CGFloat bottomRightRadius;
 @property (nonatomic) CGFloat bottomLeftRadius;
+@property (nonatomic) CGFloat annotationCollectionViewHeightValue;
 @property (nonatomic) BOOL isDeleteAnimationStarted;
 @property (nonatomic) NSTimer *updateEphemeralTimer;
 
@@ -191,7 +192,7 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
     self.titleLinkLabel.text = @"";
     self.titleLinkLabel.font = Design.FONT_MEDIUM32;
     self.titleLinkLabel.textColor = Design.FONT_COLOR_DEFAULT;
-    
+
     self.contentLabel.font = self.messageFont;
     self.contentLabel.numberOfLines = 0;
     self.contentLabel.translatesAutoresizingMaskIntoConstraints = NO;
@@ -285,6 +286,8 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
     
     self.annotationCollectionViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.annotationCollectionViewWidthConstraint.constant *= Design.WIDTH_RATIO;
+    
+    self.annotationCollectionViewHeightValue = self.annotationCollectionViewHeightConstraint.constant;
     
     UICollectionViewFlowLayout* viewFlowLayout = [[UICollectionViewFlowLayout alloc] init];
     [viewFlowLayout setScrollDirection:UICollectionViewScrollDirectionHorizontal];
@@ -384,7 +387,7 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
     
     self.customAppearance = [conversationViewController getCustomAppearance];
     self.messageFont = [conversationViewController getMessageFont];
-    [self.titleLinkView setBackgroundColor:Design.POPUP_BACKGROUND_COLOR];
+    [self.titleLinkView setBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
     [self.titleLinkLabel setTextColor:Design.FONT_COLOR_DEFAULT];
     [self.contentLabel setDecorColor:[self.customAppearance getMessageBackgroundColor]];
     [self.contentLabel setTextColor:[self.customAppearance getMessageTextColor]];
@@ -400,20 +403,21 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
     if (item.likeDescriptorAnnotations.count > 0 || item.forwarded) {
         self.annotationCollectionView.hidden = NO;
         self.annotationCollectionViewWidthConstraint.constant = [self annotationCollectionWidth];
-        [self.annotationCollectionView reloadData];
+        self.annotationCollectionViewHeightConstraint.constant = self.annotationCollectionViewHeightValue;
     } else {
         self.annotationCollectionView.hidden = YES;
+        self.annotationCollectionViewHeightConstraint.constant = 0;
     }
     
+    [self.annotationCollectionView reloadData];
+    
     self.contentLabel.font = self.messageFont;
-        
     @try {
         NSAttributedString *attributedString = [NSString formatText:linkItem.content fontSize:self.messageFont.pointSize fontColor:[self.customAppearance getMessageTextColor] fontSearch:nil];
         self.contentLabel.text = attributedString;
     } @catch (NSException *exception) {
         self.contentLabel.text = linkItem.content;
     }
-
     self.contentDeleteView.hidden = YES;
     
     // Use an async loader to get url metadata
@@ -559,7 +563,6 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
         } else {
             self.linkViewBottomConstraint.constant = DESIGN_LINK_VIEW_MARGIN * Design.HEIGHT_RATIO;
         }
-        
     } else {
         self.replyView.hidden = YES;
         self.replyToImageContentView.hidden = YES;
@@ -589,7 +592,7 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
         CGFloat widthPadding = Design.TEXT_WIDTH_PADDING;
         [self.contentLabel setPaddingWithTop:heightPadding left:widthPadding bottom:heightPadding right:widthPadding];
     }
-    
+
     int corners = linkItem.corners;
     
     self.stateImageView.backgroundColor = [UIColor clearColor];
@@ -831,7 +834,7 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
         AnnotationCell *annotationCell = [collectionView dequeueReusableCellWithReuseIdentifier:ANNOTATION_CELL_IDENTIFIER forIndexPath:indexPath];
         [annotationCell bindWithForwardedAnnotation:NO];
         return annotationCell;
-    } else {
+    } else if (indexPath.row < self.item.likeDescriptorAnnotations.count) {
         AnnotationWithCount *descriptorAnnotation = [self.item.likeDescriptorAnnotations objectAtIndex:indexPath.row];
         if (descriptorAnnotation.count == 1) {
             AnnotationCell *annotationCell = [collectionView dequeueReusableCellWithReuseIdentifier:ANNOTATION_CELL_IDENTIFIER forIndexPath:indexPath];
@@ -844,6 +847,8 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
             [annotationCountCell bindWithAnnotation:descriptorAnnotation.annotation count:descriptorAnnotation.count descriptorId:self.item.descriptorId isPeerItem:NO];
             return annotationCountCell;
         }
+    } else {
+        return [collectionView dequeueReusableCellWithReuseIdentifier:ANNOTATION_CELL_IDENTIFIER forIndexPath:indexPath];
     }
 }
 
@@ -1001,6 +1006,7 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
 - (void)updateFont {
     DDLogVerbose(@"%@ updateFont", LOG_TAG);
     
+    self.contentLabel.font = self.messageFont;
     self.replyLabel.font = self.messageFont;
 }
 

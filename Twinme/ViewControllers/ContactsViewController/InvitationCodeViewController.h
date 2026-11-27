@@ -14,4 +14,6 @@
 
 @interface InvitationCodeViewController : AbstractTwinmeViewController
 
+@property (nonatomic) BOOL authenticatorMode;
+
 @end

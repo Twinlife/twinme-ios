@@ -15,5 +15,6 @@
 @interface PremiumServicesViewController : AbstractTwinmeViewController
 
 @property(nonatomic) BOOL hideDoNotShow;
+@property(nonatomic) BOOL hideUpdate;
 
 @end

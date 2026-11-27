@@ -11,9 +11,9 @@
 #import "MenuHeaderCell.h"
 
 #import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #import <Twinme/TLTwinmeAttributes.h>
-#import "UIColor+Hex.h"
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -107,7 +107,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.contentView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.contentView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.nameLabel.textColor = Design.FONT_COLOR_DEFAULT;
 }
 

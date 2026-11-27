@@ -26,11 +26,12 @@
 #import <TwinmeCommon/CreateProfileService.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/MainViewController.h>
-#import <TwinmeCommon/OnboardingConfirmView.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
 
+#import <TwinmeCommon/OnboardingConfirmView.h>
+
 #import "MenuPhotoView.h"
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/DefaultConfirmView.h>
 
 #import "DeviceAuthorization.h"
 
@@ -297,6 +298,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
 - (void)presentationControllerWillDismiss:(UIPresentationController *)presentationController {
     DDLogVerbose(@"%@ presentationControllerWillDismiss: %@", LOG_TAG, presentationController);
 
+
     self.navigationController.navigationBarHidden = YES;
 }
 
@@ -367,7 +369,6 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     self.avatarView.isAccessibilityElement = YES;
     self.avatarView.backgroundColor = DESIGN_AVATAR_PLACEHOLDER_COLOR;
-
     self.avatarView.userInteractionEnabled = YES;
     self.avatarView.clipsToBounds = YES;
     self.avatarView.layer.cornerRadius = self.avatarViewHeightConstraint.constant * 0.5;
@@ -376,9 +377,15 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     self.avatarView.isAccessibilityElement = YES;
     
     self.avatarPlaceholderImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
-        
+
     UIBarButtonItem *infoBarButtonItem =  [[UIBarButtonItem alloc]initWithImage:[UIImage imageNamed:@"OnboardingInfoIcon"] style:UIBarButtonItemStylePlain target:self action:@selector(handleInfoTapGesture:)];
-    infoBarButtonItem.tintColor = [UIColor whiteColor];
+   
+    if (@available(iOS 26.0, *)) {
+        infoBarButtonItem.tintColor = Design.BLACK_COLOR;
+    } else {
+        infoBarButtonItem.tintColor = [UIColor whiteColor];
+    }
+    
     infoBarButtonItem.accessibilityLabel = TwinmeLocalizedString(@"conversation_view_menu_item_view_info_title", nil);
     self.navigationItem.rightBarButtonItem = infoBarButtonItem;
         
@@ -578,12 +585,14 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
     MainViewController *mainViewController = delegate.mainViewController;
+
     NSString *nameSpace;
     if ([mainViewController numberSpaces:YES] == 0) {
         nameSpace = TwinmeLocalizedString(@"space_appearance_view_general_title", nil);
     } else {
         nameSpace = [NSString stringWithFormat:@"%@ %lu", TwinmeLocalizedString(@"settings_space_view_space_category_title", nil), [mainViewController numberSpaces:YES] + 1];
     }
+    
     [self.createProfileService createProfile:self.nameTextField.text profileDescription:nil avatar:self.updatedProfileAvatar largeAvatar:self.updatedProfileLargeAvatar nameSpace:nameSpace createSpace:self.fromCreateSpace];
 }
 
@@ -645,7 +654,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     MenuPhotoView *menuPhotoView = [[MenuPhotoView alloc]init];
     menuPhotoView.menuPhotoViewDelegate = self;
-    [self.tabBarController.view addSubview:menuPhotoView];
+    [self.navigationController.view addSubview:menuPhotoView];
     [menuPhotoView openMenu:NO];
 }
 
@@ -695,7 +704,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
 
     [defaultConfirmView initWithTitle:nil message:TwinmeLocalizedString(@"create_profile_view_incomplete_profile_message", nil) image:image avatar:nil action:confirmTitle actionColor:nil cancel:nil];
     [defaultConfirmView hideCancelAction];
-    [self.tabBarController.view addSubview:defaultConfirmView];
+    [self.navigationController.view addSubview:defaultConfirmView];
     [defaultConfirmView showConfirmView];
 }
 

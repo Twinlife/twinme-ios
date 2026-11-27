@@ -12,12 +12,12 @@
 
 #import "LockScreenViewController.h"
 
-#import <TwinmeCommon/Design.h>
-#import "AlertMessageView.h"
 #import "UIView+Toast.h"
 #import <Utils/NSString+Utils.h>
 
 #import <TwinmeCommon/ApplicationDelegate.h>
+#import <TwinmeCommon/AlertMessageView.h>
+#import <TwinmeCommon/Design.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -193,6 +193,8 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     self.unlockScreenView.backgroundColor = [UIColor whiteColor];
     self.unlockScreenView.userInteractionEnabled = YES;
+    self.unlockScreenView.isAccessibilityElement = YES;
+    self.unlockScreenView.accessibilityLabel = TwinmeLocalizedString(@"lock_screen_view_unlock", nil);
     self.unlockScreenView.layer.cornerRadius = Design.CONTAINER_RADIUS;
     self.unlockScreenView.clipsToBounds = YES;
     self.unlockScreenView.hidden = YES;

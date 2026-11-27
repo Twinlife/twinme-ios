@@ -91,7 +91,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     MenuSelectValueView *menuSelectValueView = [[MenuSelectValueView alloc]init];
     menuSelectValueView.menuSelectValueDelegate = self;
-    [self.tabBarController.view addSubview:menuSelectValueView];
+    [self.navigationController.view addSubview:menuSelectValueView];
     [menuSelectValueView setMenuSelectValueTypeWithType:MenuSelectValueTypeCallZoomable defaultValue:-1];
     [menuSelectValueView setSelectedValueWithValue:(int)self.zoomable];
     [menuSelectValueView openMenu];

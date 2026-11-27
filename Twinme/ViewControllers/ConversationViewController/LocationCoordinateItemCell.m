@@ -15,19 +15,18 @@
 
 #import "LocationCoordinateItemCell.h"
 
-#import "AnnotationCell.h"
-#import "AnnotationCountCell.h"
-
 #import "LocationItem.h"
-#import "ConversationViewController.h"
 #import "CustomAppearance.h"
-#import "DecoratedLabel.h"
-#import "EphemeralView.h"
 #import "UIView+Toast.h"
-#import "UIColor+Hex.h"
 
+#import <TwinmeCommon/AnnotationCell.h>
+#import <TwinmeCommon/AnnotationCountCell.h>
+#import <TwinmeCommon/DecoratedLabel.h>
+#import <TwinmeCommon/EphemeralView.h>
 #import <TwinmeCommon/Cache.h>
+#import <TwinmeCommon/ConversationViewController.h>
 #import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;

@@ -24,7 +24,7 @@
 #import "UIDiagnosticItem.h"
 
 #import <TwinmeCommon/Design.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 
 #import <Utils/NSString+Utils.h>
 
@@ -35,7 +35,7 @@ static const int ddLogLevel = DDLogLevelVerbose;
 static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *DIAGNOSTIC_ICON_CELL_IDENTIFIER = @"DiagnosticIconCellIdentifier";
 
 //
@@ -141,14 +141,17 @@ static NSString *DIAGNOSTIC_ICON_CELL_IDENTIFIER = @"DiagnosticIconCellIdentifie
         return [[UIView alloc]init];
     }
     
-    SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-    if (!settingsSectionHeaderCell) {
-        settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     }
     
-    [settingsSectionHeaderCell bindWithTitle:diagnosticSection.title backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:NO uppercaseString:YES];
+    [settingsSectionHeaderView bindWithTitle:diagnosticSection.title backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
     
-    return settingsSectionHeaderCell;
+    return settingsSectionHeaderView;
 }
 
 
@@ -164,6 +167,10 @@ static NSString *DIAGNOSTIC_ICON_CELL_IDENTIFIER = @"DiagnosticIconCellIdentifie
     }
     
     [cell bind:item];
+    [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+    [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+    [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:section.items.count - 1];
+
     return cell;
 }
 
@@ -184,7 +191,7 @@ static NSString *DIAGNOSTIC_ICON_CELL_IDENTIFIER = @"DiagnosticIconCellIdentifie
     [self setNavigationTitle:TwinmeLocalizedString(@"diagnostics_view_title", nil)];
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     [self.tableView registerNib:[UINib nibWithNibName:@"DiagnosticCell" bundle:nil] forCellReuseIdentifier:DIAGNOSTIC_ICON_CELL_IDENTIFIER];
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     self.tableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
     
     [self initSections];

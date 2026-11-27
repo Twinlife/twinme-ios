@@ -16,7 +16,6 @@
 #import "ShareExtensionSpaceCell.h"
 
 #import "DesignExtension.h"
-#import "UIColor+Hex.h"
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -137,7 +136,7 @@ static UIColor *BACKGROUND_CURRENT_SPACE_COLOR;
         self.spaceImageView.image = nil;
         self.spaceAvatarLabel.hidden = NO;
         if (self.space.settings.style) {
-            self.spaceImageView.backgroundColor = [UIColor colorWithHexString:self.space.settings.style alpha:1.0];
+            self.spaceImageView.backgroundColor = [DesignExtension colorWithHexString:self.space.settings.style alpha:1.0];
         } else {
             self.spaceImageView.backgroundColor = DesignExtension.MAIN_COLOR;
         }
@@ -146,9 +145,9 @@ static UIColor *BACKGROUND_CURRENT_SPACE_COLOR;
     }
     
     if (self.space.settings.style) {
-        self.currentSpaceView.backgroundColor = [UIColor colorWithHexString:self.space.settings.style alpha:1.0];
-        self.currentSpaceImageView.tintColor = [UIColor colorWithHexString:self.space.settings.style alpha:1.0];
-        self.colorView.backgroundColor = [UIColor colorWithHexString:self.space.settings.style alpha:1.0];
+        self.currentSpaceView.backgroundColor = [DesignExtension colorWithHexString:self.space.settings.style alpha:1.0];
+        self.currentSpaceImageView.tintColor = [DesignExtension colorWithHexString:self.space.settings.style alpha:1.0];
+        self.colorView.backgroundColor = [DesignExtension colorWithHexString:self.space.settings.style alpha:1.0];
     } else {
         self.currentSpaceView.backgroundColor = DesignExtension.MAIN_COLOR;
         self.currentSpaceImageView.tintColor = DesignExtension.MAIN_COLOR;

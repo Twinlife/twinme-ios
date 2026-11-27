@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2021-2025 twinlife SA.
+ *  Copyright (c) 2021-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -12,9 +12,6 @@
 #import <LocalAuthentication/LocalAuthentication.h>
 #import <UniformTypeIdentifiers/UTCoreTypes.h>
 #import <UniformTypeIdentifiers/UTType.h>
-
-#import <WebRTC/RTCLogging.h>
-#import <WebRTC/RTCSSLAdapter.h>
 
 #import <Twinlife/TLTwinlife.h>
 #import <Twinlife/TLConfigIdentifier.h>
@@ -37,11 +34,10 @@
 #import <Utils/NSString+Utils.h>
 
 #import "ShareExtensionContactCell.h"
-#import "ShareExtensionHeaderCell.h"
+#import "ShareExtensionHeaderView.h"
 #import "ShareExtensionSelectedCell.h"
 
 #import "DesignExtension.h"
-#import "UIColor+Hex.h"
 
 #import "ShareExtensionService.h"
 
@@ -119,7 +115,7 @@ static CGFloat DESIGN_AVATAR_HEIGHT = 36.0;
 
 
 static NSString *SHARE_EXTENSION_CONTACT_CELL_IDENTIFIER = @"ShareExtensionContactCellIdentifier";
-static NSString *SHARE_EXTENSION_HEADER_CELL_IDENTIFIER = @"ShareExtensionHeaderCellIdentifier";
+static NSString *SHARE_EXTENSION_HEADER_VIEW_IDENTIFIER = @"ShareExtensionHeaderViewIdentifier";
 static NSString *SHARE_EXTENSION_SELECTED_CELL_IDENTIFIER = @"ShareExtensionSelectedCellIdentifier";
 
 static CGFloat DESIGN_SECTION_HEIGHT = 110;
@@ -166,9 +162,9 @@ static const int GROUPS_VIEW_SECTION = 1;
 @property (nonatomic) NSMutableArray *uiGroups;
 @property (nonatomic) NSMutableArray *uiSpaces;
 @property (nonatomic) NSMutableArray<UIContact *> *uiSelectedContact;
+@property (nonatomic) NSMutableArray<UIContact *> *pendingShareContacts;
 
 @property (nonatomic) NSMutableArray *contents;
-@property (nonatomic) BOOL fileCopyAllowed;
 @property (nonatomic) BOOL messageCopyAllowed;
 @property (nonatomic) BOOL refreshTableScheduled;
 
@@ -179,7 +175,8 @@ static const int GROUPS_VIEW_SECTION = 1;
 @property (nonatomic) TLSpace *currentSpace;
 @property (nonatomic) int currentItem;
 @property (nonatomic) BOOL unlockScreen;
-@property (nonatomic) BOOL finsihWithAction;
+@property (nonatomic) BOOL finishWithAction;
+@property (nonatomic) BOOL sending;
 @property (nonatomic) BOOL startSelectSpace;
 
 @property (nonatomic) NSString *previewPath;
@@ -210,13 +207,12 @@ static const int GROUPS_VIEW_SECTION = 1;
         _uiGroups = [[NSMutableArray alloc] init];
         _uiSpaces = [[NSMutableArray alloc] init];
         _uiSelectedContact = [[NSMutableArray alloc] init];
-        _fileCopyAllowed = NO;
         _messageCopyAllowed = NO;
         _refreshTableScheduled = NO;
         _keyboardHidden = YES;
         _currentItem = 0;
         _unlockScreen = NO;
-        _finsihWithAction = NO;
+        _finishWithAction = NO;
         _contents = [[NSMutableArray alloc]init];
         _shareService = [ShareExtensionService instance];
         _shareService.shareExtensionServiceDelegate = self;
@@ -290,7 +286,7 @@ static const int GROUPS_VIEW_SECTION = 1;
     [[NSNotificationCenter defaultCenter] removeObserver:self name:UIKeyboardWillShowNotification object:nil];
     [[NSNotificationCenter defaultCenter] removeObserver:self name:UIKeyboardWillHideNotification object:nil];
     
-    if (!self.finsihWithAction && !self.startSelectSpace) {
+    if (!self.finishWithAction && !self.startSelectSpace) {
         [self.uiContacts removeAllObjects];
         [self.uiGroups removeAllObjects];
         [self refreshTable];
@@ -451,16 +447,15 @@ static const int GROUPS_VIEW_SECTION = 1;
 - (void)onShareCompleted {
     DDLogVerbose(@"%@ onShareCompleted", LOG_TAG);
     
-    if (self.uiSelectedContact.count > 0) {
-        UIContact *selectedContact = [self.uiSelectedContact objectAtIndex:0];
-        [self.uiSelectedContact removeObjectAtIndex:0];
+    if (self.pendingShareContacts.count > 0) {
+        UIContact *selectedContact = [self.pendingShareContacts objectAtIndex:0];
+        [self.pendingShareContacts removeObjectAtIndex:0];
         TLSpaceSettings *spaceSettings = selectedContact.contact.space.settings;
         if ([selectedContact.contact.space.settings getBooleanWithName:PROPERTY_DEFAULT_MESSAGE_SETTINGS defaultValue:YES]) {
             spaceSettings = [self.shareService getDefaultSpaceSettings];
         }
         
         self.messageCopyAllowed = spaceSettings.messageCopyAllowed;
-        self.fileCopyAllowed = spaceSettings.fileCopyAllowed;
         self.contact = selectedContact.contact;
         
         if (selectedContact.contact.isGroup) {
@@ -488,8 +483,9 @@ static const int GROUPS_VIEW_SECTION = 1;
         [self openURL:self.shareURL];
     }
     
-    self.finsihWithAction = YES;
+    self.finishWithAction = YES;
     
+    [self.uiSelectedContact removeAllObjects];
     [self.uiContacts removeAllObjects];
     [self.uiGroups removeAllObjects];
     [self refreshTable];
@@ -753,9 +749,9 @@ static const int GROUPS_VIEW_SECTION = 1;
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ viewForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
     
-    ShareExtensionHeaderCell *shareExtensionHeaderCell = (ShareExtensionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:SHARE_EXTENSION_HEADER_CELL_IDENTIFIER];
-    if (!shareExtensionHeaderCell) {
-        shareExtensionHeaderCell = [[ShareExtensionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:SHARE_EXTENSION_HEADER_CELL_IDENTIFIER];
+    ShareExtensionHeaderView *shareExtensionHeaderView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:SHARE_EXTENSION_HEADER_VIEW_IDENTIFIER];
+    if (!shareExtensionHeaderView) {
+        shareExtensionHeaderView = [[ShareExtensionHeaderView alloc] initWithReuseIdentifier:SHARE_EXTENSION_HEADER_VIEW_IDENTIFIER];
     }
     
     NSString *sectionName = @"";
@@ -776,32 +772,9 @@ static const int GROUPS_VIEW_SECTION = 1;
             break;
     }
     
-    [shareExtensionHeaderCell bindWithTitle:sectionName];
+    [shareExtensionHeaderView bindWithTitle:sectionName];
     
-    return shareExtensionHeaderCell;
-}
-
-- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    DDLogVerbose(@"%@ tableView: %@ titleForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
-    
-    NSString *sectionName = @"";
-    switch (section) {
-        case CONTACTS_VIEW_SECTION:
-            if (self.uiContacts.count > 0) {
-                sectionName = TwinmeLocalizedString(@"share_view_contact_list", nil);
-            }
-            break;
-            
-        case GROUPS_VIEW_SECTION:
-            if (self.uiGroups.count > 0) {
-                sectionName = TwinmeLocalizedString(@"share_view_group_list", nil);
-            }
-            break;
-            
-        default:
-            break;
-    }
-    return sectionName;
+    return shareExtensionHeaderView;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
@@ -848,11 +821,21 @@ static const int GROUPS_VIEW_SECTION = 1;
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     DDLogVerbose(@"%@ tableView: %@ didSelectRowAtIndexPath: %@", LOG_TAG, tableView, indexPath);
-                
+        
+    if (self.sending) {
+        return;
+    }
+    
     UIContact *contact;
     if (indexPath.section == CONTACTS_VIEW_SECTION) {
+        if (indexPath.row >= self.uiContacts.count) {
+            return;
+        }
         contact = [self.uiContacts objectAtIndex:indexPath.row];
     } else if (indexPath.section == GROUPS_VIEW_SECTION) {
+        if (indexPath.row >= self.uiGroups.count) {
+            return;
+        }
         contact = [self.uiGroups objectAtIndex:indexPath.row];
     }
     
@@ -863,20 +846,21 @@ static const int GROUPS_VIEW_SECTION = 1;
     ShareExtensionContactCell *shareExtensionContactCell = [self.tableView cellForRowAtIndexPath:indexPath];
     NSInteger indexContact = [self indexForContact:contact];
     if (indexContact != -1) {
-        NSIndexPath *deletedIndexPath = [NSIndexPath indexPathForItem:indexContact inSection:0];
         [self.uiSelectedContact removeObjectAtIndex:indexContact];
-        [self.selectedCollectionView deleteItemsAtIndexPaths:@[deletedIndexPath]];
         [shareExtensionContactCell setChecked:NO];
     } else {
         [self.uiSelectedContact addObject:contact];
-        NSIndexPath *insertedIndexPath = [NSIndexPath indexPathForItem:self.uiSelectedContact.count - 1 inSection:0];
-        [self.selectedCollectionView insertItemsAtIndexPaths:@[insertedIndexPath]];
-        [self.selectedCollectionView scrollToItemAtIndexPath:insertedIndexPath atScrollPosition:UICollectionViewScrollPositionRight animated:YES];
         [shareExtensionContactCell setChecked:YES];
     }
-            
+
+    [self.selectedCollectionView reloadData];
     self.bottomView.hidden = self.uiSelectedContact.count == 0;
     [self updateBottomHeight];
+    if (indexContact == -1) {
+        NSIndexPath *insertedIndexPath = [NSIndexPath indexPathForItem:self.uiSelectedContact.count - 1 inSection:0];
+        [self.selectedCollectionView layoutIfNeeded];
+        [self.selectedCollectionView scrollToItemAtIndexPath:insertedIndexPath atScrollPosition:UICollectionViewScrollPositionRight animated:YES];
+    }
     [self.tableView reloadData];
 }
 
@@ -918,6 +902,11 @@ static const int GROUPS_VIEW_SECTION = 1;
     
     ShareExtensionSelectedCell *shareExtensionSelectedCell = [collectionView dequeueReusableCellWithReuseIdentifier:SHARE_EXTENSION_SELECTED_CELL_IDENTIFIER forIndexPath:indexPath];
     
+    if (indexPath.row >= self.uiSelectedContact.count) {
+        [shareExtensionSelectedCell bindWithAvatar:nil];
+        return shareExtensionSelectedCell;
+    }
+
     UIContact *uiContact = self.uiSelectedContact[indexPath.row];
     UIImage *avatar = uiContact.avatar;
     [shareExtensionSelectedCell bindWithAvatar:avatar];
@@ -991,7 +980,7 @@ static const int GROUPS_VIEW_SECTION = 1;
     contactSearchBar.delegate = self;
     
     self.searchController.searchBar.backgroundColor = [UIColor whiteColor];
-    self.searchController.searchBar.searchTextField.backgroundColor = DesignExtension.POPUP_BACKGROUND_COLOR;
+    self.searchController.searchBar.searchTextField.backgroundColor = DesignExtension.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.searchController.searchBar.searchTextField.tintColor = DesignExtension.FONT_COLOR_DEFAULT;
     self.searchController.searchBar.searchTextField.textColor = DesignExtension.FONT_COLOR_DEFAULT;
     self.searchController.searchBar.translucent = NO;
@@ -1006,7 +995,7 @@ static const int GROUPS_VIEW_SECTION = 1;
     self.tableView.sectionFooterHeight = 0;
     
     [self.tableView registerNib:[UINib nibWithNibName:@"ShareExtensionContactCell" bundle:nil] forCellReuseIdentifier:SHARE_EXTENSION_CONTACT_CELL_IDENTIFIER];
-    [self.tableView registerNib:[UINib nibWithNibName:@"ShareExtensionHeaderCell" bundle:nil] forCellReuseIdentifier:SHARE_EXTENSION_HEADER_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"ShareExtensionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:SHARE_EXTENSION_HEADER_VIEW_IDENTIFIER];
     
     self.selectedCollectionViewTopConstraint.constant *= DesignExtension.HEIGHT_RATIO;
     self.selectedCollectionViewHeightConstraint.constant = DESIGN_COLLECTION_CELL_HEIGHT * DesignExtension.HEIGHT_RATIO;
@@ -1072,7 +1061,7 @@ static const int GROUPS_VIEW_SECTION = 1;
 - (void)handleCancelTapGesture:(UIButton *)sender {
     DDLogVerbose(@"%@ handlecancelTapGesture: %@", LOG_TAG, sender);
 
-    self.finsihWithAction = YES;
+    self.finishWithAction = YES;
     [self.uiContacts removeAllObjects];
     [self.uiGroups removeAllObjects];
     [self refreshTable];
@@ -1096,10 +1085,19 @@ static const int GROUPS_VIEW_SECTION = 1;
         [self.navigationController pushViewController:spacesViewController animated:YES];
     }
 }
-    
+
 - (void)handleSendTapGesture:(UITapGestureRecognizer *)sender {
     DDLogVerbose(@"%@ handleSendTapGesture: %@", LOG_TAG, sender);
-    
+
+    // Ignore a second tap while the shared items are loaded and sent.
+    if (self.sending) {
+        return;
+    }
+    self.pendingShareContacts = [self.uiSelectedContact mutableCopy];
+    self.sending = YES;
+    self.sendView.userInteractionEnabled = NO;
+    self.cancelBarButtonItem.enabled = NO;
+
     [self.activityIndicatorView startAnimating];
     
     [self loadItem];
@@ -1108,168 +1106,217 @@ static const int GROUPS_VIEW_SECTION = 1;
 - (void)loadItem {
     DDLogVerbose(@"%@ loadItem", LOG_TAG);
     
-    NSString *typeIdentifierFileURL = UTTypeFileURL.identifier;
-    NSString *typeIdentifierURL = UTTypeURL.identifier;
-    NSString *typeIdentifierImage = UTTypeImage.identifier;
-    NSString *typeIdentifierVideo = UTTypeMovie.identifier;
-    NSString *typeIdentifierPlainText = UTTypeText.identifier;
     NSExtensionItem *item = self.extensionContext.inputItems.firstObject;
-    
-    if (self.currentItem < item.attachments.count) {
-        NSItemProvider *itemProvider = [item.attachments objectAtIndex:self.currentItem];
-        NSString *typeIdentifier = @"";
-        if ([itemProvider hasItemConformingToTypeIdentifier:typeIdentifierFileURL]) {
-            typeIdentifier = typeIdentifierFileURL;
-        } else if ([itemProvider hasItemConformingToTypeIdentifier:typeIdentifierImage]) {
-            typeIdentifier = typeIdentifierImage;
-        } else if ([itemProvider hasItemConformingToTypeIdentifier:typeIdentifierVideo]) {
-            typeIdentifier = typeIdentifierVideo;
-        }
-                
-        if ([typeIdentifier isEqualToString:typeIdentifierImage]) {
-            
-            [itemProvider loadDataRepresentationForTypeIdentifier:typeIdentifier
-                                                completionHandler:^(NSData * _Nullable data,
-                                                                    NSError * _Nullable error) {
-                if (!error && data && [UIImage imageWithData:data]) {
-                    dispatch_async(dispatch_get_main_queue(), ^{
-                        CGImageSourceRef source = CGImageSourceCreateWithData((__bridge CFDataRef)data, nil);
-                        NSString *extension = @".jpg";
-                        if (source) {
-                            size_t count = CGImageSourceGetCount(source);
-                            if (count > 1) {
-                                extension = @".gif";
-                            }
-                            CFRelease(source);
-                        }
-                        
-                        NSString *fileName = [NSString stringWithFormat:@"%@_%@", [[NSProcessInfo processInfo] globallyUniqueString], extension];
-                        NSURL *url = [NSURL fileURLWithPath:[self.previewPath stringByAppendingPathComponent:fileName]];
-                        if ([data writeToURL:url options:NSDataWritingAtomic error:nil]) {
-                            [self.contents addObject:url];
-                        }
-                       
-                        self.currentItem++;
-                        [self loadItem];
-                    });
-                } else {
-                    [itemProvider loadItemForTypeIdentifier:typeIdentifierImage options:nil completionHandler:^(id<NSSecureCoding> lItem, NSError *error) {
-                        if (!error && lItem) {
-                            dispatch_async(dispatch_get_main_queue(), ^{
-                                UIImage *image = nil;
-                                if ([(NSObject *)lItem isKindOfClass:[UIImage class]]) {
-                                    image = (UIImage *)lItem;
-                                } else if ([(NSObject *)lItem isKindOfClass:[NSURL class]]) {
-                                    NSData *data = [NSData dataWithContentsOfURL:(NSURL *)lItem];
-                                    image = [UIImage imageWithData:data];
-                                }
-                                if (image) {
-                                    NSString *fileName = [NSString stringWithFormat:@"%@.jpg", [[NSProcessInfo processInfo] globallyUniqueString]];
-                                    NSURL *fileURL = [NSURL fileURLWithPath:[self.previewPath stringByAppendingPathComponent:fileName]];
-                                    NSData *imageData = UIImageJPEGRepresentation(image, 1.0);
-                                    if ([imageData writeToURL:fileURL options:NSDataWritingAtomic error:nil]) {
-                                        [self.contents addObject:fileURL];
-                                    }
-                                }
-                            });
-                        }
-                        
-                        self.currentItem++;
-                        [self loadItem];
-                    }];
-                }
-            }];
-        } else if ([typeIdentifier isEqualToString:typeIdentifierVideo] || [typeIdentifier isEqualToString:typeIdentifierFileURL]) {
-            [itemProvider loadItemForTypeIdentifier:typeIdentifier
-                                            options:nil
-                                  completionHandler:^(NSURL *url, NSError *error) {
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    NSString *fileName = url.lastPathComponent;
-                    NSURL *fileURL = [NSURL fileURLWithPath:[self.previewPath stringByAppendingPathComponent:fileName]];
-                    NSFileManager *fileManager = [NSFileManager defaultManager];
-                    
-                    if (![fileManager createFileAtPath:fileURL.path contents:nil attributes:nil]) {
-                        self.currentItem++;
-                        [self loadItem];
-                        return;
-                    }
-                    
-                    NSFileHandle *fileHandle = [NSFileHandle fileHandleForWritingAtPath:fileURL.path];
-                    [fileHandle seekToEndOfFile];
-                    
-                    NSUInteger offset = 0;
-                    NSError *error = nil;
-                    NSFileHandle *readFileHandle = [NSFileHandle fileHandleForReadingFromURL:url error:&error];
-                    if (!readFileHandle || error) {
-                        self.currentItem++;
-                        [self loadItem];
-                        return;
-                    }
-                    
-                    unsigned long long totalSize = [readFileHandle seekToEndOfFile];
-                    [readFileHandle seekToFileOffset:0];
-                
-                    if (totalSize <= 0) {
-                        self.currentItem++;
-                        [self loadItem];
-                        return;
-                    }
-                    
-                    NSData *data;
-                    BOOL readData = YES;
-                    while (readData) {
-                        @autoreleasepool {
-                            if (offset + DATA_CHUNK_SIZE < totalSize) {
-                                [readFileHandle seekToFileOffset:offset];
-                                data = [readFileHandle readDataOfLength:DATA_CHUNK_SIZE];
-                                [fileHandle writeData:data];
-                                offset += [data length];
-                            } else {
-                                data = [readFileHandle readDataToEndOfFile];
-                                [fileHandle writeData:data];
-                                readData = NO;
-                            }
-                        }
-                    }
-                    
-                    [fileHandle closeFile];
-                    [readFileHandle closeFile];
-                    
-                    [self.contents addObject:fileURL];
-                    self.currentItem++;
-                    [self loadItem];
-                });
-                
-            }];
-        } else if ([itemProvider hasItemConformingToTypeIdentifier:typeIdentifierURL]) {
-            [itemProvider loadItemForTypeIdentifier:typeIdentifierURL
-                                            options:nil
-                                  completionHandler:^(NSURL *url, NSError *error) {
-                [self.contents addObject:url.absoluteString];
-                self.currentItem++;
-                [self loadItem];
-            }];
-        } else if ([itemProvider hasItemConformingToTypeIdentifier:typeIdentifierPlainText]) {
-            [itemProvider loadItemForTypeIdentifier:typeIdentifierPlainText
-                                            options:nil
-                                  completionHandler:^(NSString *content, NSError *error) {
-                [self.contents addObject:content];
-                self.currentItem++;
-                [self loadItem];
-            }];
-        }
-    } else {
+    if (self.currentItem >= item.attachments.count) {
         [self shareContent];
+        return;
     }
+
+    NSItemProvider *itemProvider = [item.attachments objectAtIndex:self.currentItem];
+    if ([itemProvider hasItemConformingToTypeIdentifier:UTTypeFileURL.identifier]) {
+        [self loadFileWithItemProvider:itemProvider typeIdentifier:UTTypeFileURL.identifier];
+    } else if ([itemProvider hasItemConformingToTypeIdentifier:UTTypeImage.identifier]) {
+        [self loadImageWithItemProvider:itemProvider];
+    } else if ([itemProvider hasItemConformingToTypeIdentifier:UTTypeMovie.identifier]) {
+        [self loadFileWithItemProvider:itemProvider typeIdentifier:UTTypeMovie.identifier];
+    } else if ([itemProvider hasItemConformingToTypeIdentifier:UTTypeURL.identifier]) {
+        [self loadURLWithItemProvider:itemProvider];
+    } else if ([itemProvider hasItemConformingToTypeIdentifier:UTTypeText.identifier]) {
+        [self loadTextWithItemProvider:itemProvider];
+    } else {
+        // Unsupported item: skip it so that the other items are still shared.
+        DDLogWarn(@"%@ loadItem: unsupported item types %@", LOG_TAG, itemProvider.registeredTypeIdentifiers);
+        [self didLoadItemWithContent:nil];
+    }
+}
+
+/// A shared item was loaded (content is nil when it failed): record it and proceed with the next item.
+/// The item provider completion handlers are called from arbitrary threads, continue from the main thread
+/// because `contents` and `currentItem` are only used from the main thread.
+- (void)didLoadItemWithContent:(nullable id)content {
+    DDLogVerbose(@"%@ didLoadItemWithContent: %@", LOG_TAG, content);
+
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (content) {
+            [self.contents addObject:content];
+        }
+        self.currentItem++;
+        [self loadItem];
+    });
+}
+
+- (nonnull NSURL *)previewURLWithExtension:(nonnull NSString *)extension {
+    DDLogVerbose(@"%@ previewURLWithExtension: %@", LOG_TAG, extension);
+
+    NSString *fileName = [NSString stringWithFormat:@"%@.%@", [[NSProcessInfo processInfo] globallyUniqueString], extension];
+    return [NSURL fileURLWithPath:[self.previewPath stringByAppendingPathComponent:fileName]];
+}
+
+- (void)loadImageWithItemProvider:(nonnull NSItemProvider *)itemProvider {
+    DDLogVerbose(@"%@ loadImageWithItemProvider: %@", LOG_TAG, itemProvider);
+
+    NSString *typeIdentifier = UTTypeImage.identifier;
+    [itemProvider loadDataRepresentationForTypeIdentifier:typeIdentifier completionHandler:^(NSData * _Nullable data, NSError * _Nullable error) {
+        if (!error && data && [UIImage imageWithData:data]) {
+            // Keep the image data as is (an animated GIF must not be re-encoded), only guess the extension.
+            NSString *extension = @"jpg";
+            CGImageSourceRef source = CGImageSourceCreateWithData((__bridge CFDataRef)data, nil);
+            if (source) {
+                if (CGImageSourceGetCount(source) > 1) {
+                    extension = @"gif";
+                }
+                CFRelease(source);
+            }
+
+            NSURL *url = [self previewURLWithExtension:extension];
+            [self didLoadItemWithContent:[data writeToURL:url options:NSDataWritingAtomic error:nil] ? url : nil];
+            return;
+        }
+
+        // The data representation is not available: ask for the item which is either an image or a file URL.
+        [itemProvider loadItemForTypeIdentifier:typeIdentifier options:nil completionHandler:^(id<NSSecureCoding> lItem, NSError *lError) {
+            UIImage *image = nil;
+            if (lError) {
+                DDLogWarn(@"%@ loadImageWithItemProvider: %@", LOG_TAG, lError);
+            } else if ([(NSObject *)lItem isKindOfClass:[UIImage class]]) {
+                image = (UIImage *)lItem;
+            } else if ([(NSObject *)lItem isKindOfClass:[NSURL class]]) {
+                image = [UIImage imageWithData:[NSData dataWithContentsOfURL:(NSURL *)lItem]];
+            }
+
+            NSURL *url = nil;
+            if (image) {
+                url = [self previewURLWithExtension:@"jpg"];
+                if (![UIImageJPEGRepresentation(image, 1.0) writeToURL:url options:NSDataWritingAtomic error:nil]) {
+                    url = nil;
+                }
+            }
+            [self didLoadItemWithContent:url];
+        }];
+    }];
+}
+
+- (void)loadFileWithItemProvider:(nonnull NSItemProvider *)itemProvider typeIdentifier:(nonnull NSString *)typeIdentifier {
+    DDLogVerbose(@"%@ loadFileWithItemProvider: %@ typeIdentifier: %@", LOG_TAG, itemProvider, typeIdentifier);
+
+    [itemProvider loadItemForTypeIdentifier:typeIdentifier options:nil completionHandler:^(NSURL *url, NSError *error) {
+        if (error || ![url isKindOfClass:[NSURL class]] || !url.isFileURL) {
+            DDLogWarn(@"%@ loadFileWithItemProvider: %@ error: %@", LOG_TAG, url, error);
+            [self didLoadItemWithContent:nil];
+            return;
+        }
+
+        // The file can be large: copy it from a background queue to keep the UI responsive.
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            [self didLoadItemWithContent:[self copyFileToPreviewWithURL:url]];
+        });
+    }];
+}
+
+/// Copy the shared file in the preview directory of the app group and return the copy or nil if it failed.
+- (nullable NSURL *)copyFileToPreviewWithURL:(nonnull NSURL *)url {
+    DDLogVerbose(@"%@ copyFileToPreviewWithURL: %@", LOG_TAG, url);
+
+    NSString *fileName = url.lastPathComponent;
+    if (fileName.length == 0) {
+        return nil;
+    }
+
+    NSError *error = nil;
+    NSFileHandle *readFileHandle = [NSFileHandle fileHandleForReadingFromURL:url error:&error];
+    if (!readFileHandle) {
+        DDLogWarn(@"%@ copyFileToPreviewWithURL: cannot read %@: %@", LOG_TAG, url, error);
+        return nil;
+    }
+
+    NSFileManager *fileManager = [NSFileManager defaultManager];
+    NSURL *fileURL = [NSURL fileURLWithPath:[self.previewPath stringByAppendingPathComponent:fileName]];
+    NSFileHandle *fileHandle = nil;
+    if ([fileManager createFileAtPath:fileURL.path contents:nil attributes:nil]) {
+        fileHandle = [NSFileHandle fileHandleForWritingAtPath:fileURL.path];
+    }
+    if (!fileHandle) {
+        DDLogWarn(@"%@ copyFileToPreviewWithURL: cannot create %@", LOG_TAG, fileURL);
+        [readFileHandle closeFile];
+        return nil;
+    }
+
+    unsigned long long totalSize = 0;
+    BOOL success = YES;
+    while (success) {
+        @autoreleasepool {
+            NSData *data = [readFileHandle readDataUpToLength:DATA_CHUNK_SIZE error:&error];
+            if (!data) {
+                DDLogWarn(@"%@ copyFileToPreviewWithURL: read error %@", LOG_TAG, error);
+                success = NO;
+            } else if (data.length == 0) {
+                break;
+            } else if (![fileHandle writeData:data error:&error]) {
+                DDLogWarn(@"%@ copyFileToPreviewWithURL: write error %@", LOG_TAG, error);
+                success = NO;
+            } else {
+                totalSize += data.length;
+            }
+        }
+    }
+    [fileHandle closeFile];
+    [readFileHandle closeFile];
+
+    if (!success || totalSize == 0) {
+        [fileManager removeItemAtURL:fileURL error:nil];
+        return nil;
+    }
+    return fileURL;
+}
+
+- (void)loadURLWithItemProvider:(nonnull NSItemProvider *)itemProvider {
+    DDLogVerbose(@"%@ loadURLWithItemProvider: %@", LOG_TAG, itemProvider);
+
+    [itemProvider loadItemForTypeIdentifier:UTTypeURL.identifier options:nil completionHandler:^(NSURL *url, NSError *error) {
+        if (error || ![url isKindOfClass:[NSURL class]]) {
+            DDLogWarn(@"%@ loadURLWithItemProvider: %@ error: %@", LOG_TAG, url, error);
+            [self didLoadItemWithContent:nil];
+            return;
+        }
+        [self didLoadItemWithContent:url.absoluteString];
+    }];
+}
+
+- (void)loadTextWithItemProvider:(nonnull NSItemProvider *)itemProvider {
+    DDLogVerbose(@"%@ loadTextWithItemProvider: %@", LOG_TAG, itemProvider);
+
+    [itemProvider loadItemForTypeIdentifier:UTTypeText.identifier options:nil completionHandler:^(NSString *content, NSError *error) {
+        if (error || ![content isKindOfClass:[NSString class]] || content.length == 0) {
+            DDLogWarn(@"%@ loadTextWithItemProvider: %@ error: %@", LOG_TAG, content, error);
+            [self didLoadItemWithContent:nil];
+            return;
+        }
+        [self didLoadItemWithContent:content];
+    }];
 }
 
 - (void)shareContent {
     DDLogVerbose(@"%@ shareContent", LOG_TAG);
+
+    if (self.contents.count == 0) {
+        // Every shared item failed to load: there is nothing to share.
+        DDLogWarn(@"%@ shareContent: no content was loaded, cancel the share", LOG_TAG);
+        [self.activityIndicatorView stopAnimating];
+        [self handleCancelTapGesture:nil];
+        return;
+    }
         
+    if (self.pendingShareContacts.count == 0) {
+        DDLogWarn(@"%@ shareContent: no contact was selected, cancel the share", LOG_TAG);
+        [self.activityIndicatorView stopAnimating];
+        [self handleCancelTapGesture:nil];
+        return;
+    }
+
     [self initShareURL];
 
-    UIContact *selectedContact = [self.uiSelectedContact objectAtIndex:0];
-    [self.uiSelectedContact removeObjectAtIndex:0];
+    UIContact *selectedContact = [self.pendingShareContacts objectAtIndex:0];
+    [self.pendingShareContacts removeObjectAtIndex:0];
     
     TLSpaceSettings *spaceSettings = selectedContact.contact.space.settings;
     if ([selectedContact.contact.space.settings getBooleanWithName:PROPERTY_DEFAULT_MESSAGE_SETTINGS defaultValue:YES]) {
@@ -1277,7 +1324,6 @@ static const int GROUPS_VIEW_SECTION = 1;
     }
     
     self.messageCopyAllowed = spaceSettings.messageCopyAllowed;
-    self.fileCopyAllowed = spaceSettings.fileCopyAllowed;
     self.contact = selectedContact.contact;
     
     if (selectedContact.contact.isGroup) {
@@ -1285,27 +1331,6 @@ static const int GROUPS_VIEW_SECTION = 1;
     } else {
         [self.shareService getConversationWithContact:(TLContact *)selectedContact.contact];
     }
-}
-
-- (BOOL)isImageFile:(NSString *)file {
-    DDLogVerbose(@"%@ isImageFile: %@", LOG_TAG, file);
-    
-    UTType *fileType = [UTType typeWithFilenameExtension:[file pathExtension]];
-    return [fileType conformsToType:UTTypeImage];
-}
-
-- (BOOL)isVideoFile:(NSString *)file {
-    DDLogVerbose(@"%@ isVideoFile: %@", LOG_TAG, file);
-    
-    UTType *fileType = [UTType typeWithFilenameExtension:[file pathExtension]];
-    return [fileType conformsToType:UTTypeMovie];
-}
-
-- (BOOL)isAudioFile:(NSString *)file {
-    DDLogVerbose(@"%@ isAudioFile: %@", LOG_TAG, file);
-    
-    UTType *fileType = [UTType typeWithFilenameExtension:[file pathExtension]];
-    return [fileType conformsToType:UTTypeAudio];
 }
 
 - (void)updateSpace {
@@ -1324,7 +1349,7 @@ static const int GROUPS_VIEW_SECTION = 1;
         self.avatarImageView.image = nil;
         self.avatarLabel.hidden = NO;
         if (self.currentSpace.settings.style) {
-            self.avatarImageView.backgroundColor = [UIColor colorWithHexString:self.currentSpace.settings.style alpha:1.0];
+            self.avatarImageView.backgroundColor = [DesignExtension colorWithHexString:self.currentSpace.settings.style alpha:1.0];
         } else {
             self.avatarImageView.backgroundColor = DesignExtension.MAIN_COLOR;
         }
@@ -1346,7 +1371,7 @@ static const int GROUPS_VIEW_SECTION = 1;
     
     return screenLock;
 }
-
+    
 - (BOOL)isSelectedContact:(UIContact *)contact {
     DDLogVerbose(@"%@ isSelectedContact: %@", LOG_TAG, contact);
 

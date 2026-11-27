@@ -111,6 +111,7 @@ static const int ddLogLevel = DDLogLevelWarning;
         TLSpaceSettings *settings = [_twinmeApplication defaultSpaceSettings];
         [_twinmeContext setDefaultSpaceSettings:settings oldDefaultName:TwinmeLocalizedString(@"application_default", nil)];
         _inBackground = YES;
+        _openedApplicationFromNotification = NO;
 
         // Start very early the twinlife library (executes asynchronously).
         [_twinmeContext start];
@@ -147,7 +148,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     // Use the Apple remote notification for messages, must match NotificationService extension deployment.
     // This forces us to use CallKit after a PushKit message is received.
     [application registerForRemoteNotifications];
-
+    
     // Register for VoIP notifications
     self.voipRegistry = [[PKPushRegistry alloc] initWithQueue:dispatch_get_main_queue()];
     self.voipRegistry.delegate = self;
@@ -258,7 +259,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 
 - (void)application:(UIApplication *)application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)deviceToken {
     DDLogVerbose(@"%@ application: %@ didRegisterForRemoteNotificationsWithDeviceToken: %@", LOG_TAG, application, deviceToken);
-    
+
     const char *bytes = [deviceToken bytes];
     NSMutableString *token = [NSMutableString string];
     for (NSUInteger i = 0; i < deviceToken.length; i++) {
@@ -306,7 +307,7 @@ static const int ddLogLevel = DDLogLevelWarning;
         [self.twinmeContext setPushNotificationWithVariant:TL_MANAGEMENT_SERVICE_PUSH_NOTIFICATION_VOIP_VARIANT token:TL_MANAGEMENT_SERVICE_PUSH_NOTIFICATION_VOIP_DISABLED];
         return;
     }
-    
+
     NSData *deviceToken = credentials.token;
     const char *bytes = [deviceToken bytes];
     NSMutableString *token = [NSMutableString string];
@@ -349,17 +350,12 @@ static const int ddLogLevel = DDLogLevelWarning;
         if (peerConnectionId && originator) {
             switch (notificationContent.operation) {
                 case TLPeerConnectionServiceNotificationOperationAudioCall:
-                    [self.callService startCallWithPeerConnectionId:peerConnectionId originator:originator offer:[[TLOffer alloc] initWithAudio:YES video:NO videoBell:NO data:NO] inBackground:self.inBackground fromPushKit:YES];
+                    [self.callService startCallWithPeerConnectionId:peerConnectionId originator:originator offer:[[TLOffer alloc] initWithAudio:YES video:NO data:NO] inBackground:self.inBackground fromPushKit:YES];
                     iosPushKitCrashSyndrome = NO;
                     break;
                     
                 case TLPeerConnectionServiceNotificationOperationVideoCall:
-                    [self.callService startCallWithPeerConnectionId:peerConnectionId originator:originator offer:[[TLOffer alloc] initWithAudio:YES video:YES videoBell:NO data:NO] inBackground:self.inBackground fromPushKit:YES];
-                    iosPushKitCrashSyndrome = NO;
-                    break;
-                    
-                case TLPeerConnectionServiceNotificationOperationVideoBell:
-                    [self.callService startCallWithPeerConnectionId:peerConnectionId originator:originator offer:[[TLOffer alloc] initWithAudio:YES video:YES videoBell:YES data:NO] inBackground:self.inBackground fromPushKit:YES];
+                    [self.callService startCallWithPeerConnectionId:peerConnectionId originator:originator offer:[[TLOffer alloc] initWithAudio:YES video:YES data:NO] inBackground:self.inBackground fromPushKit:YES];
                     iosPushKitCrashSyndrome = NO;
                     break;
                     
@@ -430,6 +426,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     DDLogVerbose(@"%@ sceneDidEnterBackground", LOG_TAG);
     
     self.inBackground = YES;
+    self.openedApplicationFromNotification = NO;
     [self.twinmeContext applicationDidEnterBackground:self];
     [self.twinmeApplication.notificationCenter applicationDidEnterBackground:[UIApplication sharedApplication]];
 
@@ -507,6 +504,7 @@ static const int ddLogLevel = DDLogLevelWarning;
             [self.mainViewController startCallFromRecents];
         }
     }
+
     return YES;
 }
 
@@ -569,6 +567,9 @@ static const int ddLogLevel = DDLogLevelWarning;
     }
 
     ApplicationDelegate *delegate = (ApplicationDelegate *)UIApplication.sharedApplication.delegate;
+    if (connectionOptions.notificationResponse) {
+        delegate.openedApplicationFromNotification = YES;
+    }
     NSArray<UIOpenURLContext *> *urlContexts = connectionOptions.URLContexts.allObjects;
     NSArray<NSUserActivity *> *userActivities = connectionOptions.userActivities.allObjects;
 

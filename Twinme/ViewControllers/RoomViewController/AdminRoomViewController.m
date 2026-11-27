@@ -439,7 +439,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
 
 - (void)cancelMenuPhoto:(MenuPhotoView *)menuPhotoView {
     DDLogVerbose(@"%@ cancelMenu", LOG_TAG);
-    
+ 
     [menuPhotoView removeFromSuperview];
 }
 
@@ -641,7 +641,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     self.saveLabel.text = TwinmeLocalizedString(@"application_save", nil);
     
     self.removeViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
-    self.removeView.backgroundColor = Design.BACKGROUND_COLOR_WHITE_OPACITY11;
+    self.removeView.backgroundColor = [UIColor clearColor];
     UITapGestureRecognizer *removeViewGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleRemoveTapGesture:)];
     [self.removeView addGestureRecognizer:removeViewGestureRecognizer];
     

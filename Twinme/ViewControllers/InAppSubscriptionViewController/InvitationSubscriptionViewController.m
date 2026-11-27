@@ -19,8 +19,9 @@
 #import "InvitationSubscriptionViewController.h"
 #import "AcceptInvitationSubscriptionViewController.h"
 
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertMessageView.h>
 #import <TwinmeCommon/Design.h>
+
 #import "DeviceAuthorization.h"
 #import "TwincodeView.h"
 #import "UIView+Toast.h"
@@ -335,6 +336,8 @@ static UIColor *DESIGN_PLACEHOLDER_COLOR;
             errorMessage = TwinmeLocalizedString(@"in_app_subscription_view_expire_code", nil);
         } else if (errorCode == TLBaseServiceErrorCodeLimitReached) {
             errorMessage = TwinmeLocalizedString(@"in_app_subscription_view_used_code", nil);
+        } else if (errorCode == TLBaseServiceErrorCodeItemNotFound) {
+            errorMessage = TwinmeLocalizedString(@"enter_invitation_code_view_error_message", nil);
         } else {
             errorMessage = TwinmeLocalizedString(@"in_app_subscription_view_invalid_code", nil);
         }

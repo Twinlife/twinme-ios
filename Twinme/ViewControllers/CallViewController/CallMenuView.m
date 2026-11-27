@@ -205,7 +205,6 @@ static const CGFloat DESIGN_ICON_RESUME_CALL_HEIGHT = 40;
     }
     
     self.microMuteButton.hidden = NO;
-    
     if (isAudioMuted) {
         self.microMuteImageView.image = [UIImage imageNamed:@"MuteActionCallOn"];
     } else {

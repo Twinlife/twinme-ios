@@ -6,13 +6,15 @@
  *   Fabrice Trescartes (Fabrice.Trescartes@twin.life)
  */
 
+#import <TwinmeCommon/AbstractTableViewCell.h>
+
 //
 // Interface: DiagnosticCell
 //
 
 @class UIDiagnosticItem;
 
-@interface DiagnosticCell : UITableViewCell
+@interface DiagnosticCell : AbstractTableViewCell
 
 - (void)bind:(nonnull UIDiagnosticItem *)diagnosticItem;
 

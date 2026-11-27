@@ -27,8 +27,8 @@
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/RoomMemberService.h>
 
-#import "AlertMessageView.h"
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/AlertMessageView.h>
+#import <TwinmeCommon/DefaultConfirmView.h>
 
 
 #if 0
@@ -261,11 +261,14 @@ static NSInteger REMOVE_ADMIN_ALERT_VIEW_TAG = 4;
         groupMemberSectionHeader = [[GroupMemberSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:GROUP_MEMBER_SECTION_HEADER_CELL_IDENTIFIER];
     }
     
+    NSString *title = nil;
     if (section == ADMINISTRATOR_VIEW_SECTION) {
-        groupMemberSectionHeader.titleLabel.text = TwinmeLocalizedString(@"group_member_view_section_administrator", nil);
+        title = TwinmeLocalizedString(@"group_member_view_section_administrator", nil);
     } else {
-        groupMemberSectionHeader.titleLabel.text = TwinmeLocalizedString(@"room_members_view_participants_title", nil);
+        title = TwinmeLocalizedString(@"room_members_view_participants_title", nil);
     }
+    
+    [groupMemberSectionHeader bindWithTitle:title];
     
     return groupMemberSectionHeader;
 }
@@ -333,7 +336,7 @@ static NSInteger REMOVE_ADMIN_ALERT_VIEW_TAG = 4;
         AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
         alertMessageView.alertMessageViewDelegate = self;
         [alertMessageView initWithTitle:TwinmeLocalizedString(@"room_members_view_remove_admin_title", nil) message:TwinmeLocalizedString(@"room_members_view_only_admin_message", nil)];
-        [self.tabBarController.view addSubview:alertMessageView];
+        [self.navigationController.view addSubview:alertMessageView];
         [alertMessageView showAlertView];
         
     } else {

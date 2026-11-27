@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2018-2024 twinlife SA.
+ *  Copyright (c) 2018-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -20,34 +20,30 @@
 #import <Utils/NSString+Utils.h>
 
 #import "ShareViewController.h"
-#import "ConversationViewController.h"
 #import "SpacesViewController.h"
 #import "ShareSectionHeaderCell.h"
-#import "Item.h"
+#import <TwinmeCommon/Item.h>
 #import "ImageItem.h"
 #import "PeerImageItem.h"
 #import "VideoItem.h"
 #import "PeerVideoItem.h"
 
+
 #import "AddGroupMemberCell.h"
 #import "SelectedGroupMemberCell.h"
-#import "UIContact.h"
 #import "UISpace.h"
-#import "UIColor+Hex.h"
-
-#import <TwinmeCommon/ShareService.h>
-#import <TwinmeCommon/TwinmeNavigationController.h>
-#import <TwinmeCommon/MainViewController.h>
-#import <TwinmeCommon/Design.h>
-#import <TwinmeCommon/ApplicationDelegate.h>
 
 #import <TwinmeCommon/ApplicationDelegate.h>
 #import <TwinmeCommon/AsyncManager.h>
 #import <TwinmeCommon/AsyncImageLoader.h>
 #import <TwinmeCommon/AsyncVideoLoader.h>
+#import <TwinmeCommon/ConversationViewController.h>
+#import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/MainViewController.h>
 #import <TwinmeCommon/ShareService.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
+#import <TwinmeCommon/UIColor+Hex.h>
+#import <TwinmeCommon/UIContact.h>
 
 #import <Twinlife/TLConversationService.h>
 
@@ -833,38 +829,29 @@ static const int GROUPS_VIEW_SECTION = 1;
     self.view.backgroundColor = Design.WHITE_COLOR;
     
     self.cancelBarButtonItem = [[UIBarButtonItem alloc]initWithTitle:TwinmeLocalizedString(@"application_cancel", nil) style:UIBarButtonItemStylePlain target:self action:@selector(handleCancelTapGesture:)];
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName : Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName : Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor colorWithWhite:1.0 alpha:0.5]} forState:UIControlStateDisabled];
     self.navigationItem.leftBarButtonItem = self.cancelBarButtonItem;
-        
+    
     if (self.descriptorId) {
         [self setNavigationTitle:TwinmeLocalizedString(@"conversation_view_menu_item_view_forward_title", nil)];
     } else {
         [self setNavigationTitle:TwinmeLocalizedString(@"share_view_title", nil)];
     }
-    
-    self.navigationItem.hidesSearchBarWhenScrolling = NO;
-    
+        
     self.searchController = [[UISearchController alloc]initWithSearchResultsController:nil];
+    self.searchController.searchBar.delegate = self;
+    self.searchController.searchBar.searchBarStyle = UISearchBarStyleProminent;
     self.searchController.obscuresBackgroundDuringPresentation = NO;
     self.searchController.searchBar.placeholder = TwinmeLocalizedString(@"application_search_hint", nil);
-    
-    UISearchBar *contactSearchBar = self.searchController.searchBar;
-    contactSearchBar.barStyle = UIBarStyleDefault;
-    contactSearchBar.searchBarStyle = UISearchBarStyleProminent;
-    contactSearchBar.translucent = NO;
-    contactSearchBar.barTintColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
-    contactSearchBar.tintColor = [UIColor whiteColor];
-    contactSearchBar.placeholder = TwinmeLocalizedString(@"application_search_hint", nil);
-    contactSearchBar.backgroundImage = [UIImage new];
-    contactSearchBar.backgroundColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
-    contactSearchBar.delegate = self;
-    
-    self.searchController.searchBar.searchTextField.backgroundColor = [UIColor whiteColor];
-    self.searchController.searchBar.searchTextField.tintColor = Design.POPUP_BACKGROUND_COLOR;
+    self.searchController.searchBar.backgroundColor = [UIColor clearColor];
+    self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.searchController.searchBar.searchTextField.tintColor = [UIColor darkGrayColor];
     self.searchController.searchBar.translucent = NO;
+    self.navigationItem.hidesSearchBarWhenScrolling = NO;
     self.navigationItem.searchController = self.searchController;
+    
+    if (@available(iOS 26.0, *)) {
+        self.navigationItem.searchBarPlacementAllowsToolbarIntegration = NO;
+    }
             
     self.tableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
     self.tableView.delegate = self;
@@ -994,6 +981,9 @@ static const int GROUPS_VIEW_SECTION = 1;
         self.spaceAvatarLabel.center = CGPointMake(customRightView.frame.size.width * 0.5, customRightView.frame.size.height * 0.5);
             
         UIBarButtonItem *rightBarButtonItem = [[UIBarButtonItem alloc]initWithCustomView:customRightView];
+        if (@available(iOS 26.0, *)) {
+            rightBarButtonItem.hidesSharedBackground = YES;
+        }
         self.navigationItem.rightBarButtonItem = rightBarButtonItem;
         
         [self updateWithSpace:self.currentSpace];
@@ -1241,8 +1231,6 @@ static const int GROUPS_VIEW_SECTION = 1;
 - (void)updateFont {
     DDLogVerbose(@"%@ updateFont", LOG_TAG);
     
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor colorWithWhite:1.0 alpha:0.5]} forState:UIControlStateDisabled];
     [self.tableView reloadData];
 }
 
@@ -1251,9 +1239,14 @@ static const int GROUPS_VIEW_SECTION = 1;
     
     self.searchController.searchBar.barTintColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
     self.searchController.searchBar.backgroundColor = [UIColor clearColor];
-    self.searchController.searchBar.searchTextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
     self.searchController.searchBar.searchTextField.tintColor = Design.FONT_COLOR_DEFAULT;
     self.searchController.searchBar.searchTextField.textColor = Design.FONT_COLOR_DEFAULT;
+    
+    if (@available(iOS 26.0, *)) {
+        self.searchController.searchBar.searchTextField.backgroundColor = [UIColor clearColor];
+    } else {
+        self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
+    }
     
     UIImageView *glassIconImageView = (UIImageView *)self.searchController.searchBar.searchTextField.leftView;
     glassIconImageView.image = [glassIconImageView.image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];

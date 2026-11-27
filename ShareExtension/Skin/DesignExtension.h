@@ -16,6 +16,8 @@
 
 @interface DesignExtension : NSObject
 
++ (UIColor *)colorWithHexString:(NSString *)hexString alpha:(float)alpha;
+
 + (CGFloat)REFERENCE_HEIGHT;
 
 + (CGFloat)REFERENCE_WIDTH;
@@ -70,7 +72,7 @@
 
 + (UIColor *)BACKGROUND_COLOR_GREY;
 
-+ (UIColor *)POPUP_BACKGROUND_COLOR;
++ (UIColor *)BOTTOM_SHEET_BACKGROUND_COLOR;
 
 + (UIColor *)FONT_COLOR_PROFILE_GREY;
 

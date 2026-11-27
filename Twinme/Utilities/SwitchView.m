@@ -130,9 +130,6 @@ static CGFloat DESIGN_BORDER_WIDTH = 2.5;
 - (void)handleTapSwitch {
     
     if (!self.isEnabled) {
-        if ([self.switchViewDelegate respondsToSelector:@selector(switchViewDidTap:)]) {
-            [self.switchViewDelegate switchViewDidTap:self];
-        }
         return;
     }
     

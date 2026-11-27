@@ -22,7 +22,7 @@
 
 #import "AddGroupMemberCell.h"
 #import "SelectedMembersCell.h"
-#import "UIContact.h"
+#import <TwinmeCommon/UIContact.h>
 #import <TwinmeCommon/InvitationRoomService.h>
 
 #import <TwinmeCommon/Design.h>
@@ -290,8 +290,6 @@ static const int CONTACTS_VIEW_SECTION = 1;
     [self setNavigationTitle:TwinmeLocalizedString(@"contacts_view_invite_contact_title", nil)];
     
     self.addBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:TwinmeLocalizedString(@"application_ok", nil) style:UIBarButtonItemStylePlain target:self action:@selector(handleSaveTapGesture:)];
-    [self.addBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
-    [self.addBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor colorWithWhite:1.0 alpha:0.5]} forState:UIControlStateDisabled];
     self.navigationItem.rightBarButtonItem = self.addBarButtonItem;
     
     self.navigationItem.hidesSearchBarWhenScrolling = NO;
@@ -312,10 +310,17 @@ static const int CONTACTS_VIEW_SECTION = 1;
     contactSearchBar.delegate = self;
     
     self.searchController.searchBar.backgroundColor = [UIColor clearColor];
-    self.searchController.searchBar.searchTextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.searchController.searchBar.searchTextField.tintColor = [UIColor darkGrayColor];
     self.searchController.searchBar.translucent = NO;
     self.navigationItem.searchController = self.searchController;
+    
+    if (@available(iOS 26.0, *)) {
+        self.navigationItem.searchBarPlacementAllowsToolbarIntegration = NO;
+        self.searchController.searchBar.searchTextField.backgroundColor = [UIColor clearColor];
+    } else {
+        self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
+    }
     
     self.contactsTableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
     self.contactsTableView.delegate = self;
@@ -390,10 +395,7 @@ static const int CONTACTS_VIEW_SECTION = 1;
 
 - (void)updateFont {
     DDLogVerbose(@"%@ updateFont", LOG_TAG);
-    
-    [self.addBarButtonItem setTitleTextAttributes:@{NSFontAttributeName:Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
-    [self.addBarButtonItem setTitleTextAttributes:@{NSFontAttributeName:Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor colorWithWhite:1.0 alpha:0.5]} forState:UIControlStateDisabled];
-    
+        
     [self.contactsTableView reloadData];
 }
 
@@ -405,9 +407,14 @@ static const int CONTACTS_VIEW_SECTION = 1;
     self.contactsTableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
     
     self.searchController.searchBar.backgroundColor = [UIColor clearColor];
-    self.searchController.searchBar.searchTextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
     self.searchController.searchBar.searchTextField.tintColor = Design.FONT_COLOR_DEFAULT;
     self.searchController.searchBar.searchTextField.textColor = Design.FONT_COLOR_DEFAULT;
+    
+    if (@available(iOS 26.0, *)) {
+        self.searchController.searchBar.searchTextField.backgroundColor = [UIColor clearColor];
+    } else {
+        self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
+    }
     
     UIImageView *glassIconImageView = (UIImageView *)self.searchController.searchBar.searchTextField.leftView;
     glassIconImageView.image = [glassIconImageView.image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];

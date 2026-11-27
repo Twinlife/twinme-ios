@@ -31,27 +31,27 @@
 
 #import <Utils/NSString+Utils.h>
 
-#import "ConversationViewController.h"
 #import "AcceptInvitationViewController.h"
 #import "AcceptInvitationSubscriptionViewController.h"
 #import "ShareViewController.h"
 #import "RestoreViewController.h"
+#import "BackupViewController.h"
 #import "UIGroupConversation.h"
 #import "WelcomeViewController.h"
 #import "SplashScreenViewController.h"
 #import "TabBarViewController.h"
 #import "SideMenuViewController.h"
-#import <TwinmeCommon/CallViewController.h>
-#import "PremiumServicesViewController.h"
+
+#import "LockScreenViewController.h"
+
 #import "FatalErrorViewController.h"
 #import "SkredBoardViewController.h"
 #import "AddProfileViewController.h"
 #import "EditProfileViewController.h"
-#import "LockScreenViewController.h"
+#import "SecretSpaceViewController.h"
 #import "WhatsNewViewController.h"
 #import "InAppSubscriptionViewController.h"
 #import "PremiumServicesViewController.h"
-#import "SecretSpaceViewController.h"
 #import "AccountMigrationViewController.h"
 #import "AccountMigrationScannerViewController.h"
 #import "SuccessAuthentifiedRelationView.h"
@@ -61,27 +61,29 @@
 #import "MainService.h"
 
 #import <TwinmeCommon/ApplicationDelegate.h>
+#import <TwinmeCommon/AlertView.h>
 #import <TwinmeCommon/CallService.h>
 #import <TwinmeCommon/CallState.h>
 #import <TwinmeCommon/CallViewController.h>
+#import <TwinmeCommon/ConversationViewController.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/MainViewController.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
 #import <TwinmeCommon/TwinmeApplication.h>
 
-#import "AlertView.h"
+#import "UISpace.h"
 #import "SpaceSetting.h"
+
 #import "UIView+Toast.h"
-#import "UIColor+Hex.h"
+#import <TwinmeCommon/UIColor+Hex.h>
 #import "UIViewController+ProgressIndicator.h"
 #import "UIProfile.h"
-#import "UISpace.h"
 #import "UIPremiumFeature.h"
 #import "CallFloatingView.h"
 #import "InAppPurchaseManager.h"
 #import "InfoFloatingView.h"
-#import "AlertMessageView.h"
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/AlertMessageView.h>
+#import <TwinmeCommon/DefaultConfirmView.h>
 #import <TwinmeCommon/UIViewController+Utils.h>
 #import "ConversationsViewController.h"
 #import "PremiumFeatureConfirmView.h"
@@ -94,7 +96,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
 static CGFloat DELAY_WHATS_NEW = .5f;
-static CGFloat DELAY_DEFERRED_CALL = .5f;
 static CGFloat DELAY_NOTIFICATIONS = 1.f;
 static CGFloat MENU_ANIMATION_DURATION = .25f;
 static CGFloat OVERLAY_OPACITY = .4f;
@@ -103,8 +104,6 @@ static CGFloat DESIGN_CALL_FLOATING_VIEW_SIZE = 180;
 static CGFloat DESIGN_INFO_FLOATING_VIEW_SIZE = 120;
 
 static UIColor *DESIGN_PLACEHOLDER_COLOR;
-static UIColor *DESIGN_UNSELECTED_COLOR;
-static CGFloat DESIGN_TAB_ICON_INSET;
 static CGFloat CALL_FLOATING_VIEW_SIZE;
 static CGFloat INFO_FLOATING_VIEW_SIZE;
 
@@ -114,7 +113,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
 // Interface: MainViewController ()
 //
 
-@interface MainViewController () <MainServiceDelegate, SplashScreenDelegate, SkredBoardViewControllerDelegate, UIGestureRecognizerDelegate, LockScreenDelegate, InAppPurchaseManagerDelegate, AcceptInvitationSubscriptionDelegate, AlertMessageViewDelegate, BottomSheetViewDelegate, MenuBackupViewDelegate>
+@interface MainViewController () <MainServiceDelegate, SplashScreenDelegate, SkredBoardViewControllerDelegate, UIGestureRecognizerDelegate, LockScreenDelegate, InAppPurchaseManagerDelegate, AcceptInvitationSubscriptionDelegate, AlertMessageViewDelegate, BottomSheetViewDelegate, MenuBackupViewDelegate, RestoreViewControllerDelegate>
 
 @property (weak, nonatomic) IBOutlet UIView *sideMenuContainerView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *sideMenuContainerViewLeadingConstraint;
@@ -133,7 +132,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
 @property (nonatomic) InfoFloatingView *infoFloatingView;
 
 @property (nonatomic) BOOL mainServiceInitialized;
-@property (nonatomic) BOOL visible;
+@property (nonatomic) BOOL isProfileNotFound;
 @property (nonatomic) BOOL sideMenuOpen;
 @property (nonatomic) BOOL showSplashScreen;
 @property (nonatomic) BOOL showUpgradeScreen;
@@ -141,12 +140,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
 @property (nonatomic) BOOL onGetConversationsDone;
 @property (nonatomic) BOOL hasConversations;
 @property (nonatomic) int nbContacts;
-@property (nonatomic) BOOL isProfileNotFound;
 @property (nonatomic) BOOL createLevel;
-@property (nonatomic) BOOL videoCall;
-@property (nonatomic) BOOL doCreateProfileOnWillAppear;
-@property (nonatomic) BOOL doSuggestFriendsAfterCreateProfileOnWillAppear;
-@property (nonatomic) BOOL needRefresh;
 @property (nonatomic) BOOL isStatusBarDark;
 @property (nonatomic) TLConnectionStatus connectionStatus;
 
@@ -157,12 +151,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
 @property (nonatomic) NSURL *url;
 @property (nonatomic, nullable) NSString *proxyToAdd;
 
-
 @property (nonatomic) NSMutableArray *uiSpaces;
-
-- (void)onMessageTerminateCall:(nonnull CallEventMessage *)message;
-
-- (void)onMessageVideoUpdate:(nonnull NSNotification *)notification;
 
 @end
 
@@ -180,9 +169,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
 + (void)initialize {
     DDLogVerbose(@"%@ initialize", LOG_TAG);
     
-    DESIGN_UNSELECTED_COLOR = [UIColor colorWithRed:119./255. green:138./255. blue:159./255. alpha:1.0];
     DESIGN_PLACEHOLDER_COLOR = [UIColor colorWithRed:162./255. green:162./255 blue:162./255 alpha:255./255];
-    DESIGN_TAB_ICON_INSET = 6.f;
     CALL_FLOATING_VIEW_SIZE = DESIGN_CALL_FLOATING_VIEW_SIZE * Design.HEIGHT_RATIO;
     INFO_FLOATING_VIEW_SIZE = DESIGN_INFO_FLOATING_VIEW_SIZE * Design.HEIGHT_RATIO;
 }
@@ -199,22 +186,18 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
         _twinmeContext = [delegate twinmeContext];
         _mainService = [[MainService alloc] initWithTwinmeContext:_twinmeContext delegate:self];
         _mainServiceInitialized = NO;
-        _visible = NO;
+        _isProfileNotFound = NO;
         _isStatusBarDark = NO;
-        _needRefresh = NO;
         _showSplashScreen = NO;
         _showUpgradeScreen = NO;
         _hasPendingNotifications = NO;
         _hasConversations = NO;
         _nbContacts = 0;
         _sideMenuOpen = NO;
-        _isProfileNotFound = NO;
         _onGetConversationsDone = NO;
-        _doCreateProfileOnWillAppear = NO;
         _createLevel = NO;
         _startVideoCall = NO;
         _uiSpaces = [[NSMutableArray alloc] init];
-        _doSuggestFriendsAfterCreateProfileOnWillAppear = NO;
         _connectionStatus = TLConnectionStatusConnected; // Necessary for onConnectionStatusChange
     }
     return self;
@@ -226,7 +209,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
     [super viewDidLoad];
     
     [[NSNotificationCenter defaultCenter] addObserver:self
-                                             selector:@selector(applicationWillResignActive:)
+                                             selector:@selector(applicationDidEnterBackground:)
                                                  name:UISceneDidEnterBackgroundNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self
                                              selector:@selector(applicationDidBecomeActive:)
@@ -241,7 +224,10 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
         self.showSplashScreen = YES;
         self.splashScreenViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"SplashScreenViewController"];
         self.splashScreenViewController.splashScreenDelegate = self;
+        [self addChildViewController:self.splashScreenViewController];
         [self.view addSubview:self.splashScreenViewController.view];
+        [self.splashScreenViewController didMoveToParentViewController:self];
+        [self updateStatusBarDark];
     }
     
     if ([InAppPurchaseManager sharedInstance:self]) {
@@ -254,19 +240,15 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
     
     [super viewWillAppear:animated];
     
-    if (self.needRefresh) {
-        self.needRefresh = NO;
-    }
-    self.visible = YES;
-    
     if (self.splashScreenViewController == nil && ![self.twinmeApplication showWelcomeScreen]) {
         [self askNotification];
     }
     
+    ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
     if ([self.twinmeApplication showLockScreen] && self.lockScreenViewController) {
         [self.lockScreenViewController.view setHidden:NO];
         [self.lockScreenViewController requestUnlockScreen];
-    } else if (self.splashScreenViewController == nil && ![self.twinmeApplication showWelcomeScreen] && [self.twinmeApplication showUpgradeScreen]) {
+    } else if (self.splashScreenViewController == nil && ![self.twinmeApplication showWelcomeScreen] && !delegate.openedApplicationFromNotification && [self.twinmeApplication showUpgradeScreen]) {
         self.showUpgradeScreen = YES;
         PremiumServicesViewController *premiumServicesViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"PremiumServicesViewController"];
         TwinmeNavigationController *upgradeNavigationController = [[TwinmeNavigationController alloc]initWithRootViewController:premiumServicesViewController];
@@ -283,8 +265,6 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
         [self showEnableNotificationScreen];
     }
     
-    self.visible = YES;
-
     if (![self.twinmeApplication canShowUpgradeScreenAtStart] && self.space) {
         [self.mainService getConversations];
         [self.mainService getContacts];
@@ -293,9 +273,23 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
 
 - (UIStatusBarStyle)preferredStatusBarStyle {
     
-    if (self.isStatusBarDark) {
+    UIViewController *topViewController = [UIViewController topViewController];
+    BOOL topViewControllerStatusBarDark = NO;
+    if ([topViewController isKindOfClass:[AbstractTwinmeViewController class]]) {
+        AbstractTwinmeViewController *viewController = (AbstractTwinmeViewController *)topViewController;
+        topViewControllerStatusBarDark = [viewController darkStatusBar];
+    }
+    
+    if (@available(iOS 26.0, *)) {
+        if (self.space && ![self.twinmeApplication darkModeEnable:self.space.settings]) {
+            return UIStatusBarStyleDarkContent;
+        }
+    }
+    
+    if (self.isStatusBarDark || topViewControllerStatusBarDark) {
         return UIStatusBarStyleDarkContent;
     }
+    
     return UIStatusBarStyleLightContent;
 }
 
@@ -324,24 +318,9 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
     } completion:^(BOOL finished) {}];
 }
 
-- (BOOL)canBecomeFirstResponder {
-    DDLogVerbose(@"%@ canBecomeFirstResponder", LOG_TAG);
-    
-    return YES;
-}
-
-- (void)viewDidAppear:(BOOL)animated {
-    DDLogVerbose(@"%@ viewDidAppear: %@", LOG_TAG, animated ? @"YES" : @"NO");
-    
-    [super viewDidAppear:animated];
-    
-    [self becomeFirstResponder];
-}
-
 - (void)viewWillDisappear:(BOOL)animated {
     DDLogVerbose(@"%@ viewWillDisappear: %@", LOG_TAG, animated ? @"YES" : @"NO");
     
-    self.needRefresh = NO;
     [super viewWillDisappear:animated];
 }
 
@@ -355,6 +334,8 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
 
 - (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
     DDLogVerbose(@"%@ traitCollectionDidChange: %@", LOG_TAG, previousTraitCollection);
+    
+    [super traitCollectionDidChange:previousTraitCollection];
     
     if (self.space) {
         TLSpaceSettings *spaceSettings = self.space.settings;
@@ -401,14 +382,15 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
     });
 }
 
-- (void)applicationWillResignActive:(NSNotification *)notification {
-    DDLogVerbose(@"%@ applicationWillResignActive: %@", LOG_TAG, notification);
+- (void)applicationDidEnterBackground:(NSNotification *)notification {
+    DDLogVerbose(@"%@ applicationDidEnterBackground: %@", LOG_TAG, notification);
         
     dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.1 * NSEC_PER_SEC));
     dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
         if (self.sideMenuOpen) {
             [self closeSideMenu:NO];
         }
+        
         [self showLockScreen];
     });
 }
@@ -573,8 +555,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
             AccountMigrationViewController *accountMigrationViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"AccountMigrationViewController"];
             TwinmeNavigationController *migrationNavigationController = [[TwinmeNavigationController alloc]initWithRootViewController:accountMigrationViewController];
             [self presentViewController:migrationNavigationController animated:NO completion:^{
-                [self.splashScreenViewController.view removeFromSuperview];
-                self.splashScreenViewController = nil;
+                [self removeSplashScreen];
             }];
             return;
         } else if ([self.twinmeApplication showLockScreen] && !self.lockScreenViewController) {
@@ -590,21 +571,20 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
             WelcomeViewController *welcomeViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"WelcomeViewController"];
             TwinmeNavigationController *welcomeNavigationController = [[TwinmeNavigationController alloc]initWithRootViewController:welcomeViewController];
             [self presentViewController:welcomeNavigationController animated:NO completion:^{
-                [self.splashScreenViewController.view removeFromSuperview];
-                self.splashScreenViewController = nil;
+                [self removeSplashScreen];
             }];
             return;
         } else {
             [self askNotification];
         }
         
-        if ([self.twinmeApplication showUpgradeScreen]) {
+        ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
+        if (!delegate.openedApplicationFromNotification && [self.twinmeApplication showUpgradeScreen]) {
             self.showUpgradeScreen = YES;
             PremiumServicesViewController *premiumServicesViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"PremiumServicesViewController"];
             TwinmeNavigationController *upgradeNavigationController = [[TwinmeNavigationController alloc]initWithRootViewController:premiumServicesViewController];
             [self presentViewController:upgradeNavigationController animated:NO completion:^{
-                [self.splashScreenViewController.view removeFromSuperview];
-                self.splashScreenViewController = nil;
+                [self removeSplashScreen];
             }];
             return;
         } else if (self.space && [self.twinmeApplication showWhatsNew]) {
@@ -617,8 +597,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
             [self showEnableNotificationScreen];
         }
         
-        [self.splashScreenViewController.view removeFromSuperview];
-        self.splashScreenViewController = nil;
+        [self removeSplashScreen];
     }
 }
 
@@ -636,6 +615,14 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
                 self.lockScreenViewController = nil;
             }];
             return;
+        }
+        
+        if ([self.twinmeApplication showWhatsNew]) {
+            dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(DELAY_WHATS_NEW * NSEC_PER_SEC));
+            dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
+                WhatsNewViewController *whatsNewViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"WhatsNewViewController"];
+                [whatsNewViewController showInView:self];
+            });
         }
         [self.lockScreenViewController.view removeFromSuperview];
         self.lockScreenViewController = nil;
@@ -754,7 +741,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
         if ([self.twinmeApplication showConnectedMessage]) {
             [self.twinmeApplication setShowConnectedMessage:NO];
             [self initInfoFloatingView];
-            [self.infoFloatingView setConnectionStatus:self.twinmeContext.connectionStatus];
+            [self.infoFloatingView setConnectionStatus:connectionStatus];
         }
     } else {
         
@@ -795,14 +782,6 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
     }
     
     TwinmeNavigationController *twinmeNavigationController = [self selectedViewController];
-    [twinmeNavigationController setNavigationBarStyle];
-    
-    if ([twinmeNavigationController.topViewController isKindOfClass:[AbstractTwinmeViewController class]] ) {
-        AbstractTwinmeViewController *viewController = (AbstractTwinmeViewController *) twinmeNavigationController.topViewController;
-        [viewController updateFont];
-        [viewController updateColor];
-    }
-    
     if (self.space) {
         TLSpaceSettings *spaceSettings = self.space.settings;
         if ([self.space.settings getBooleanWithName:PROPERTY_DEFAULT_APPEARANCE_SETTINGS defaultValue:YES]) {
@@ -825,13 +804,8 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
     [self.sideMenuViewController reloadMenu];
     [self.tabBarViewController setCurrentSpace];
     
-    if (self.url) {
-        NSURL *url = self.url;
-        self.url = nil;
-        [self handleOpenURL:url];
-    }
-    
-    [self.tabBarViewController updateColor];
+    [self updateColor];
+    [self handlePendingURL];
 }
 
 - (void)onCreateSpace:(TLSpace *)space {
@@ -916,30 +890,6 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
         self.url = nil;
         [self handleOpenURL:url];
     }
-}
-
-- (void)onGetTransfertCall:(TLCallReceiver *)callReceiver {
-    DDLogVerbose(@"%@ onGetTransfertCall: %@", LOG_TAG, callReceiver);
-    
-    [self.sideMenuViewController setTransferCall:callReceiver];
-}
-
-- (void)onCreateTransfertCall:(nonnull TLCallReceiver *)callReceiver {
-    DDLogVerbose(@"%@ onCreateTransfertCall: %@", LOG_TAG, callReceiver);
-    
-    [self.sideMenuViewController setTransferCall:callReceiver];
-}
-
-- (void)onUpdateTransfertCall:(nonnull TLCallReceiver *)callReceiver {
-    DDLogVerbose(@"%@ onUpdateTransfertCall: %@", LOG_TAG, callReceiver);
-    
-    [self.sideMenuViewController setTransferCall:callReceiver];
-}
-
-- (void)onDeleteTransfertCall:(nonnull NSUUID *)callReceiverId {
-    DDLogVerbose(@"%@ onDeleteTransfertCall: %@", LOG_TAG, callReceiverId);
-    
-    [self.sideMenuViewController deleteTransferCall:callReceiverId];
 }
 
 - (void)onGetSpacesNotifications:(NSDictionary<NSUUID *, TLNotificationServiceNotificationStat *> *)spacesNotifications {
@@ -1153,6 +1103,11 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
     
 }
 
+- (void)onSubscribeCancel {
+    DDLogVerbose(@"%@ onSubscribeCancel", LOG_TAG);
+    
+}
+
 - (void)onSubscribeFailed:(TLBaseServiceErrorCode)errorCode {
     DDLogVerbose(@"%@ onSubscribeFailed errorCode: %d", LOG_TAG, errorCode);
     
@@ -1181,6 +1136,10 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
     
 }
 
+- (void)onRestoreFailedWithError:(NSError *)error {
+    DDLogVerbose(@"%@ onRestoreFailedWithError: %@", LOG_TAG, error);
+}
+
 - (void)onTransactionFailed:(SKPaymentTransaction *)transaction {
     DDLogVerbose(@"%@ onTransactionFailed: %@", LOG_TAG, transaction);
     
@@ -1191,21 +1150,13 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
 - (void)onMessageTerminateCall:(nonnull NSNotification *)notification {
     DDLogVerbose(@"%@ onMessageTerminateCall: %@", LOG_TAG, notification);
     
-    [self.callFloatingView dispose];
-    [self.callFloatingView removeFromSuperview];
-    self.callFloatingView = nil;
+    [self removeCallFloatingView];
     
     UIViewController *topViewController = [UIViewController topViewController];
     if ([topViewController isKindOfClass:[AbstractTwinmeViewController class]]) {
         AbstractTwinmeViewController *viewController = (AbstractTwinmeViewController *)topViewController;
         [viewController updateInCall];
-    } else if ([topViewController isKindOfClass:[ConversationViewController class]]) {
-        ConversationViewController *viewController = (ConversationViewController *)topViewController;
-        [viewController updateInCall];
     }
-    
-    [[NSNotificationCenter defaultCenter] removeObserver:self name:CallEventMessageTerminateCall object:nil];
-    [[NSNotificationCenter defaultCenter] removeObserver:self name:CallEventMessageVideoUpdate object:nil];
 }
 
 - (void)onMessageVideoUpdate:(nonnull NSNotification *)notification {
@@ -1255,6 +1206,8 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
             errorMessage = TwinmeLocalizedString(@"in_app_subscription_view_expire_code", nil);
         } else if (errorCode == TLBaseServiceErrorCodeLimitReached) {
             errorMessage = TwinmeLocalizedString(@"in_app_subscription_view_used_code", nil);
+        } else if (errorCode == TLBaseServiceErrorCodeItemNotFound) {
+            errorMessage = TwinmeLocalizedString(@"enter_invitation_code_view_error_message", nil);
         } else {
             errorMessage = TwinmeLocalizedString(@"in_app_subscription_view_invalid_code", nil);
         }
@@ -1298,14 +1251,19 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
     UITapGestureRecognizer *overlayTapGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleOverlayTapGesture:)];
     [self.overlayView addGestureRecognizer:overlayTapGestureRecognizer];
     
-    UISwipeGestureRecognizer *swipeGestureRecognizer = [[UISwipeGestureRecognizer alloc] initWithTarget:self action:@selector(swipeHandler:)];
-    swipeGestureRecognizer.cancelsTouchesInView = NO;
+    UISwipeGestureRecognizer *closeSwipeGestureRecognizer = [[UISwipeGestureRecognizer alloc] initWithTarget:self action:@selector(swipeHandler:)];
+    closeSwipeGestureRecognizer.cancelsTouchesInView = NO;
+    UISwipeGestureRecognizer *openSwipeGestureRecognizer = [[UISwipeGestureRecognizer alloc] initWithTarget:self action:@selector(swipeHandler:)];
+    openSwipeGestureRecognizer.cancelsTouchesInView = NO;
     if ([[UIApplication sharedApplication] userInterfaceLayoutDirection] == UIUserInterfaceLayoutDirectionRightToLeft) {
-        [swipeGestureRecognizer setDirection:UISwipeGestureRecognizerDirectionRight];
+        [closeSwipeGestureRecognizer setDirection:UISwipeGestureRecognizerDirectionRight];
+        [openSwipeGestureRecognizer setDirection:UISwipeGestureRecognizerDirectionLeft];
     } else {
-        [swipeGestureRecognizer setDirection:UISwipeGestureRecognizerDirectionLeft];
+        [closeSwipeGestureRecognizer setDirection:UISwipeGestureRecognizerDirectionLeft];
+        [openSwipeGestureRecognizer setDirection:UISwipeGestureRecognizerDirectionRight];
     }
-    [self.view addGestureRecognizer:swipeGestureRecognizer];
+    [self.view addGestureRecognizer:closeSwipeGestureRecognizer];
+    [self.view addGestureRecognizer:openSwipeGestureRecognizer];
     
     UISwipeGestureRecognizer *panGesture = [[UISwipeGestureRecognizer alloc] initWithTarget:self action:@selector(handlePanGestureRecognizer:)];
     panGesture.delegate = self;
@@ -1323,8 +1281,13 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
 - (void)swipeHandler:(UISwipeGestureRecognizer *)recognizer {
     DDLogVerbose(@"%@ swipeHandler: %@", LOG_TAG, recognizer);
     
-    if (self.sideMenuOpen) {
+    BOOL rightToLeft = [[UIApplication sharedApplication] userInterfaceLayoutDirection] == UIUserInterfaceLayoutDirectionRightToLeft;
+    UISwipeGestureRecognizerDirection closeDirection = rightToLeft ? UISwipeGestureRecognizerDirectionRight : UISwipeGestureRecognizerDirectionLeft;
+    
+    if (self.sideMenuOpen && recognizer.direction == closeDirection) {
         [self closeSideMenu:YES];
+    } else if (!self.sideMenuOpen && recognizer.direction != closeDirection && !self.splashScreenViewController && self.selectedViewController.viewControllers.count == 1) {
+        [self openSideMenu:YES];
     }
 }
 
@@ -1369,13 +1332,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
     } else if (url) {
         [self.mainService findSubjectWithHandle:[url absoluteString] withBlock:^(TLBaseServiceErrorCode errorCode, id<TLOriginator> subject) {
             if (subject) {
-                UIViewController *topViewController = self.navigationController.topViewController;
-                
-                if (topViewController.presentedViewController) {
-                    [topViewController.presentedViewController dismissViewControllerAnimated:NO completion:^{
-                    }];
-                }
-
+                [self dismissModalViewController];
                 [ConversationsViewController showViewWithSubject:subject navigationController:self.selectedViewController];
                 return;
             }
@@ -1395,7 +1352,6 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
     
     [self.mainService findSubjectWithHandle:inPersonToCall.personHandle.value withBlock:^(TLBaseServiceErrorCode errorCode, id<TLOriginator> subject) {
         if (subject) {
-
             // If there is an active call and it corresponds to the INStartVideoCallIntent, this means
             // the user selected the Video button on CallKit UI.  Enable the camera now.
             ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
@@ -1427,7 +1383,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
                 [self showSchedule:subject];
             } else if (!self.twinmeApplication.inCall) {
                 CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-                [callViewController startCallWithOriginator:subject videoBell:NO isVideoCall:self.startVideoCall isCertifyCall:NO];
+                [callViewController startCallWithOriginator:subject isVideoCall:self.startVideoCall isCertifyCall:NO];
                 [self.selectedViewController pushViewController:callViewController animated:YES];
             }
         }
@@ -1462,7 +1418,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
 - (BOOL)handleExtensionShareContentURL:(NSURL *)url startPreview:(BOOL)startPreview {
     DDLogVerbose(@"%@ handleExtensionShareContentURL %@", LOG_TAG, url);
     
-    NSArray *queryItems = [[[NSURLComponents alloc] initWithURL:url resolvingAgainstBaseURL:false] queryItems];
+    NSArray *queryItems = [[[NSURLComponents alloc] initWithURL:url resolvingAgainstBaseURL:NO] queryItems];
     NSString *contactValue = nil;
     NSString *groupValue = nil;
     BOOL isGroup = NO;
@@ -1509,7 +1465,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
                     ShareFilesViewController *shareFilesViewController = (ShareFilesViewController *)[self.storyboard instantiateViewControllerWithIdentifier:@"ShareFilesViewController"];
                     
                     [shareFilesViewController initWithContacts:contactsId groups:groupsId];
-                    [self presentViewController:shareFilesViewController animated:YES completion:^{}];
+                    [self presentViewController:shareFilesViewController animated:YES completion:nil];
                 } else {
                     [self selectTab:3];
                 }
@@ -1541,6 +1497,10 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
         
         if (isGroup) {
             [self.twinmeContext getGroupWithGroupId:contactId withBlock:^(TLBaseServiceErrorCode errorCode, TLGroup *group) {
+                if (errorCode != TLBaseServiceErrorCodeSuccess || !group) {
+                    DDLogWarn(@"%@ handleExtensionShareContentURL: group %@ not found: %d", LOG_TAG, contactId, errorCode);
+                    return;
+                }
                 dispatch_async(dispatch_get_main_queue(), ^{
                     [self dismissModalViewController];
                     TwinmeNavigationController *selectedNavigationController = self.selectedViewController;
@@ -1554,7 +1514,11 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
                 });
             }];
         } else {
-            [self.twinmeContext getContactWithContactId:contactId withBlock:^(TLBaseServiceErrorCode errorCode, TLContact * contact) {
+            [self.twinmeContext getContactWithContactId:contactId withBlock:^(TLBaseServiceErrorCode errorCode, TLContact *contact) {
+                if (errorCode != TLBaseServiceErrorCodeSuccess || !contact) {
+                    DDLogWarn(@"%@ handleExtensionShareContentURL: contact %@ not found: %d", LOG_TAG, contactId, errorCode);
+                    return;
+                }
                 dispatch_async(dispatch_get_main_queue(), ^{
                     [self dismissModalViewController];
                     TwinmeNavigationController *selectedNavigationController = self.selectedViewController;
@@ -1680,9 +1644,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
     DDLogVerbose(@"%@ handleCallTapGesture: %@", LOG_TAG, sender);
     
     if (sender.state == UIGestureRecognizerStateEnded) {
-        [self.callFloatingView dispose];
-        [self.callFloatingView removeFromSuperview];
-        self.callFloatingView = nil;
+        [self removeCallFloatingView];
         
         [[NSNotificationCenter defaultCenter] removeObserver:self name:CallEventMessageTerminateCall object:nil];
         [[NSNotificationCenter defaultCenter] removeObserver:self name:CallEventMessageVideoUpdate object:nil];
@@ -1692,7 +1654,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
         if (!call) {
             return;
         }
-
+        
         CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
         [callViewController initCallWithOriginator:call.originator isVideoCall:[call isVideo]];
         [self.selectedViewController pushViewController:callViewController animated:YES];
@@ -1725,7 +1687,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
                 dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
                     DefaultConfirmView *defaultConfirmView = [[DefaultConfirmView alloc] init];
                     defaultConfirmView.bottomSheetViewDelegate = self;
-                    
+   
                     TLSpaceSettings *spaceSettings;
                     if (self.space) {
                         spaceSettings = self.space.settings;
@@ -1735,7 +1697,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
                     } else {
                         spaceSettings = self.twinmeContext.defaultSpaceSettings;
                     }
-                    
+                                        
                     UIImage *image = [self.twinmeApplication darkModeEnable:spaceSettings] ? [UIImage imageNamed:@"EnableNotificationDark"] : [UIImage imageNamed:@"EnableNotification"];
                     [defaultConfirmView initWithTitle:TwinmeLocalizedString(@"quality_of_service_view_settings", nil) message:TwinmeLocalizedString(@"quality_of_service_view_enable_notifications_warning", nil) image:image avatar:nil action:TwinmeLocalizedString(@"quality_of_service_view_enable_notifications", nil) actionColor:nil cancel:nil];
                     [self.view addSubview:defaultConfirmView];
@@ -1758,8 +1720,6 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
         
         [self.lockScreenViewController.view setHidden:!self.twinmeApplication.isLastScreenHidden];
         
-        
-        
         if (self.presentedViewController) {
             UIViewController *topViewController = [UIViewController topViewController];
             if ([topViewController isKindOfClass:[AbstractTwinmeViewController class]]) {
@@ -1774,7 +1734,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
         }
     }
 }
-    
+
 - (void)dismissModalViewController {
     DDLogVerbose(@"%@ dismissModalViewController", LOG_TAG);
     
@@ -1784,11 +1744,9 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
     
     UIViewController *topViewController = [UIViewController topViewController];
     if (topViewController.presentingViewController) {
-        [topViewController dismissViewControllerAnimated:NO completion:^{
-        }];
+        [topViewController dismissViewControllerAnimated:NO completion:nil];
     } else if (topViewController.presentedViewController) {
-        [topViewController.presentedViewController dismissViewControllerAnimated:NO completion:^{
-        }];
+        [topViewController.presentedViewController dismissViewControllerAnimated:NO completion:nil];
     }
 }
 
@@ -1898,11 +1856,17 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
         return;
     }
         
+    TLSNIProxyDescriptor *newProxy = [TLSNIProxyDescriptor createWithProxyDescription:proxy];
+    if (!newProxy) {
+        [self incorrectQRCode:TLBaseServiceErrorCodeBadRequest];
+        return;
+    }
+    
     for (TLProxyDescriptor *proxyDescriptor in proxies) {
-        if ([proxyDescriptor.description caseInsensitiveCompare:proxy] == NSOrderedSame) {
+        if ([proxyDescriptor isSameWithProxy:newProxy]) {
             AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
             alertMessageView.alertMessageViewDelegate = self;
-            [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:[NSString stringWithFormat:TwinmeLocalizedString(@"proxy_view_already_use", nil), [TLConnectivityService MAX_PROXIES]]];
+            [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"proxy_view_already_use", nil)];
             [self.view addSubview:alertMessageView];
             [alertMessageView showAlertView];
             return;
@@ -1939,7 +1903,7 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
     [[self.twinmeContext getConnectivityService] saveWithUserProxies:proxies];
     
     SettingsAdvancedViewController *settingsAdvancedViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"SettingsAdvancedViewController"];
-    [self.navigationController pushViewController:settingsAdvancedViewController animated:YES];
+    [self.selectedViewController pushViewController:settingsAdvancedViewController animated:YES];
 }
 
 - (void)startRestoreViewController:(NSURL *)url verifyMode:(BOOL)verifyMode {
@@ -1947,8 +1911,16 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
     
     RestoreViewController *restoreViewController = [[UIStoryboard storyboardWithName:@"Backup" bundle:nil] instantiateViewControllerWithIdentifier:@"RestoreViewController"];
     [restoreViewController initWithFileURL:url verifyMode:verifyMode pickFileInApp:NO];
+    restoreViewController.delegate = self;
     TwinmeNavigationController *navigationController = [[TwinmeNavigationController alloc] initWithRootViewController:restoreViewController];
     [self presentViewController:navigationController animated:YES completion:nil];
+}
+
+- (void)restoreViewControllerDidRequestBackup {
+    DDLogVerbose(@"%@ restoreViewControllerDidRequestBackup", LOG_TAG);
+
+    BackupViewController *backupViewController = (BackupViewController *)[[UIStoryboard storyboardWithName:@"Backup" bundle:nil] instantiateViewControllerWithIdentifier:@"BackupViewController"];
+    [self.selectedViewController pushViewController:backupViewController animated:YES];
 }
 
 - (void)askNotification {
@@ -1969,6 +1941,19 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
     [self.tabBarViewController updateColor];
+    
+    if (@available(iOS 26.0, *)) {
+        if (self.space) {
+            BOOL darkMode = [self.twinmeApplication darkModeEnable:self.space.settings];
+            UIUserInterfaceStyle interfaceStyle = self.twinmeApplication.displayMode == DisplayModeSystem ? UIUserInterfaceStyleUnspecified
+                : (darkMode ? UIUserInterfaceStyleDark : UIUserInterfaceStyleLight);
+
+            self.overrideUserInterfaceStyle = interfaceStyle;
+            self.tabBarViewController.tabBar.overrideUserInterfaceStyle = interfaceStyle;
+            self.tabBarViewController.tabBar.barStyle = darkMode ? UIBarStyleBlack : UIBarStyleDefault;
+        }
+    }
+    
     [self.sideMenuViewController reloadMenu];
     [[UITextField appearanceWhenContainedInInstancesOfClasses:@[[UISearchBar class]]] setTintColor:Design.FONT_COLOR_DEFAULT];
 }
@@ -1990,6 +1975,26 @@ static CGFloat INFO_FLOATING_VIEW_SIZE;
         }];
     }
     return uiSpace;
+}
+
+- (void)removeSplashScreen {
+    DDLogVerbose(@"%@ removeSplashScreen", LOG_TAG);
+    
+    [self.splashScreenViewController willMoveToParentViewController:nil];
+    [self.splashScreenViewController.view removeFromSuperview];
+    [self.splashScreenViewController removeFromParentViewController];
+    self.splashScreenViewController = nil;
+}
+
+/// Open the URL that was received before the profile or space was known.
+- (void)handlePendingURL {
+    DDLogVerbose(@"%@ handlePendingURL", LOG_TAG);
+    
+    if (self.url) {
+        NSURL *url = self.url;
+        self.url = nil;
+        [self handleOpenURL:url];
+    }
 }
 
 @end

@@ -13,7 +13,7 @@
 #import <Accelerate/Accelerate.h>
 
 #import <TwinmeCommon/AudioTrack.h>
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 //
 // Interface: AudioTrackView

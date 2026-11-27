@@ -17,25 +17,24 @@
 
 #import "PeerLocationItemCell.h"
 
-#import "AnnotationCell.h"
-#import "AnnotationCountCell.h"
-
-#import "ConversationViewController.h"
 #import "LocationAnnotationView.h"
 #import "LocationAnnotation.h"
 
 #import <Utils/NSString+Utils.h>
 
+#import <TwinmeCommon/AnnotationCell.h>
+#import <TwinmeCommon/AnnotationCountCell.h>
 #import <TwinmeCommon/Cache.h>
+#import <TwinmeCommon/ConversationViewController.h>
+#import <TwinmeCommon/DecoratedLabel.h>
+#import <TwinmeCommon/EphemeralView.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/Utils.h>
+#import <TwinmeCommon/UIColor+Hex.h>
 
-#import "DecoratedLabel.h"
 #import "PeerLocationItem.h"
 #import "PeerImageItem.h"
 #import "RoundedShadowView.h"
-#import "EphemeralView.h"
-#import "UIColor+Hex.h"
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -467,7 +466,7 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
         self.avatarViewContainer.hidden = YES;
         self.avatarView.image = nil;
         
-        if (conversationViewController.displayPeerItemAvatar) {
+        if (![conversationViewController displayPeerItemAvatar]) {
             self.avatarViewContainerLeadingConstraint.constant = 0;
             self.avatarViewContainerHeightConstraint.constant = 0;
             

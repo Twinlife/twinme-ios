@@ -62,6 +62,7 @@
             } else {
                 title = TwinmeLocalizedString(@"conversations_view_title", nil);
             }
+            
             break;
             
         default:

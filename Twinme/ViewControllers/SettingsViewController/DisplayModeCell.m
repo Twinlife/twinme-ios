@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2022 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -80,12 +80,9 @@ static UIColor *DESIGN_PEER_ITEM_COLOR;
 @property (weak, nonatomic) IBOutlet UIImageView *darkCheckMarkImageView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *darkLabelTopConstraint;
 @property (weak, nonatomic) IBOutlet UILabel *darkLabel;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @property UIColor *defaultColor;
-
-@property DisplayMode displayMode;
+@property DisplayMode applicationDisplayMode;
 
 @end
 
@@ -229,9 +226,6 @@ static UIColor *DESIGN_PEER_ITEM_COLOR;
     self.darkLabel.font = Design.FONT_REGULAR34;
     self.darkLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.darkLabel.text = TwinmeLocalizedString(@"personalization_view_mode_dark", nil);
-    
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 
 - (void)prepareForReuse {
@@ -242,7 +236,7 @@ static UIColor *DESIGN_PEER_ITEM_COLOR;
    DDLogVerbose(@"%@ bind", LOG_TAG);
    
     self.defaultColor = defaultColor;
-    self.displayMode = displayMode;
+    self.applicationDisplayMode = displayMode;
     
     NSDateFormatter *dateFormatter = [[NSDateFormatter alloc] init];
     [dateFormatter setDateFormat:@"HH:mm"];
@@ -251,7 +245,7 @@ static UIColor *DESIGN_PEER_ITEM_COLOR;
     self.lightTimeLabel.text = [dateFormatter stringFromDate:date];
     self.darkTimeLabel.text = [dateFormatter stringFromDate:date];
         
-    if (self.displayMode == DisplayModeSystem) {
+    if (self.applicationDisplayMode == DisplayModeSystem) {
         self.lightView.alpha = 0.5;
         self.darkView.alpha = 0.5;
         
@@ -266,7 +260,7 @@ static UIColor *DESIGN_PEER_ITEM_COLOR;
         self.lightView.alpha = 1.0;
         self.darkView.alpha = 1.0;
         
-        if (self.displayMode == DisplayModeLight) {
+        if (self.applicationDisplayMode == DisplayModeLight) {
             self.lightCheckMarkImageView.hidden = NO;
             self.darkCheckMarkImageView.hidden = YES;
         } else {
@@ -282,7 +276,7 @@ static UIColor *DESIGN_PEER_ITEM_COLOR;
 - (void)handleLightTapGesture:(UITapGestureRecognizer *)sender {
     DDLogVerbose(@"%@ handleLightTapGesture: %@", LOG_TAG, sender);
     
-    if (self.displayMode != DisplayModeSystem && sender.state == UIGestureRecognizerStateEnded) {
+    if (self.applicationDisplayMode != DisplayModeSystem && sender.state == UIGestureRecognizerStateEnded) {
         self.lightCheckMarkImageView.hidden = NO;
         self.darkCheckMarkImageView.hidden = YES;
         
@@ -295,7 +289,7 @@ static UIColor *DESIGN_PEER_ITEM_COLOR;
 - (void)handleDarkTapGesture:(UITapGestureRecognizer *)sender {
     DDLogVerbose(@"%@ handleLightTapGesture: %@", LOG_TAG, sender);
     
-    if (self.displayMode != DisplayModeSystem && sender.state == UIGestureRecognizerStateEnded) {
+    if (self.applicationDisplayMode != DisplayModeSystem && sender.state == UIGestureRecognizerStateEnded) {
         self.lightCheckMarkImageView.hidden = YES;
         self.darkCheckMarkImageView.hidden = NO;
         
@@ -317,7 +311,7 @@ static UIColor *DESIGN_PEER_ITEM_COLOR;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
     self.lightLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.darkLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.lightItemView.backgroundColor =  self.defaultColor;

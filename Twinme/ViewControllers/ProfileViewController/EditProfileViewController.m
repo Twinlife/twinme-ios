@@ -29,12 +29,14 @@
 #import "UITemplateSpace.h"
 #import "UIViewController+ProgressIndicator.h"
 #import "ApplicationAssertion.h"
-#import "DefaultConfirmView.h"
 
+#import <TwinmeCommon/DefaultConfirmView.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/EditIdentityService.h>
 #import <TwinmeCommon/MainViewController.h>
 #import <TwinmeCommon/OnboardingConfirmView.h>
+
+
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -882,7 +884,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     MenuSelectValueView *menuSelectValueView = [[MenuSelectValueView alloc]init];
     menuSelectValueView.menuSelectValueDelegate = self;
-    [self.tabBarController.view addSubview:menuSelectValueView];
+    [self.navigationController.view addSubview:menuSelectValueView];
     [menuSelectValueView setMenuSelectValueTypeWithType:MenuSelectValueTypeProfileUpdateMode defaultValue:self.twinmeApplication.profileUpdateMode];
     [menuSelectValueView openMenu];
 }
@@ -894,7 +896,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     MenuPhotoView *menuPhotoView = [[MenuPhotoView alloc]init];
     menuPhotoView.menuPhotoViewDelegate = self;
-    [self.tabBarController.view addSubview:menuPhotoView];
+    [self.navigationController.view addSubview:menuPhotoView];
     [menuPhotoView openMenu:NO];
 }
 
@@ -920,7 +922,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
         self.avatarPlaceholderImageView.hidden = NO;
         
         NSMutableAttributedString *valueAttributedString = [[NSMutableAttributedString alloc] initWithString:TwinmeLocalizedString(@"edit_profile_view_propagating_profile", nil) attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_REGULAR32, NSFontAttributeName, Design.FONT_COLOR_DEFAULT, NSForegroundColorAttributeName, nil]];
-        
+
         NSString *subTitle = @"";
 
         if (self.twinmeApplication.profileUpdateMode == TLProfileUpdateModeAll) {
@@ -988,7 +990,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
 
     [defaultConfirmView initWithTitle:nil message:TwinmeLocalizedString(@"create_profile_view_incomplete_profile_message", nil) image:image avatar:nil action:confirmTitle actionColor:nil cancel:nil];
     [defaultConfirmView hideCancelAction];
-    [self.tabBarController.view addSubview:defaultConfirmView];
+    [self.navigationController.view addSubview:defaultConfirmView];
     [defaultConfirmView showConfirmView];
 }
 

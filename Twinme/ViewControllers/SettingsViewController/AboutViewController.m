@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2021 twinlife SA.
+ *  Copyright (c) 2021-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -14,6 +14,7 @@
 #import "WebViewController.h"
 #import "WhatsNewViewController.h"
 
+#import "AboutCell.h"
 #import "SettingsInformationCell.h"
 #import "TwinmeSettingsItemCell.h"
 #import "SettingsSectionFooterCell.h"
@@ -23,7 +24,7 @@
 #import "LastVersionManager.h"
 #import "LastVersion.h"
 
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -41,12 +42,13 @@ static const int PRIVACY_POLICY_ROW = 1;
 static const int OPEN_SOURCE_ROW = 0;
 static const int LICENCES_ROW = 2;
 
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *FOOTER_SETTINGS_CELL_IDENTIFIER = @"SettingsSectionFooterCellIdentifier";
 static NSString *TWINME_SETTINGS_CELL_IDENTIFIER = @"TwinmeSettingsCellIdentifier";
 static NSString *SETTINGS_VALUE_CELL_IDENTIFIER = @"SettingsValueCellIdentifier";
 static NSString *UPDATE_AVAILABLE_CELL_IDENTIFIER = @"UpdateAvailableCellIdentifier";
 static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCellIdentifier";
+static NSString *ABOUT_CELL_IDENTIFIER = @"AboutCellIdentifier";
 
 //
 // Interface: AboutViewController
@@ -94,6 +96,10 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath  {
     DDLogVerbose(@"%@ tableView: %@ heightForRowAtIndexPath: %@", LOG_TAG, tableView, indexPath);
     
+    if (indexPath.section == ABOUT_VIEW_SECTION && indexPath.row == 0) {
+        return UITableViewAutomaticDimension;
+    }
+    
     return Design.SETTING_CELL_HEIGHT;
 }
 
@@ -117,9 +123,9 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ numberOfRowsInSection: %ld", LOG_TAG, tableView, (long)section);
-        
+    
     if (section == ABOUT_VIEW_SECTION) {
-        return [self.twinmeApplication.lastVersionManager isNewVersionAvailable] ? 2 : 1;
+        return [self.twinmeApplication.lastVersionManager isNewVersionAvailable] ? 3 : 2;
     } else if (section == OPEN_SOURCE_VIEW_SECTION) {
         return 3;
     }
@@ -134,9 +140,12 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
         return [[UIView alloc]init];
     }
     
-    SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-    if (!settingsSectionHeaderCell) {
-        settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     }
     
     NSString *title = @"";
@@ -147,9 +156,9 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
         title = TwinmeLocalizedString(@"about_view_open_source", nil);
     }
     
-    [settingsSectionHeaderCell bindWithTitle:title backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:NO uppercaseString:YES];
+    [settingsSectionHeaderView bindWithTitle:title backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
     
-    return settingsSectionHeaderCell;
+    return settingsSectionHeaderView;
 }
 
 - (UIView *)tableView:(UITableView *)tableView viewForFooterInSection:(NSInteger)section {
@@ -174,6 +183,14 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
     
     if (indexPath.section == ABOUT_VIEW_SECTION) {
         if (indexPath.row == 0) {
+            AboutCell *cell = [tableView dequeueReusableCellWithIdentifier:ABOUT_CELL_IDENTIFIER];
+            if (!cell) {
+                cell = [[AboutCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:ABOUT_CELL_IDENTIFIER];
+            }
+            
+            [cell bindWithText:@""];
+            return cell;
+        } else if (indexPath.row == 1) {
             SettingsValueItemCell *cell = [tableView dequeueReusableCellWithIdentifier:SETTINGS_VALUE_CELL_IDENTIFIER];
             if (!cell) {
                 cell = [[SettingsValueItemCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:SETTINGS_VALUE_CELL_IDENTIFIER];
@@ -182,6 +199,8 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
             NSString *version = [[NSBundle mainBundle] objectForInfoDictionaryKey: @"CFBundleShortVersionString"];
             [cell bindWithTitle:TwinmeLocalizedString(@"about_view_version", nil) value:version hiddenAccessory:![self.twinmeApplication.lastVersionManager isCurrentVersion]];
             
+            [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            [cell applyContainerPositionForRow:indexPath.row firstRow:1 lastRow:1];
             return cell;
         } else {
             UpdateAvailableCell *cell = [tableView dequeueReusableCellWithIdentifier:UPDATE_AVAILABLE_CELL_IDENTIFIER];
@@ -207,7 +226,7 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
         if (!cell) {
             cell = [[TwinmeSettingsItemCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:TWINME_SETTINGS_CELL_IDENTIFIER];
         }
-        
+                
         NSString *title = @"";
         
         if (indexPath.section == LEGAL_VIEW_SECTION) {
@@ -240,6 +259,9 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
         
         [cell bindWithTitle:title hiddenAccessory:NO disableSetting:NO color:Design.FONT_COLOR_DEFAULT];
         
+        [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPositionForRow:indexPath.row firstRow:indexPath.section == OPEN_SOURCE_VIEW_SECTION ? indexPath.row : 0 lastRow:indexPath.section == OPEN_SOURCE_VIEW_SECTION ? indexPath.row : [tableView numberOfRowsInSection:indexPath.section] - 1];
         return cell;
     }
 }
@@ -249,8 +271,8 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     DDLogVerbose(@"%@ tableView: %@ didSelectRowAtIndexPath: %@", LOG_TAG, tableView, indexPath);
     
-    if (indexPath.section == ABOUT_VIEW_SECTION) {
-        if ([self.twinmeApplication.lastVersionManager isCurrentVersion]) {
+    if (indexPath.section == ABOUT_VIEW_SECTION && indexPath.row != 0) {
+        if (indexPath.row == 1 && [self.twinmeApplication.lastVersionManager isCurrentVersion]) {
             WhatsNewViewController *whatsNewViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"WhatsNewViewController"];
             whatsNewViewController.currentVersion = YES;
             [whatsNewViewController showInView:self.navigationController];
@@ -307,10 +329,11 @@ static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCel
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     [self.tableView registerNib:[UINib nibWithNibName:@"TwinmeSettingsItemCell" bundle:nil] forCellReuseIdentifier:TWINME_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsValueItemCell" bundle:nil] forCellReuseIdentifier:SETTINGS_VALUE_CELL_IDENTIFIER];
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionFooterCell" bundle:nil] forCellReuseIdentifier:FOOTER_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"UpdateAvailableCell" bundle:nil] forCellReuseIdentifier:UPDATE_AVAILABLE_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsInformationCell" bundle:nil] forCellReuseIdentifier:SETTINGS_INFORMATION_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"AboutCell" bundle:nil] forCellReuseIdentifier:ABOUT_CELL_IDENTIFIER];
 
     
     self.tableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;

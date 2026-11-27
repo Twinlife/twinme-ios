@@ -171,7 +171,7 @@ static NSString *BACKUP_INFO_CELL_IDENTIFIER = @"BackupInfoCellIdentifier";
     self.tableViewHeightConstraint.constant = Design.SETTING_CELL_HEIGHT * 2 + roundf(DESIGN_INFO_CELL_HEIGHT * Design.HEIGHT_RATIO);
     
     self.tableView.scrollEnabled = NO;
-    self.tableView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.tableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     self.tableView.delegate = self;
     self.tableView.dataSource = self;
@@ -183,7 +183,7 @@ static NSString *BACKUP_INFO_CELL_IDENTIFIER = @"BackupInfoCellIdentifier";
     DDLogVerbose(@"%@ reloadData", LOG_TAG);
     
     [self.tableView reloadData];
-    self.tableView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.tableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
 }
 
 #pragma mark - Private methods

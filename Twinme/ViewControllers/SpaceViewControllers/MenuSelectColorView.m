@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2022 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -23,9 +23,8 @@
 
 #import <Twinme/TLTwinmeContext.h>
 
-#import "UIContact.h"
 #import "UICustomColor.h"
-#import "UIColor+Hex.h"
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;

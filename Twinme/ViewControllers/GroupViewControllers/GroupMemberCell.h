@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2018-2020 twinlife SA.
+ *  Copyright (c) 2018-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -13,7 +13,9 @@
 @class UIContact;
 @class UIInvitation;
 
-@interface GroupMemberCell : UITableViewCell
+#import <TwinmeCommon/AbstractTableViewCell.h>
+
+@interface GroupMemberCell : AbstractTableViewCell
 
 - (void)bindWithContact:(UIContact *)uiContact invitation:(UIInvitation *)invitation hideSeparator:(BOOL)hideSeparator;
 

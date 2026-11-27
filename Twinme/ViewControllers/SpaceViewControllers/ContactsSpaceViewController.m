@@ -18,15 +18,14 @@
 
 #import "ContactsSpaceViewController.h"
 
-#import <TwinmeCommon/SpaceService.h>
-
 #import "MoveContactCell.h"
 #import "SelectedGroupMemberCell.h"
 #import "UIMoveContact.h"
 #import "SpaceActionConfirmView.h"
 
-#import "AlertView.h"
+#import <TwinmeCommon/AlertView.h>
 #import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/SpaceService.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -288,6 +287,7 @@ static CGFloat DESIGN_TABLE_VIEW_BOTTOM = 116;
     [abstractBottomSheetView removeFromSuperview];
 }
 
+
 #pragma mark - UISearchBarDelegate
 
 - (void)searchBar:(UISearchBar *)searchBar textDidChange:(NSString *)searchText {
@@ -444,21 +444,21 @@ static CGFloat DESIGN_TABLE_VIEW_BOTTOM = 116;
     self.searchController.obscuresBackgroundDuringPresentation = NO;
     self.searchController.searchBar.placeholder = TwinmeLocalizedString(@"application_search_hint", nil);
     
-    UISearchBar *contactSearchBar = self.searchController.searchBar;
-    contactSearchBar.barStyle = UIBarStyleDefault;
-    contactSearchBar.searchBarStyle = UISearchBarStyleProminent;
-    contactSearchBar.translucent = NO;
-    contactSearchBar.barTintColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
-    contactSearchBar.tintColor = [UIColor whiteColor];
-    contactSearchBar.backgroundImage = [UIImage new];
-    contactSearchBar.backgroundColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
-    contactSearchBar.delegate = self;
-    
+    self.searchController = [[UISearchController alloc]initWithSearchResultsController:nil];
+    self.searchController.searchBar.delegate = self;
+    self.searchController.searchBar.searchBarStyle = UISearchBarStyleProminent;
+    self.searchController.obscuresBackgroundDuringPresentation = NO;
+    self.searchController.searchBar.placeholder = TwinmeLocalizedString(@"application_search_hint", nil);
     self.searchController.searchBar.backgroundColor = [UIColor clearColor];
-    self.searchController.searchBar.searchTextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.searchController.searchBar.searchTextField.tintColor = [UIColor darkGrayColor];
     self.searchController.searchBar.translucent = NO;
+    self.navigationItem.hidesSearchBarWhenScrolling = NO;
     self.navigationItem.searchController = self.searchController;
+    
+    if (@available(iOS 26.0, *)) {
+        self.navigationItem.searchBarPlacementAllowsToolbarIntegration = NO;
+    }
     
     self.contactsTableView.delegate = self;
     self.contactsTableView.dataSource = self;
@@ -529,7 +529,7 @@ static CGFloat DESIGN_TABLE_VIEW_BOTTOM = 116;
             spaceActionConfirmView.bottomSheetViewDelegate = self;
             spaceActionConfirmView.spaceActionConfirmType = SpaceActionConfirmTypeMoveContact;
             [spaceActionConfirmView initWithTitle:self.space.settings.name message:TwinmeLocalizedString(@"contact_space_view_move_message", nil) spaceName:self.space.settings.name spaceStyle:self.space.settings.style avatar:image icon:[UIImage imageNamed:@"TabBarContactsGrey"] confirmTitle:TwinmeLocalizedString(@"create_space_view_contact_list", nil) cancelTitle:TwinmeLocalizedString(@"application_cancel", nil)];
-            [self.tabBarController.view addSubview:spaceActionConfirmView];
+            [self.navigationController.view addSubview:spaceActionConfirmView];
             [spaceActionConfirmView showConfirmView];
         }];
     }
@@ -553,10 +553,8 @@ static CGFloat DESIGN_TABLE_VIEW_BOTTOM = 116;
     self.contactsTableView.backgroundColor = Design.WHITE_COLOR;
     self.contactsCollectionView.backgroundColor = Design.WHITE_COLOR;
     
-    self.searchController.searchBar.barTintColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
-    
     self.searchController.searchBar.backgroundColor = [UIColor clearColor];
-    self.searchController.searchBar.searchTextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.searchController.searchBar.searchTextField.tintColor = Design.FONT_COLOR_DEFAULT;
     self.searchController.searchBar.searchTextField.textColor = Design.FONT_COLOR_DEFAULT;
     

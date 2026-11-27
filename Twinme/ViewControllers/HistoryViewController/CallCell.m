@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019-2020 twinlife SA.
+ *  Copyright (c) 2019-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -18,9 +18,10 @@
 #import "CallCell.h"
 
 #import <TwinmeCommon/Design.h>
-#import "UIContact.h"
+#import <TwinmeCommon/UIContact.h>
+#import <TwinmeCommon/UIColor+Hex.h>
+
 #import "UICall.h"
-#import "UIColor+Hex.h"
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -52,12 +53,14 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *dateLabelWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *dateLabelTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UILabel *dateLabel;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *timeLabelWidthConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *timeLabelTrailingConstraint;
+@property (weak, nonatomic) IBOutlet UILabel *timeLabel;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *certifiedRelationImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *certifiedRelationImageViewLeadingConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *certifiedRelationImageView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewBottomConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @property (nonatomic) TLCallDescriptor *callDescriptor;
 
@@ -76,7 +79,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     [super awakeFromNib];
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.WHITE_COLOR];
     
     self.avatarViewHeightConstraint.constant = Design.AVATAR_HEIGHT;
     self.avatarViewLeadingConstraint.constant = Design.AVATAR_LEADING;
@@ -95,23 +98,31 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.typeViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.typeViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.typeViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
-    self.typeView.tintColor = [UIColor colorWithRed:119./255. green:138./255. blue:159./255. alpha:1.0];
+    
+    self.typeView.tintColor = Design.UNSELECTED_TAB_COLOR;
     
     self.typeLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.typeLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
     self.typeLabelTopConstraint.constant *= Design.HEIGHT_RATIO;
     
     self.typeLabel.font = Design.FONT_MEDIUM28;
-    self.typeLabel.textColor = [UIColor colorWithRed:119./255. green:138./255. blue:159./255. alpha:1.0];
+    self.typeLabel.textColor = Design.UNSELECTED_TAB_COLOR;
     
     self.dateLabelWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.dateLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
     
     self.dateLabel.font = Design.FONT_MEDIUM26;
-    self.dateLabel.textColor = [UIColor colorWithRed:119./255. green:138./255. blue:159./255. alpha:1.0];
+    self.dateLabel.textColor = Design.UNSELECTED_TAB_COLOR;
+    
+    self.timeLabelWidthConstraint.constant *= Design.WIDTH_RATIO;
+    self.timeLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
+    
+    self.timeLabel.font = Design.FONT_MEDIUM26;
+    self.timeLabel.textColor = Design.UNSELECTED_TAB_COLOR;
     
     if ([[UIApplication sharedApplication] userInterfaceLayoutDirection] == UIUserInterfaceLayoutDirectionRightToLeft) {
         self.dateLabel.textAlignment = NSTextAlignmentLeft;
+        self.timeLabel.textAlignment = NSTextAlignmentLeft;
     }
     
     self.certifiedRelationImageViewHeightConstraint.constant = Design.CERTIFIED_HEIGHT;
@@ -198,7 +209,11 @@ static const int ddLogLevel = DDLogLevelWarning;
         self.nameLabel.textColor = Design.FONT_COLOR_DEFAULT;
     }
     
-    self.dateLabel.text = [NSString formatCallTimeInterval:self.callDescriptor.createdTimestamp / 1000];
+    NSString *formattedDate = [NSString formatCallDateInterval:self.callDescriptor.createdTimestamp / 1000];
+    NSString *formattedTime = [NSString formatCallTimeInterval:self.callDescriptor.createdTimestamp / 1000];
+    self.dateLabel.text = formattedDate;
+    self.timeLabel.text = formattedTime;
+    
     self.separatorView.hidden = hideSeparator;
     
     [self updateFont];
@@ -210,11 +225,12 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.typeLabel.font = Design.FONT_MEDIUM28;
     self.nameLabel.font = Design.FONT_MEDIUM34;
     self.dateLabel.font = Design.FONT_MEDIUM26;
+    self.timeLabel.font = Design.FONT_MEDIUM26;
 }
 
 - (void)updateColor {
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.WHITE_COLOR];
     self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
     
     if (self.callDescriptor && !self.callDescriptor.isAccepted && self.callDescriptor.isIncoming) {

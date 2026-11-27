@@ -18,6 +18,10 @@
                 <rect key="frame" x="0.0" y="0.0" width="750" height="120"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
+                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CXV-000-001">
+                        <rect key="frame" x="0.0" y="0.0" width="750" height="120"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <subviews>
                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text=".settings" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="e5v-sx-Kxf">
                         <rect key="frame" x="34" y="38.666666666666664" width="302" height="42.999999999999993"/>
                         <fontDescription key="fontDescription" type="system" pointSize="36"/>
@@ -41,7 +45,7 @@
                             <constraint firstAttribute="width" constant="200" id="IKi-I0-1qc"/>
                             <constraint firstItem="gX7-AM-aAf" firstAttribute="centerY" secondItem="9aO-fV-Nlb" secondAttribute="centerY" id="fLz-hc-9aF"/>
                             <constraint firstAttribute="height" constant="80" id="k5N-eT-eDD"/>
-                        </constraints>
+                                </constraints>
                     </view>
                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="gMG-fa-uQP">
                         <rect key="frame" x="576" y="20" width="140" height="80"/>
@@ -69,22 +73,35 @@
                             <constraint firstAttribute="height" constant="1" id="TJl-By-QB7"/>
                         </constraints>
                     </view>
-                </subviews>
-                <constraints>
-                    <constraint firstItem="2FZ-nB-CNg" firstAttribute="centerX" secondItem="H2p-sc-9uM" secondAttribute="centerX" id="9Le-Gs-KoW"/>
+                        </subviews>
+                        <constraints>
+                    <constraint firstItem="2FZ-nB-CNg" firstAttribute="centerX" secondItem="CXV-000-001" secondAttribute="centerX" id="9Le-Gs-KoW"/>
                     <constraint firstAttribute="bottom" secondItem="2FZ-nB-CNg" secondAttribute="bottom" id="Ghe-OA-CEM"/>
                     <constraint firstItem="9aO-fV-Nlb" firstAttribute="leading" secondItem="e5v-sx-Kxf" secondAttribute="trailing" constant="20" id="Iym-pd-j97"/>
                     <constraint firstItem="gMG-fa-uQP" firstAttribute="leading" secondItem="9aO-fV-Nlb" secondAttribute="trailing" constant="20" id="PSE-Fd-B9B"/>
                     <constraint firstAttribute="trailing" secondItem="gMG-fa-uQP" secondAttribute="trailing" constant="34" id="Qn6-0q-jov"/>
-                    <constraint firstItem="e5v-sx-Kxf" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="34" id="RZa-lN-non"/>
-                    <constraint firstItem="2FZ-nB-CNg" firstAttribute="width" secondItem="H2p-sc-9uM" secondAttribute="width" id="d63-93-Rou"/>
-                    <constraint firstItem="e5v-sx-Kxf" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="fuV-Z3-XaD"/>
-                    <constraint firstItem="gMG-fa-uQP" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="mjP-uf-dCM"/>
-                    <constraint firstItem="9aO-fV-Nlb" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="pKt-U1-74B"/>
+                    <constraint firstItem="e5v-sx-Kxf" firstAttribute="leading" secondItem="CXV-000-001" secondAttribute="leading" constant="34" id="RZa-lN-non"/>
+                    <constraint firstItem="2FZ-nB-CNg" firstAttribute="width" secondItem="CXV-000-001" secondAttribute="width" id="d63-93-Rou"/>
+                    <constraint firstItem="e5v-sx-Kxf" firstAttribute="centerY" secondItem="CXV-000-001" secondAttribute="centerY" id="fuV-Z3-XaD"/>
+                    <constraint firstItem="gMG-fa-uQP" firstAttribute="centerY" secondItem="CXV-000-001" secondAttribute="centerY" id="mjP-uf-dCM"/>
+                    <constraint firstItem="9aO-fV-Nlb" firstAttribute="centerY" secondItem="CXV-000-001" secondAttribute="centerY" id="pKt-U1-74B"/>
+                        </constraints>
+                    </view>
+                </subviews>
+                <constraints>
+                    <constraint firstItem="CXV-000-001" firstAttribute="top" secondItem="H2p-sc-9uM" secondAttribute="top" id="CXV-000-002"/>
+                    <constraint firstItem="CXV-000-001" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" id="CXV-000-003"/>
+                    <constraint firstAttribute="bottom" secondItem="CXV-000-001" secondAttribute="bottom" id="CXV-000-004"/>
+                    <constraint firstAttribute="trailing" secondItem="CXV-000-001" secondAttribute="trailing" id="CXV-000-005"/>
                 </constraints>
             </tableViewCellContentView>
             <viewLayoutGuide key="safeArea" id="aW0-zy-SZf"/>
             <connections>
+                <outlet property="containerView" destination="CXV-000-001" id="CXV-000-006"/>
+                <outlet property="containerTopConstraint" destination="CXV-000-002" id="CXV-000-007"/>
+                <outlet property="containerLeadingConstraint" destination="CXV-000-003" id="CXV-000-008"/>
+                <outlet property="containerBottomConstraint" destination="CXV-000-004" id="CXV-000-009"/>
+                <outlet property="containerTrailingConstraint" destination="CXV-000-005" id="CXV-000-010"/>
                 <outlet property="dateLabel" destination="gX7-AM-aAf" id="RXv-eZ-O78"/>
                 <outlet property="dateLabelLeadingConstraint" destination="CMJ-Mn-STH" id="63G-HB-B3y"/>
                 <outlet property="dateLabelTrailingConstraint" destination="ESk-uj-fmp" id="INg-2Z-6MW"/>
@@ -93,8 +110,6 @@
                 <outlet property="dateViewTrailingConstraint" destination="PSE-Fd-B9B" id="oSa-rL-VJc"/>
                 <outlet property="dateViewWidthConstraint" destination="IKi-I0-1qc" id="6Xh-72-CeE"/>
                 <outlet property="separatorView" destination="2FZ-nB-CNg" id="fVG-5C-88z"/>
-                <outlet property="separatorViewBottomConstraint" destination="Ghe-OA-CEM" id="0lt-g3-Agz"/>
-                <outlet property="separatorViewHeightConstraint" destination="TJl-By-QB7" id="Jkd-zF-ouy"/>
                 <outlet property="timeLabel" destination="Mui-5W-3K9" id="71M-js-jqS"/>
                 <outlet property="timeLabelLeadingConstraint" destination="uwj-dW-OJC" id="MGx-TO-8Ae"/>
                 <outlet property="timeLabelTrailingConstraint" destination="iC5-Z3-2Xc" id="OCr-R3-e2t"/>

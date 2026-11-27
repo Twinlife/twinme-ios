@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019-2024 twinlife SA.
+ *  Copyright (c) 2019-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -17,8 +17,6 @@
 
 #import <Utils/NSString+Utils.h>
 
-#import <TwinmeCommon/SpaceService.h>
-
 #import "SpacesViewController.h"
 #import "OnboardingSpaceViewController.h"
 #import "TemplateSpaceViewController.h"
@@ -29,18 +27,20 @@
 #import "EditProfileViewController.h"
 #import "AddContactViewController.h"
 
-#import <TwinmeCommon/MainViewController.h>
-#import <TwinmeCommon/TwinmeNavigationController.h>
-
-
+#import "AddSpaceCell.h"
 #import "SpaceCell.h"
 
-#import "AlertMessageView.h"
-#import <TwinmeCommon/Design.h>
 #import "UISpace.h"
 #import "UIPremiumFeature.h"
 #import "SpaceSetting.h"
 #import "SpaceActionConfirmView.h"
+
+#import <TwinmeCommon/AlertMessageView.h>
+#import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/MainViewController.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
+#import <TwinmeCommon/SpaceService.h>
+#import <TwinmeCommon/TwinmeNavigationController.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -48,9 +48,11 @@ static const int ddLogLevel = DDLogLevelVerbose;
 static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
+static NSString *ADD_SPACE_CELL_IDENTIFIER = @"AddSpaceCellIdentifier";
 static NSString *SPACE_CELL_IDENTIFIER = @"SpaceCellIdentifier";
 
-static const int SPACES_VIEW_SECTION_COUNT = 1;
+static const int SPACES_VIEW_SECTION_COUNT = 2;
 
 //
 // Interface: SpacesViewController ()
@@ -112,6 +114,7 @@ static const int SPACES_VIEW_SECTION_COUNT = 1;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *noResultFoundTitleLabelWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *noResultFoundTitleLabelTopConstraint;
 @property (weak, nonatomic) IBOutlet UILabel *noResultFoundTitleLabel;
+@property (nonatomic) UIBarButtonItem *addSpaceBarButtonItem;
 
 @property (nonatomic) UISearchController *searchController;
 @property (nonatomic) UIBarButtonItem *cancelBarButtonItem;
@@ -189,7 +192,9 @@ static const int SPACES_VIEW_SECTION_COUNT = 1;
     [[NSNotificationCenter defaultCenter] removeObserver:self name:UIKeyboardDidShowNotification object:nil];
     [[NSNotificationCenter defaultCenter] removeObserver:self name:UIKeyboardWillHideNotification object:nil];
     
-    [self.navigationController.navigationBar setPrefersLargeTitles:NO];
+    if (self.navigationController.topViewController != self) {
+        [self.navigationController.navigationBar setPrefersLargeTitles:NO];
+    }
 }
 
 - (BOOL)hidesBottomBarWhenPushed {
@@ -598,17 +603,69 @@ static const int SPACES_VIEW_SECTION_COUNT = 1;
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ numberOfRowsInSection: %ld", LOG_TAG, tableView, (long)section);
     
+    if (section == 0) {
+        return !self.pickerMode && !self.searchController.isActive && self.uiSpaces.count > 0 ? 1 : 0;
+    }
+
     return self.uiSpaces.count;
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath  {
     
-    return Design.CELL_HEIGHT;
+    return indexPath.section == 0 ? UITableViewAutomaticDimension : Design.CELL_HEIGHT;
+}
+
+- (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
+    DDLogVerbose(@"%@ tableView: %@ heightForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
+    
+    if (section == 0) {
+        return Design.EMPTY_HEADER_HEIGHT;
+    }
+    
+    return Design.SECTION_TAB_HEIGHT;
+}
+
+- (CGFloat)tableView:(UITableView *)tableView heightForFooterInSection:(NSInteger)section {
+    DDLogVerbose(@"%@ tableView: %@ heightForFooterInSection: %ld", LOG_TAG, tableView, (long)section);
+
+    return CGFLOAT_MIN;
+}
+
+- (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
+    DDLogVerbose(@"%@ tableView: %@ viewForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
+    
+    if (section == 0) {
+        return [[UIView alloc]init];
+    }
+    
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    }
+        
+    [settingsSectionHeaderView bindWithTitle: TwinmeLocalizedString(@"spaces_view_title", nil) backgroundColor:Design.WHITE_COLOR hideSeparator:YES uppercaseString:YES badgeTitle:nil];
+    
+    return settingsSectionHeaderView;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     DDLogVerbose(@"%@ tableView: %@ cellForRowAtIndexPath: %@", LOG_TAG, tableView, indexPath);
     
+    if (indexPath.section == 0) {
+        AddSpaceCell *addSpaceCell = (AddSpaceCell *)[tableView dequeueReusableCellWithIdentifier:ADD_SPACE_CELL_IDENTIFIER];
+        [addSpaceCell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [addSpaceCell bindWithTitle:TwinmeLocalizedString(@"spaces_view_create_new_space", nil)
+                          subTitle:TwinmeLocalizedString(@"premium_services_view_space_subtitle", nil)
+                              icon:[UIImage imageNamed:@"ActionBarAddSpace"]];
+        [addSpaceCell configureContainerWithBackgroundColor:Design.ADD_CONTAINER_BACKGROUND_COLOR];
+        [addSpaceCell applyContainerPosition:AbstractTableViewCellContainerPositionSingle];
+        [addSpaceCell configureContainerWithGradient];
+        return addSpaceCell;
+    }
+
     SpaceCell *spaceCell = (SpaceCell *)[tableView dequeueReusableCellWithIdentifier:SPACE_CELL_IDENTIFIER];
     if (!spaceCell) {
         spaceCell = [[SpaceCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:SPACE_CELL_IDENTIFIER];
@@ -630,6 +687,11 @@ static const int SPACES_VIEW_SECTION_COUNT = 1;
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     DDLogVerbose(@"%@ tableView: %@ didSelectRowAtIndexPath: %@", LOG_TAG, tableView, indexPath);
     
+    if (indexPath.section == 0) {
+        [self handleCreateSpaceGesture:nil];
+        return;
+    }
+
     UISpace *uiSpace = [self.uiSpaces objectAtIndex:indexPath.row];
     
     if (self.contactToMove) {
@@ -768,40 +830,55 @@ static const int SPACES_VIEW_SECTION_COUNT = 1;
     [self setNavigationTitle:TwinmeLocalizedString(@"spaces_view_title", nil).capitalizedString];
     
     if (!self.pickerMode) {
-        UIBarButtonItem *addSpaceBarButtonItem = [[UIBarButtonItem alloc] initWithImage:[UIImage imageNamed:@"ActionBarAddSpace"] style:UIBarButtonItemStylePlain target:self action:@selector(handleCreateSpaceGesture:)];
-        self.navigationItem.rightBarButtonItem = addSpaceBarButtonItem;
+        if (@available(iOS 26.0, *)) {
+            UIImage *addSpaceImage = [[UIImage imageNamed:@"ActionBarAddSpace"] imageWithTintColor:[UIColor whiteColor] renderingMode:UIImageRenderingModeAlwaysOriginal];
+            self.addSpaceBarButtonItem = [[UIBarButtonItem alloc]initWithImage:addSpaceImage style:UIBarButtonItemStyleProminent target:self action:@selector(handleCreateSpaceGesture:)];
+            self.addSpaceBarButtonItem.tintColor = Design.MAIN_COLOR;
+            self.addSpaceBarButtonItem.sharesBackground = NO;
+            self.addSpaceBarButtonItem.accessibilityLabel = TwinmeLocalizedString(@"add_contact_view_title", nil);
+            self.navigationItem.rightBarButtonItem = self.addSpaceBarButtonItem;
+            
+        } else {
+            self.addSpaceBarButtonItem = [[UIBarButtonItem alloc] initWithImage:[UIImage imageNamed:@"ActionBarAddSpace"] style:UIBarButtonItemStylePlain target:self action:@selector(handleCreateSpaceGesture:)];
+            self.navigationItem.rightBarButtonItem = self.addSpaceBarButtonItem;
+        }
     }
     
-    self.searchController = [[UISearchController alloc] initWithSearchResultsController:nil];
+    self.searchController = [[UISearchController alloc]initWithSearchResultsController:nil];
+    self.searchController.searchBar.delegate = self;
+    self.searchController.searchBar.searchBarStyle = UISearchBarStyleProminent;
     self.searchController.obscuresBackgroundDuringPresentation = NO;
     self.searchController.searchBar.placeholder = TwinmeLocalizedString(@"application_search_hint", nil);
-    
-    UISearchBar *spaceSearchBar = self.searchController.searchBar;
-    spaceSearchBar.barStyle = UIBarStyleDefault;
-    spaceSearchBar.searchBarStyle = UISearchBarStyleProminent;
-    spaceSearchBar.translucent = NO;
-    spaceSearchBar.barTintColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
-    spaceSearchBar.tintColor = [UIColor whiteColor];
-    spaceSearchBar.placeholder = TwinmeLocalizedString(@"application_search_hint", nil);
-    spaceSearchBar.backgroundImage = [UIImage new];
-    spaceSearchBar.backgroundColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
-    spaceSearchBar.delegate = self;
-    
     self.searchController.searchBar.backgroundColor = [UIColor clearColor];
-    self.searchController.searchBar.barTintColor = Design.FONT_COLOR_DEFAULT;
-    self.searchController.searchBar.searchTextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
+    self.searchController.searchBar.searchTextField.tintColor = [UIColor darkGrayColor];
     self.searchController.searchBar.translucent = NO;
+    self.navigationItem.hidesSearchBarWhenScrolling = NO;
     self.navigationItem.searchController = self.searchController;
+    
+    if (@available(iOS 26.0, *)) {
+        self.navigationItem.searchBarPlacementAllowsToolbarIntegration = NO;
+    }
     
     self.spacesTableView.delegate = self;
     self.spacesTableView.dataSource = self;
     self.spacesTableView.backgroundColor = Design.WHITE_COLOR;
     self.spacesTableView.separatorStyle = UITableViewCellSeparatorStyleNone;
+    self.spacesTableView.rowHeight = UITableViewAutomaticDimension;
+    self.spacesTableView.estimatedRowHeight = Design.CELL_HEIGHT;
+    
+    if (@available(iOS 26.0, *)) {
+        self.spacesTableView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentAutomatic;
+        self.spacesTableView.backgroundColor = [UIColor clearColor];
+    } else {
+        self.spacesTableView.backgroundColor = Design.WHITE_COLOR;
+    }
+    
+    [self.spacesTableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.spacesTableView registerNib:[UINib nibWithNibName:@"AddSpaceCell" bundle:nil] forCellReuseIdentifier:ADD_SPACE_CELL_IDENTIFIER];
     [self.spacesTableView registerNib:[UINib nibWithNibName:@"SpaceCell" bundle:nil] forCellReuseIdentifier:SPACE_CELL_IDENTIFIER];
     
     self.cancelBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:TwinmeLocalizedString(@"application_cancel", nil) style:UIBarButtonItemStylePlain target:self action:@selector(handleCancelTapGesture:)];
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor colorWithWhite:1.0 alpha:0.5]} forState:UIControlStateDisabled];
     
     if (self.pickerMode) {
         self.navigationItem.leftBarButtonItem = self.cancelBarButtonItem;
@@ -911,7 +988,7 @@ static const int SPACES_VIEW_SECTION_COUNT = 1;
     self.sampleSpaceFriendsView.layer.shadowOffset = Design.SHADOW_OFFSET;
     self.sampleSpaceFriendsView.layer.shadowRadius = Design.SHADOW_RADIUS;
     self.sampleSpaceFriendsView.layer.shadowColor = Design.SHADOW_COLOR_DEFAULT.CGColor;
-    self.sampleSpaceFriendsView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.sampleSpaceFriendsView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     
     NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] initWithString:TwinmeLocalizedString(@"spaces_view_sample_friends", nil) attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_MEDIUM34, NSFontAttributeName, Design.FONT_COLOR_DEFAULT, NSForegroundColorAttributeName, nil]];
     [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:@"\n"]];
@@ -923,7 +1000,7 @@ static const int SPACES_VIEW_SECTION_COUNT = 1;
     self.sampleSpaceFamilyView.layer.shadowOffset = Design.SHADOW_OFFSET;
     self.sampleSpaceFamilyView.layer.shadowRadius = Design.SHADOW_RADIUS;
     self.sampleSpaceFamilyView.layer.shadowColor = Design.SHADOW_COLOR_DEFAULT.CGColor;
-    self.sampleSpaceFamilyView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.sampleSpaceFamilyView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     
     attributedString = [[NSMutableAttributedString alloc] initWithString:TwinmeLocalizedString(@"spaces_view_sample_family", nil) attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_MEDIUM34, NSFontAttributeName, Design.FONT_COLOR_DEFAULT, NSForegroundColorAttributeName, nil]];
     [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:@"\n"]];
@@ -935,7 +1012,7 @@ static const int SPACES_VIEW_SECTION_COUNT = 1;
     self.sampleSpaceBusinessView.layer.shadowOffset = Design.SHADOW_OFFSET;
     self.sampleSpaceBusinessView.layer.shadowRadius = Design.SHADOW_RADIUS;
     self.sampleSpaceBusinessView.layer.shadowColor = Design.SHADOW_COLOR_DEFAULT.CGColor;
-    self.sampleSpaceBusinessView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.sampleSpaceBusinessView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     
     attributedString = [[NSMutableAttributedString alloc] initWithString:TwinmeLocalizedString(@"spaces_view_sample_business", nil) attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_MEDIUM34, NSFontAttributeName, Design.FONT_COLOR_DEFAULT, NSForegroundColorAttributeName, nil]];
     [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:@"\n"]];
@@ -1066,7 +1143,6 @@ static const int SPACES_VIEW_SECTION_COUNT = 1;
         
         [self.navigationController.navigationBar setPrefersLargeTitles:NO];
         self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
-        
         self.navigationItem.searchController = nil;
     } else {
         self.noSpaceView.hidden = YES;
@@ -1100,9 +1176,9 @@ static const int SPACES_VIEW_SECTION_COUNT = 1;
 - (void)updateFont {
     DDLogVerbose(@"%@ updateFont", LOG_TAG);
     
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor colorWithWhite:1.0 alpha:0.5]} forState:UIControlStateDisabled];
-    
+    self.moreInfoLabel.font = Design.FONT_BOLD28;
+    self.createSpaceLabel.font = Design.FONT_MEDIUM34;
+    self.noSpaceMessageLabel.font = Design.FONT_MEDIUM34;
     self.noResultFoundTitleLabel.font = Design.FONT_MEDIUM34;
     
     [self reloadData];
@@ -1117,9 +1193,18 @@ static const int SPACES_VIEW_SECTION_COUNT = 1;
     
     self.searchController.searchBar.barTintColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
     self.searchController.searchBar.backgroundColor = [UIColor clearColor];
-    self.searchController.searchBar.searchTextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
     self.searchController.searchBar.searchTextField.tintColor = Design.FONT_COLOR_DEFAULT;
     self.searchController.searchBar.searchTextField.textColor = Design.FONT_COLOR_DEFAULT;
+        
+    if (@available(iOS 26.0, *)) {
+        if (self.addSpaceBarButtonItem) {
+            self.addSpaceBarButtonItem.tintColor = Design.MAIN_COLOR;
+        }
+        self.searchController.searchBar.searchTextField.backgroundColor = Design.ADD_CONTAINER_BACKGROUND_COLOR;
+        self.spacesTableView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentAutomatic;
+    } else {
+        self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
+    }
     
     UIImageView *glassIconImageView = (UIImageView *)self.searchController.searchBar.searchTextField.leftView;
     glassIconImageView.image = [glassIconImageView.image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];

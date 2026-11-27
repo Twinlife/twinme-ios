@@ -212,7 +212,7 @@ static NSString *EXPIRATION_DATE_CELL_IDENTIFIER = @"ExpirationDateCellIdentifie
     self.expirationTableView.delegate = self;
     self.expirationTableView.dataSource = self;
     self.expirationTableView.bounces = NO;
-    self.expirationTableView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.expirationTableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.expirationTableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     [self.expirationTableView registerNib:[UINib nibWithNibName:@"ExpirationDateCell" bundle:nil] forCellReuseIdentifier:EXPIRATION_DATE_CELL_IDENTIFIER];
     [self.expirationTableView registerNib:[UINib nibWithNibName:@"ExpirationPeriodCell" bundle:nil] forCellReuseIdentifier:EXPIRATION_PERIOD_CELL_IDENTIFIER];
@@ -276,7 +276,7 @@ static NSString *EXPIRATION_DATE_CELL_IDENTIFIER = @"ExpirationDateCellIdentifie
     
     self.customTabView = [[CustomTabView alloc] initWithCustomTab:customTabs];
     self.customTabView.customTabViewDelegate = self;
-    [self.customTabView updateColor:Design.POPUP_BACKGROUND_COLOR mainColor:Design.GREY_BACKGROUND_COLOR textSelectedColor:Design.BLACK_COLOR borderColor:Design.GREY_BACKGROUND_COLOR];
+    [self.customTabView updateColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR mainColor:Design.GREY_BACKGROUND_COLOR textSelectedColor:Design.BLACK_COLOR borderColor:Design.GREY_BACKGROUND_COLOR];
     [self.customTabContainerView addSubview:self.customTabView];
 }
 

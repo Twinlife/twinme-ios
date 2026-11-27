@@ -24,7 +24,7 @@
 #import <TwinmeCommon/MainViewController.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
 
-#import "TTTAttributedLabel.h"
+#import <TwinmeCommon/TTTAttributedLabel.h>
 #import "WebViewController.h"
 #import "SpaceSetting.h"
 #import "AccountMigrationScannerViewController.h"
@@ -207,7 +207,7 @@ static const int WELCOME_STEP_COUNT = 3;
 
 - (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(nonnull NSIndexPath *)indexPath {
     DDLogVerbose(@"%@ collectionView: %@ cellForItemAtIndexPath: %@", LOG_TAG, collectionView, indexPath);
-
+    
     WelcomeCell *welcomeCell = [collectionView dequeueReusableCellWithReuseIdentifier:WELCOME_CELL_IDENTIFIER forIndexPath:indexPath];
     UIWelcome *uiWelcome = [self.uiWelcome objectAtIndex:indexPath.row];
     [welcomeCell bindWithTitle:[uiWelcome getMessage] image:[uiWelcome getImage] font:Design.FONT_MEDIUM34];
@@ -268,11 +268,11 @@ static const int WELCOME_STEP_COUNT = 3;
     
     self.splashScreenLogoViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.splashScreenLogoViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
-    
+        
     self.splashScreenLogoImageWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.splashScreenLogoImageHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.splashScreenLogoImage.alpha = 1.0;
-        
+    
     self.splashScreenTwinmeImage.backgroundColor = [UIColor clearColor];
     self.splashScreenTwinmeImage.alpha = 1.0;
     

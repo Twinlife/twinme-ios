@@ -31,14 +31,19 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *accessoryImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *accessoryImageViewTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *accessoryImageView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *notificationViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *notificationViewLeadingConstraint;
 @property (weak, nonatomic) IBOutlet UIView *notificationView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *badgeLabelLeadingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *badgeLabelHeightConstraint;
 @property (weak, nonatomic) IBOutlet PaddingLabel *badgeLabel;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *iconViewLeadingConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *iconViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet UIImageView *iconView;
+
+@property (nonatomic) CGFloat iconViewLeadingConstraintValue;
+@property (nonatomic) CGFloat iconViewHeightConstraintValue;
+@property (nonatomic) CGFloat titleViewLeadingConstraintValue;
 
 @end
 
@@ -60,6 +65,9 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.contentView.backgroundColor = Design.WHITE_COLOR;
     self.titleLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.titleTrailingConstraint.constant *= Design.WIDTH_RATIO;
+    
+    self.titleViewLeadingConstraintValue = self.titleLeadingConstraint.constant;
+    
     self.title.font = Design.FONT_REGULAR32;
     self.title.textColor = Design.FONT_COLOR_DEFAULT;
     
@@ -67,9 +75,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.accessoryImageViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
     self.accessoryImageView.tintColor = Design.ACCESSORY_COLOR;
     self.accessoryImageView.image = [self.accessoryImageView.image imageFlippedForRightToLeftLayoutDirection];
-    
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
     
     self.notificationViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.notificationViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
@@ -96,6 +101,28 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     UITapGestureRecognizer *badgeViewGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleBadgeTapGesture:)];
     [self.badgeLabel addGestureRecognizer:badgeViewGestureRecognizer];
+    
+    self.iconViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
+    self.iconViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    
+    self.iconViewLeadingConstraintValue = self.iconViewLeadingConstraint.constant;
+    self.iconViewHeightConstraintValue = self.iconViewHeightConstraint.constant;
+    
+    self.iconViewLeadingConstraint.constant = 0;
+    self.iconViewHeightConstraint.constant = 0;
+    
+    self.iconView.hidden = YES;
+}
+
+- (void)prepareForReuse {
+    [super prepareForReuse];
+    
+    self.iconViewLeadingConstraint.constant = 0;
+    self.iconViewHeightConstraint.constant = 0;
+    self.titleLeadingConstraint.constant = self.titleViewLeadingConstraintValue;
+    
+    self.iconView.hidden = YES;
+    self.iconView.image = nil;
 }
 
 - (void)bindWithTitle:(nonnull NSString *)title hiddenAccessory:(BOOL)hiddenAccessory disableSetting:(BOOL)disableSetting color:(nonnull UIColor *)color {
@@ -154,6 +181,17 @@ static const int ddLogLevel = DDLogLevelWarning;
     }
     
     self.notificationView.hidden = !showNotification;
+}
+
+- (void)bindWithIcon:(nonnull UIImage *)icon {
+    DDLogVerbose(@"%@ bindWithIcon: %@", LOG_TAG, icon);
+    
+    self.iconView.image = [icon imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+    self.iconView.tintColor = Design.BLACK_COLOR;
+    self.iconView.hidden = NO;
+    self.iconViewHeightConstraint.constant = self.iconViewHeightConstraintValue;
+    self.iconViewLeadingConstraint.constant = self.iconViewLeadingConstraintValue;
+    self.titleLeadingConstraint.constant = self.iconViewLeadingConstraintValue;
 }
 
 - (void)handleBadgeTapGesture:(UITapGestureRecognizer *)sender {

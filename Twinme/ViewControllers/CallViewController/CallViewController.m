@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2014-2024 twinlife SA.
+ *  Copyright (c) 2014-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -37,14 +37,11 @@
 #import "DeviceAuthorization.h"
 #import "ZoomSlider.h"
 #import "CallAnimationView.h"
-#import "AlertView.h"
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertView.h>
+#import <TwinmeCommon/AlertMessageView.h>
 #import "CallQualityView.h"
-#import "DeviceAuthorization.h"
-#import "DefaultConfirmView.h"
+
 #import "AddCallParticipantViewController.h"
-#import "CoachMarkViewController.h"
-#import "StreamingAudioViewController.h"
 #import "InAppSubscriptionViewController.h"
 #import "InvitationCodeConfirmView.h"
 #import "CoachMarkViewController.h"
@@ -59,29 +56,29 @@
 #import "CallConversationView.h"
 #import "CallMapView.h"
 #import "PlayerStreamingAudioView.h"
-#import "DefaultConfirmView.h"
 #import "PremiumFeatureConfirmView.h"
 #import "UIPremiumFeature.h"
 #import "UIView+Toast.h"
-#import "UIColor+Hex.h"
 
-#import <TwinmeCommon/CallViewController.h>
 #import <TwinmeCommon/AbstractTwinmeService.h>
 #import <TwinmeCommon/AbstractTwinmeService+Protected.h> // SCz must fix
 #import <TwinmeCommon/CallService.h>
 #import <TwinmeCommon/CallState.h>
 #import <TwinmeCommon/CallParticipant.h>
-#import <TwinmeCommon/StreamPlayer.h>
-#import <TwinmeCommon/Streamer.h>
+#import <TwinmeCommon/CallViewController.h>
+#import <TwinmeCommon/DefaultConfirmView.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/CoachMark.h>
 #import <TwinmeCommon/KeyCheckSessionHandler.h>
 #import <TwinmeCommon/MainViewController.h>
+#import <TwinmeCommon/UIColor+Hex.h>
 #import <TwinmeCommon/OnboardingConfirmView.h>
+#import <TwinmeCommon/DefaultConfirmView.h>
 #import <TwinmeCommon/SoundEffect.h>
+#import <TwinmeCommon/StreamPlayer.h>
+#import <TwinmeCommon/Streamer.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
 #import <TwinmeCommon/UIViewController+Utils.h>
-#import "DefaultConfirmView.h"
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -107,7 +104,7 @@ static const CGFloat DESIGN_DEFAULT_MENU_MARGIN = 150;
 static const CGFloat DESIGN_MARGIN_PARTICIPANT = 34;
 static const CGFloat DESIGN_PARTICIPANTS_BOTTOM_MARGIN = 42;
 static const CGFloat DESIGN_PARTICIPANTS_BOTTOM_LARGE_MARGIN = 228;
-// static const CGFloat DESIGN_NAME_MAX_WIDTH = 280;
+// static const CGFloat DESIGN_NAME_MAX_WIDTH = 320;
 
 static UIColor *DESIGN_MENU_COLOR;
 static UIColor *DESIGN_OVERLAY_COLOR;
@@ -230,7 +227,6 @@ static NSInteger WARNING_FINE_LOCATION = 5;
 @property (nonatomic) BOOL uiInitialized;
 @property (nonatomic) id<TLOriginator> originator;
 @property (nonatomic) BOOL isCallStartedInVideo;
-@property (nonatomic) BOOL videoBell;
 @property (nonatomic) BOOL localVideoTrackAdded;
 @property (nonatomic) BOOL reverseVideo;
 @property (nonatomic) NSString *contactName;
@@ -429,7 +425,7 @@ static NSInteger WARNING_FINE_LOCATION = 5;
     self.navigationController.navigationBarHidden = YES;
     self.isGroupCallSubscribed = [self.twinmeApplication isSubscribedWithFeature:TLTwinmeApplicationFeatureGroupCall];
     
-    if (CALL_IS_ACTIVE(callStatus)) {
+    if (CALL_IS_ACTIVE(callStatus) || CALL_IS_ON_HOLD(callStatus)) {
         [self setMenuVisible:YES];
         [self addCallParticipantAnimation];
         [self startChronometer];
@@ -532,7 +528,7 @@ static NSInteger WARNING_FINE_LOCATION = 5;
     [notificationCenter addObserver:self selector:@selector(onCameraControlZoomUpdate:) name:CallEventCameraControlZoomUpdate object:nil];
 }
 
-- (void)startCallWithOriginator:(nonnull id<TLOriginator>)originator videoBell:(BOOL)videoBell isVideoCall:(BOOL)isVideoCall isCertifyCall:(BOOL)isCertifyCall {
+- (void)startCallWithOriginator:(nonnull id<TLOriginator>)originator isVideoCall:(BOOL)isVideoCall isCertifyCall:(BOOL)isCertifyCall {
     DDLogVerbose(@"%@ startCallWithOriginator: %@", LOG_TAG, originator);
     
     self.originator = originator;
@@ -563,7 +559,7 @@ static NSInteger WARNING_FINE_LOCATION = 5;
     [notificationCenter addObserver:self selector:@selector(onMessageLocationServicesDisabled:) name:CallEventMessageLocationServicesDisabled object:nil];
     [notificationCenter addObserver:self selector:@selector(onCameraControlZoomUpdate:) name:CallEventCameraControlZoomUpdate object:nil];
     
-    [self.callService startCallWithOriginator:originator mode:videoBell ? CallStatusOutgoingVideoBell: isVideoCall ? CallStatusOutgoingVideoCall : CallStatusOutgoingCall viewController:self];
+    [self.callService startCallWithOriginator:originator mode:isVideoCall ? CallStatusOutgoingVideoCall : CallStatusOutgoingCall viewController:self];
 }
 
 - (IBAction)accept:(id)sender {
@@ -597,7 +593,7 @@ static NSInteger WARNING_FINE_LOCATION = 5;
     [self.menuView.hangupButton setEnabled:NO];
     
     CallStatus callStatus = [self.callService callStatus];
-    if (CALL_IS_ACTIVE(callStatus)) {
+    if (CALL_IS_ACTIVE(callStatus) || CALL_IS_ON_HOLD(callStatus)) {
         [self terminateCallWithTerminateReason:TLPeerConnectionServiceTerminateReasonSuccess isHoldCall:!self.callHoldView.isHidden];
     } else {
         [self terminateCallWithTerminateReason:TLPeerConnectionServiceTerminateReasonCancel isHoldCall:!self.callHoldView.isHidden];
@@ -733,12 +729,13 @@ static NSInteger WARNING_FINE_LOCATION = 5;
             }
         }
     }
+    
     [self.menuView updateMenuState:CallMenuViewStateDefault animated:YES];
 }
 
 - (IBAction)addCallParticipant:(id)sender {
     DDLogVerbose(@"%@ addCallParticipant", LOG_TAG);
-    
+
     [self.twinmeApplication hideGroupCallAnimation];
     [self.addParticipantImageView.layer removeAllAnimations];
     
@@ -1017,7 +1014,7 @@ static NSInteger WARNING_FINE_LOCATION = 5;
     }
     
     CallStatus callStatus = [call status];
-    if (CALL_IS_ACTIVE(callStatus)) {
+    if (CALL_IS_ACTIVE(callStatus) || CALL_IS_ON_HOLD(callStatus)) {
         ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
         MainViewController *mainViewController = delegate.mainViewController;
         [mainViewController initCallFloatingViewWithCall:call];
@@ -1472,7 +1469,7 @@ static NSInteger WARNING_FINE_LOCATION = 5;
         if (self.reverseVideo && [self.participant isVideoMute]) {
             self.reverseVideo = NO;
         }
-        
+
         [self updateView:[self.callService callStatus]];
     }
 }
@@ -2685,8 +2682,8 @@ static NSInteger WARNING_FINE_LOCATION = 5;
         [self initNoParticipantView];
         self.noParticipantsView.hidden = NO;
     }
-
-    if (CALL_IS_ACTIVE(callStatus)) {
+    
+    if (CALL_IS_ACTIVE(callStatus) || CALL_IS_ON_HOLD(callStatus)) {
         [self updateModeInCall];
         self.callInfoView.hidden = YES;
     } else if (CALL_IS_ACCEPTED(callStatus)) {
@@ -2694,8 +2691,7 @@ static NSInteger WARNING_FINE_LOCATION = 5;
         self.answerCallView.hidden = YES;
         self.menuView.hidden = NO;
         self.callInfoView.hidden = YES;
-        self.messageLabel.text = TwinmeLocalizedString(@"video_call_view_connecting", nil);
-        
+        self.messageLabel.text = TwinmeLocalizedString(@"video_call_view_connecting", nil);        
     } else if (CALL_IS_INCOMING(callStatus)) { // CallModeIncomingCall:
         self.declineView.hidden = NO;
         self.answerCallView.hidden = NO;
@@ -2714,16 +2710,6 @@ static NSInteger WARNING_FINE_LOCATION = 5;
             self.messageLabel.text = TwinmeLocalizedString(@"audio_call_view_calling", nil);
         }
         self.menuView.hidden = NO;
-        self.callInfoView.hidden = YES;
-    } else if (callStatus == CallStatusInVideoBell) {
-        if (self.isVideoCall) {
-            self.messageLabel.text = TwinmeLocalizedString(@"video_call_view_calling", nil);
-        } else {
-            self.messageLabel.text = TwinmeLocalizedString(@"audio_call_view_calling", nil);
-        }
-        self.answerCallView.hidden = YES;
-        self.declineView.hidden = YES;
-        self.cancelView.hidden = NO;
         self.callInfoView.hidden = YES;
     } else if (callStatus == CallStatusWaiting) {
         self.noParticipantsView.hidden = YES;
@@ -2921,11 +2907,10 @@ static NSInteger WARNING_FINE_LOCATION = 5;
     self.declineView.hidden = YES;
     self.menuView.hidden = NO;
     self.answerCallView.hidden = YES;
+    
     self.addParticipantView.hidden = NO;
     
     [self showCoachMark];
-    
-    //self.streamingAudioView.hidden = NO;
     
     self.messageLabel.hidden = NO;
     
@@ -2988,7 +2973,7 @@ static NSInteger WARNING_FINE_LOCATION = 5;
         BOOL unreadMessage = NO;
         
         for (TLDescriptor *descriptor in [call getDescriptors]) {
-                  
+            
             if ([descriptor isKindOfClass:[TLObjectDescriptor class]]) {
                 BOOL isLocal = ![call isPeerDescriptor:descriptor];
                 NSString *name = @"";
@@ -3002,7 +2987,7 @@ static NSInteger WARNING_FINE_LOCATION = 5;
                 if (!isLocal && descriptor.readTimestamp == 0) {
                     unreadMessage = YES;
                 }
-        
+                
                 [self.conversationView addDescriptor:descriptor isLocal:![call isPeerDescriptor:descriptor] needsReload:NO name:name];
             }
         }
@@ -3271,6 +3256,23 @@ static NSInteger WARNING_FINE_LOCATION = 5;
 
 - (AbstractCallParticipantView *)getParticipantView:(CallParticipant *)callParticipant {
     DDLogVerbose(@"%@ getParticipantView: %@", LOG_TAG, callParticipant);
+    
+    if (callParticipant.transferredFromParticipantId) {
+        // This participant is a transfer target.
+        // If we've got a view for the transferred participant,
+        // it will become the transfer target's view.
+        
+        int transferredId = [callParticipant.transferredFromParticipantId intValue];
+        
+        for (AbstractCallParticipantView *callParticipantView in self.callParticipantViews) {
+            if ([callParticipantView getParticipantId] == transferredId) {
+                return callParticipantView;
+            }
+        }
+
+        // No view found => updateCallParticipantView has already reassigned the view
+        // to the transfer target (which updates the view's participantId).
+    }
     
     for (AbstractCallParticipantView *callParticipantView in self.callParticipantViews) {
         if ([callParticipantView getParticipantId] == callParticipant.participantId) {
@@ -3543,7 +3545,7 @@ static NSInteger WARNING_FINE_LOCATION = 5;
         }
         
         CallStatus callStatus = [call status];
-        if (CALL_IS_ACTIVE(callStatus) || CALL_IS_ACCEPTED(callStatus)) {
+        if (CALL_IS_ACTIVE(callStatus) || CALL_IS_ON_HOLD(callStatus) || CALL_IS_ACCEPTED(callStatus)) {
             ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
             MainViewController *mainViewController = delegate.mainViewController;
             [mainViewController initCallFloatingViewWithCall:call];
@@ -3571,7 +3573,7 @@ static NSInteger WARNING_FINE_LOCATION = 5;
     DDLogVerbose(@"%@ setMenuVisible: %@", LOG_TAG, visible ? @"YES" : @"NO");
     
     CallStatus callStatus = [self.callService callStatus];
-    if (!CALL_IS_ACTIVE(callStatus)) {
+    if (!CALL_IS_ACTIVE(callStatus) && !CALL_IS_ON_HOLD(callStatus)) {
         return;
     }
     

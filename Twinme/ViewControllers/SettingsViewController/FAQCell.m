@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -28,8 +28,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *questionLabelLeadingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *questionLabelTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UILabel *questionLabel;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @end
 
@@ -48,7 +46,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     [super awakeFromNib];
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     
     self.questionLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.questionLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
@@ -56,8 +53,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.questionLabel.font = Design.FONT_REGULAR32;
     self.questionLabel.textColor = Design.FONT_COLOR_DEFAULT;
     
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 
 - (void)bindWithArticle:(UIFAQArticle *)uiFAQArticle hideSeparator:(BOOL)hideSeparator {
@@ -79,7 +74,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     self.questionLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }

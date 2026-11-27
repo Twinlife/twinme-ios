@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019-2024 twinlife SA.
+ *  Copyright (c) 2019-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -27,34 +27,36 @@
 #import "ShowExternalCallViewController.h"
 #import "InvitationExternalCallViewController.h"
 #import "TemplateExternalCallViewController.h"
+#import "MenuAddExternalCallView.h"
+#import "CreateExternalCallViewController.h"
+#import "TransferCallViewController.h"
 
 #import "CallCell.h"
 #import "AddExternalCallCell.h"
-#import "SectionCallCell.h"
+#import "SectionCallView.h"
 #import "CellActionView.h"
 #import "CallAgainConfirmView.h"
 #import "DeleteConfirmView.h"
-#import "ContactCell.h"
-#import "AlertMessageView.h"
 
 #import "DeviceAuthorization.h"
-#import "UIContact.h"
+#import "SpaceSetting.h"
 #import "UICall.h"
 #import "UICallReceiver.h"
 #import "UIPremiumFeature.h"
-#import "SpaceSetting.h"
 #import "PremiumFeatureConfirmView.h"
+#import "OnboardingDetailView.h"
 #import "UIViewController+ProgressIndicator.h"
 #import "UIView+Toast.h"
-#import "UIPremiumFeature.h"
-#import "AlertMessageView.h"
 
+#import <TwinmeCommon/AlertMessageView.h>
 #import <TwinmeCommon/ApplicationDelegate.h>
 #import <TwinmeCommon/CallsService.h>
 #import <TwinmeCommon/CallViewController.h>
+#import <TwinmeCommon/ContactCell.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/MainViewController.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
+#import <TwinmeCommon/UIContact.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -64,16 +66,16 @@ static const int ddLogLevel = DDLogLevelWarning;
 
 static CGFloat DESIGN_NO_CALL_MARGIN_TOP = 160.0;
 
-static NSString *SECTION_CALL_CELL_IDENTIFIER = @"SectionCallCellIdentifier";
+static NSString *SECTION_CALL_VIEW_IDENTIFIER = @"SectionCallViewIdentifier";
 static NSString *ADD_EXTERNAL_CALL_CELL_IDENTIFIER = @"AddExternalCallCellIdentifier";
 static NSString *CALL_CELL_IDENTIFIER = @"CallCellIdentifier";
 static NSString *CONTACT_CELL_IDENTIFIER = @"ContactCellIdentifier";
 
-static const int CALLS_VIEW_SECTION_COUNT = 3;
-
-static const int CREATE_EXTERNAL_CALL_SECTION = 0;
-static const int EXTERNAL_CALL_SECTION = 1;
-static const int LAST_CALLS_SECTION = 2;
+static const int CREATE_LINK_CALL_SECTION = 0;
+static const int TRANSFER_CALL_SECTION = 1;
+static const int EXTERNAL_CALL_SECTION = 2;
+static const int LAST_CALLS_SECTION = 3;
+static const int CALLS_VIEW_SECTION_COUNT = 4;
 
 static const int NB_CALL_RECEIVER = 3;
 
@@ -81,7 +83,7 @@ static const int NB_CALL_RECEIVER = 3;
 // Interface: HistoryViewController
 //
 
-@interface HistoryViewController () <UITableViewDataSource, UITableViewDelegate, CallsServiceDelegate, SectionCallDelegate, BottomSheetViewDelegate, AlertMessageViewDelegate, OnboardingExternalCallDelegate>
+@interface HistoryViewController () <UITableViewDataSource, UITableViewDelegate, CallsServiceDelegate, SectionCallDelegate, BottomSheetViewDelegate, AlertMessageViewDelegate, OnboardingExternalCallDelegate, MenuAddExternalCallViewDelegate>
 
 @property (weak, nonatomic) IBOutlet UITableView *callsTableView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *noCallImageViewHeightConstraint;
@@ -106,6 +108,7 @@ static const int NB_CALL_RECEIVER = 3;
 @property (nonatomic) id<TLOriginator> callOriginator;
 @property (nonatomic) TLCallDescriptor *callDescriptor;
 @property (nonatomic) TLCallReceiver *callReceiverToDelete;
+@property (nonatomic) UICallReceiver *callReceiverTransfer;
 
 @property (nonatomic) BOOL onlyMissedCalls;
 @property (nonatomic) BOOL resetAllCalls;
@@ -176,7 +179,9 @@ static const int NB_CALL_RECEIVER = 3;
     
     [super viewWillDisappear:animated];
     
-    [self.navigationController.navigationBar setPrefersLargeTitles:NO];
+    if (self.navigationController.topViewController != self) {
+        [self.navigationController.navigationBar setPrefersLargeTitles:NO];
+    }
 }
 
 - (BOOL)hidesBottomBarWhenPushed {
@@ -210,7 +215,7 @@ static const int NB_CALL_RECEIVER = 3;
         [Design setMainColor:spaceSettings.style];
     }
     
-    TwinmeNavigationController *navigationController = (TwinmeNavigationController *) self.navigationController;
+    TwinmeNavigationController *navigationController = (TwinmeNavigationController *)self.navigationController;
     [navigationController setNavigationBarStyle];
 }
 
@@ -405,15 +410,20 @@ static const int NB_CALL_RECEIVER = 3;
     TLDateTime *dateTime = [[TLDateTime alloc] initWithDate:date time:time];
     
     for (TLCallReceiver *callReceiver in callReceivers) {
-        TLDateTime *expireDateTime = [self getExpireDateTime:callReceiver];
         
-        if (expireDateTime && [expireDateTime compare:dateTime] == NSOrderedAscending) {
-            [self.callsService deleteCallReceiverWithCallReceiver:callReceiver];
-        } else {
-            UIContact *uiContact = [[UIContact alloc] initWithContact:callReceiver];
-            [self.uiContacts setObject:uiContact forKey:callReceiver.uuid];
-            [self.uiContacts setObject:uiContact forKey:callReceiver.twincodeOutboundId];
+        if (callReceiver.isTransfer) {
             [self updateUICallReceiver:callReceiver avatar:nil];
+        } else {
+            TLDateTime *expireDateTime = [self getExpireDateTime:callReceiver];
+            
+            if (expireDateTime && [expireDateTime compare:dateTime] == NSOrderedAscending) {
+                [self.callsService deleteCallReceiverWithCallReceiver:callReceiver];
+            } else {
+                UIContact *uiContact = [[UIContact alloc] initWithContact:callReceiver];
+                [self.uiContacts setObject:uiContact forKey:callReceiver.uuid];
+                [self.uiContacts setObject:uiContact forKey:callReceiver.twincodeOutboundId];
+                [self updateUICallReceiver:callReceiver avatar:nil];
+            }
         }
     }
 
@@ -434,14 +444,18 @@ static const int NB_CALL_RECEIVER = 3;
 - (void)onUpdateCallReceiver:(nonnull TLCallReceiver *)callReceiver {
     DDLogVerbose(@"%@ onUpdateCallReceiver: %@", LOG_TAG, callReceiver);
     
-    for (UICallReceiver *uiCallReceiver in self.uiCallReceivers) {
-        if ([uiCallReceiver.callReceiver.uuid isEqual:callReceiver.uuid]) {
-            UIContact *uiContact = [[UIContact alloc] initWithContact:callReceiver];
-            [self.uiContacts setObject:uiContact forKey:callReceiver.uuid];
-            [self.uiContacts setObject:uiContact forKey:callReceiver.twincodeOutboundId];
-            
-            [self updateUICallReceiver:callReceiver avatar:nil];
-            break;
+    if (callReceiver.isTransfer) {
+        [self updateUICallReceiver:callReceiver avatar:nil];
+    } else {
+        for (UICallReceiver *uiCallReceiver in self.uiCallReceivers) {
+            if ([uiCallReceiver.callReceiver.uuid isEqual:callReceiver.uuid]) {
+                UIContact *uiContact = [[UIContact alloc] initWithContact:callReceiver];
+                [self.uiContacts setObject:uiContact forKey:callReceiver.uuid];
+                [self.uiContacts setObject:uiContact forKey:callReceiver.twincodeOutboundId];
+                
+                [self updateUICallReceiver:callReceiver avatar:nil];
+                break;
+            }
         }
     }
     
@@ -454,7 +468,11 @@ static const int NB_CALL_RECEIVER = 3;
     if ([callReceiverId isEqual:self.callReceiverToDelete.uuid]) {
         self.callReceiverToDelete = nil;
     }
-        
+    
+    if ([callReceiverId isEqual:self.callReceiverTransfer.callReceiver.uuid]) {
+        self.callReceiverTransfer = nil;
+    }
+    
     for (UICallReceiver *uiCallReceiver in self.uiCallReceivers) {
         if ([callReceiverId isEqual:uiCallReceiver.callReceiver.uuid]) {
             [self.uiContacts removeObjectForKey:uiCallReceiver.callReceiver.uuid];
@@ -532,8 +550,10 @@ static const int NB_CALL_RECEIVER = 3;
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ numberOfRowsInSection: %ld", LOG_TAG, tableView, (long)section);
     
-    if (section == CREATE_EXTERNAL_CALL_SECTION) {
+    if (section == CREATE_LINK_CALL_SECTION) {
         return 1;
+    } else if (section == TRANSFER_CALL_SECTION) {
+        return self.callReceiverTransfer ? 1 : 0;
     } else if (section == EXTERNAL_CALL_SECTION) {
         return self.nbCallReceivers;
     }
@@ -543,16 +563,22 @@ static const int NB_CALL_RECEIVER = 3;
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath  {
     
+    if (indexPath.section == CREATE_LINK_CALL_SECTION) {
+        return UITableViewAutomaticDimension;
+    }
+
     return Design.CELL_HEIGHT;
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ heightForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
             
-    if (section == CREATE_EXTERNAL_CALL_SECTION) {
+    if (section == CREATE_LINK_CALL_SECTION) {
         return CGFLOAT_MIN;
+    } else if (section == TRANSFER_CALL_SECTION && self.callReceiverTransfer != nil) {
+        return Design.SECTION_TAB_HEIGHT;
     } else if (section == EXTERNAL_CALL_SECTION && self.nbCallReceivers > 0) {
-        return Design.CELL_HEIGHT;
+        return self.callReceiverTransfer != nil ? Design.SETTING_SECTION_HEIGHT : Design.SECTION_TAB_HEIGHT;
     } else if (section == LAST_CALLS_SECTION && self.filteredCalls.count > 0) {
         return Design.SETTING_SECTION_HEIGHT;
     }
@@ -569,12 +595,16 @@ static const int NB_CALL_RECEIVER = 3;
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ viewForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
     
-    SectionCallCell *sectionCallCell = (SectionCallCell *)[tableView dequeueReusableCellWithIdentifier:SECTION_CALL_CELL_IDENTIFIER];
-    if (!sectionCallCell) {
-        sectionCallCell = [[SectionCallCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:SECTION_CALL_CELL_IDENTIFIER];
+    if (section == CREATE_LINK_CALL_SECTION || (section == TRANSFER_CALL_SECTION && !self.callReceiverTransfer) || (section == EXTERNAL_CALL_SECTION && self.nbCallReceivers == 0) || (section == LAST_CALLS_SECTION && self.filteredCalls.count == 0)) {
+        return [[UIView alloc]init];
     }
     
-    sectionCallCell.sectionCallDelegate = self;
+    SectionCallView *sectionCallView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:SECTION_CALL_VIEW_IDENTIFIER];
+    if (!sectionCallView) {
+        sectionCallView = [[SectionCallView alloc] initWithReuseIdentifier:SECTION_CALL_VIEW_IDENTIFIER];
+    }
+    
+    sectionCallView.sectionCallDelegate = self;
         
     NSString *sectionName = @"";
     BOOL showRightAction = NO;
@@ -593,45 +623,60 @@ static const int NB_CALL_RECEIVER = 3;
             sectionName = TwinmeLocalizedString(@"show_contact_view_history_title", nil);
             break;
             
+        case TRANSFER_CALL_SECTION:
+            sectionName = TwinmeLocalizedString(@"premium_services_view_transfert_title", nil);
+            break;
+            
         default:
             sectionName = @"";
             break;
     }
     
-    [sectionCallCell bindWithTitle:sectionName hideSeparator:NO uppercaseString:YES showRightAction:showRightAction];
+    [sectionCallView bindWithTitle:sectionName hideSeparator:YES uppercaseString:YES showRightAction:showRightAction];
     
-    return sectionCallCell;
+    return sectionCallView;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     DDLogVerbose(@"%@ tableView: %@ cellForRowAtIndexPath: %@", LOG_TAG, tableView, indexPath);
     
-    if (indexPath.section == CREATE_EXTERNAL_CALL_SECTION) {
+    if (indexPath.section == CREATE_LINK_CALL_SECTION) {
         AddExternalCallCell *addExternalCallCell = (AddExternalCallCell *)[tableView dequeueReusableCellWithIdentifier:ADD_EXTERNAL_CALL_CELL_IDENTIFIER];
         if (!addExternalCallCell) {
             addExternalCallCell = [[AddExternalCallCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:ADD_EXTERNAL_CALL_CELL_IDENTIFIER];
         }
         
-        [addExternalCallCell bindWithTitle:TwinmeLocalizedString(@"calls_view_create_link", nil) subTitle:TwinmeLocalizedString(@"show_call_view_information_code", nil)];
+        [addExternalCallCell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [addExternalCallCell bindWithTitle:TwinmeLocalizedString(@"calls_view_create_call_link_title", nil) subTitle:TwinmeLocalizedString(@"calls_view_create_call_link_subtitle", nil)];
+        [addExternalCallCell applyContainerPosition:AbstractTableViewCellContainerPositionSingle];
+        [addExternalCallCell configureContainerWithBackgroundColor:Design.ADD_CONTAINER_BACKGROUND_COLOR];
+        [addExternalCallCell configureContainerWithGradient];
         
         return addExternalCallCell;
-    } else if (indexPath.section == EXTERNAL_CALL_SECTION) {
+    } else if (indexPath.section == EXTERNAL_CALL_SECTION || indexPath.section == TRANSFER_CALL_SECTION) {
         ContactCell *contactCell = (ContactCell *)[tableView dequeueReusableCellWithIdentifier:CONTACT_CELL_IDENTIFIER];
         if (!contactCell) {
             contactCell = [[ContactCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:CONTACT_CELL_IDENTIFIER];
         }
         
-        if (indexPath.row < self.uiCallReceivers.count) {
-            UICallReceiver *uiCallReceiver = self.uiCallReceivers[indexPath.row];
-            BOOL hideSchedule = YES;
-            
-            if (uiCallReceiver.callReceiver.capabilities && uiCallReceiver.callReceiver.capabilities.schedule) {
-                hideSchedule = !uiCallReceiver.callReceiver.capabilities.schedule.enabled;
-            }
-            BOOL hideSeparator = indexPath.row + 1 == self.nbCallReceivers ? YES : NO;
+        if (indexPath.section == EXTERNAL_CALL_SECTION) {
+            if (indexPath.row < self.uiCallReceivers.count) {
+                UICallReceiver *uiCallReceiver = self.uiCallReceivers[indexPath.row];
+                BOOL hideSchedule = YES;
+                
+                if (uiCallReceiver.callReceiver.capabilities && uiCallReceiver.callReceiver.capabilities.schedule) {
+                    hideSchedule = !uiCallReceiver.callReceiver.capabilities.schedule.enabled;
+                }
+                BOOL hideSeparator = indexPath.row + 1 == self.nbCallReceivers ? YES : NO;
 
-            [contactCell bindWithName:uiCallReceiver.name avatar:uiCallReceiver.avatar hideSeparator:hideSeparator hideSchedule:hideSchedule conferenceCall:[uiCallReceiver.callReceiver isConference]];
+                [contactCell bindWithName:uiCallReceiver.name avatar:uiCallReceiver.avatar hideSeparator:hideSeparator hideSchedule:hideSchedule conferenceCall:[uiCallReceiver.callReceiver isConference]];
+            }
+        } else {
+            [contactCell bindWithName:self.callReceiverTransfer.name avatar:self.callReceiverTransfer.avatar hideSeparator:YES hideSchedule:YES conferenceCall:NO];
         }
+        
+        [contactCell configureContainerWithBackgroundColor:Design.WHITE_COLOR];
+        [contactCell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeFullWidth];
         
         return contactCell;
     } else {
@@ -651,7 +696,10 @@ static const int NB_CALL_RECEIVER = 3;
             
             BOOL hideSeparator = indexPath.row + 1 == self.uiCalls.count ? YES : NO;
             [callCell bindWithCall:uiCall hideSeparator:hideSeparator];
-       }
+        }
+
+        [callCell configureContainerWithBackgroundColor:Design.WHITE_COLOR];
+        [callCell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeFullWidth];
     
         return callCell;
     }
@@ -659,13 +707,14 @@ static const int NB_CALL_RECEIVER = 3;
 
 - (UISwipeActionsConfiguration *)tableView:(UITableView *)tableView trailingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath *)indexPath {
     
-    if (indexPath.section == CREATE_EXTERNAL_CALL_SECTION) {
+    if (indexPath.section == CREATE_LINK_CALL_SECTION || indexPath.section == TRANSFER_CALL_SECTION) {
         return nil;
     }
     
     // Get the UI call now since the list could change while contextualActionWithStyle executes.
     UICall *uiCall = nil;
     UICallReceiver *uiCallReceiver = nil;
+
     if (indexPath.section == LAST_CALLS_SECTION && indexPath.row < self.uiCalls.count) {
         uiCall = [self.uiCalls objectAtIndex:indexPath.row];
     } else if (indexPath.section == EXTERNAL_CALL_SECTION && indexPath.row < self.uiCallReceivers.count) {
@@ -685,16 +734,26 @@ static const int NB_CALL_RECEIVER = 3;
         }
     }];
     
-    CellActionView *deleteActionView = [[CellActionView alloc]initWithTitle:TwinmeLocalizedString(@"application_remove", nil) icon:@"ToolbarTrash" backgroundColor:[UIColor clearColor] iconWidth:32 iconHeight:38 iconTopMargin:28];
-    deleteAction.image = [deleteActionView imageFromView];
+    if (@available(iOS 26.0, *)) {
+        deleteAction.image = [UIImage imageNamed:@"ToolbarTrash"];
+    } else {
+        CellActionView *deleteActionView = [[CellActionView alloc]initWithTitle:TwinmeLocalizedString(@"application_remove", nil) icon:@"ToolbarTrash" backgroundColor:[UIColor clearColor] iconWidth:32 iconHeight:38 iconTopMargin:28];
+        deleteAction.image = [deleteActionView imageFromView];
+    }
+    
     deleteAction.backgroundColor = Design.DELETE_COLOR_RED;
     
-    UIContextualAction *shareAction = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal title:TwinmeLocalizedString(@"application_remove", nil) handler:^(UIContextualAction * _Nonnull action, __kindof UIView * _Nonnull sourceView, void (^ _Nonnull completionHandler)(BOOL)) {
+    UIContextualAction *shareAction = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal title:TwinmeLocalizedString(@"share_view_title", nil) handler:^(UIContextualAction * _Nonnull action, __kindof UIView * _Nonnull sourceView, void (^ _Nonnull completionHandler)(BOOL)) {
             [self handleShareCallReceiver:uiCallReceiver];
         }];
-        
-    CellActionView *shareActionView = [[CellActionView alloc]initWithTitle:TwinmeLocalizedString(@"share_view_title", nil) icon:@"QRCode" backgroundColor:[UIColor clearColor] iconWidth:38 iconHeight:38 iconTopMargin:28];
-    shareAction.image = [shareActionView imageFromView];
+    
+    if (@available(iOS 26.0, *)) {
+        shareAction.image = [UIImage imageNamed:@"QRCode"];
+    } else {
+        CellActionView *shareActionView = [[CellActionView alloc]initWithTitle:TwinmeLocalizedString(@"share_view_title", nil) icon:@"QRCode" backgroundColor:[UIColor clearColor] iconWidth:38 iconHeight:38 iconTopMargin:28];
+        shareAction.image = [shareActionView imageFromView];
+    }
+    
     shareAction.backgroundColor = Design.MAIN_COLOR;
     
     if (indexPath.section == LAST_CALLS_SECTION) {
@@ -717,7 +776,7 @@ static const int NB_CALL_RECEIVER = 3;
         if (!self.twinmeApplication.inCall) {
             UICall *uiCall = [self.uiCalls objectAtIndex:indexPath.row];
             self.callDescriptor = [uiCall getLastCallDescriptor];
-
+            
             BOOL isCallReceiver = [uiCall.uiContact.contact isKindOfClass:[TLCallReceiver class]];
             if (isCallReceiver) {
                 TLCallReceiver *callReceiver = (TLCallReceiver *)uiCall.uiContact.contact;
@@ -733,7 +792,6 @@ static const int NB_CALL_RECEIVER = 3;
                 return;
             }
             
-
             if (!isCallReceiver && self.callOriginator.isGroup) {
                 [self.callsService getGroupMembers:self.callOriginator];
             } else {
@@ -745,9 +803,78 @@ static const int NB_CALL_RECEIVER = 3;
         ShowExternalCallViewController *showExternalCallViewController = [[UIStoryboard storyboardWithName:@"ExternalCall" bundle:nil] instantiateViewControllerWithIdentifier:@"ShowExternalCallViewController"];
         [showExternalCallViewController initWithCallReceiver:uiCallReceiver.callReceiver];
         [self.navigationController pushViewController:showExternalCallViewController animated:YES];
-    } else if (indexPath.section == CREATE_EXTERNAL_CALL_SECTION) {
-        [self.callsService countCallReceivers];
+    } else if (indexPath.section == CREATE_LINK_CALL_SECTION) {
+        MenuAddExternalCallView *menu = [[MenuAddExternalCallView alloc] init];
+        menu.menuAddExternalCallViewDelegate = self;
+        [self.tabBarController.view addSubview:menu];
+        [menu openMenu];
+    } else if (indexPath.section == TRANSFER_CALL_SECTION) {
+        TransferCallViewController *transferCallViewController = [[UIStoryboard storyboardWithName:@"ExternalCall" bundle:nil] instantiateViewControllerWithIdentifier:@"TransferCallViewController"];
+        [transferCallViewController initWithCallReceiver:self.callReceiverTransfer.callReceiver];
+        [self.navigationController pushViewController:transferCallViewController animated:YES];
     }
+}
+
+#pragma mark - MenuAddExternalCallViewDelegate
+
+- (void)menuAddExternalCallDidSelectClickToCall:(MenuAddExternalCallView *)menuAddExternalCallView {
+    DDLogVerbose(@"%@ menuAddExternalCallDidSelectClickToCall: %@", LOG_TAG, menuAddExternalCallView);
+
+    [menuAddExternalCallView removeFromSuperview];
+    [self.callsService countCallReceivers];
+}
+
+- (void)menuAddExternalCallDidSelectTransfer:(MenuAddExternalCallView *)menuAddExternalCallView {
+    DDLogVerbose(@"%@ menuAddExternalCallDidSelectTransfer: %@", LOG_TAG, menuAddExternalCallView);
+
+    [menuAddExternalCallView removeFromSuperview];
+    
+    ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
+    MainViewController *mainViewController = delegate.mainViewController;
+    TwinmeNavigationController *twinmeNavigationController = [mainViewController selectedViewController];
+    
+    if (![delegate.twinmeApplication isSubscribedWithFeature:TLTwinmeApplicationFeatureGroupCall]) {
+        ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
+        MainViewController *mainViewController = delegate.mainViewController;
+        TwinmeNavigationController *twinmeNavigationController = [mainViewController selectedViewController];
+        
+        if ([self.twinmeApplication startOnboarding:OnboardingTypeTransferCall] && !self.callReceiverTransfer) {
+            OnboardingDetailView *onboardingDetailView = [[OnboardingDetailView alloc] init];
+            onboardingDetailView.bottomSheetViewDelegate = self;
+            [onboardingDetailView initWithPremiumFeature:[[UIPremiumFeature alloc]initWithFeatureType:FeatureTypeTransfertCall spaceSettings:self.currentSpaceSettings]];
+            [twinmeNavigationController.tabBarController.view addSubview:onboardingDetailView];
+            [onboardingDetailView showConfirmView];
+        } else {
+            [self showExternalCallFeature:FeatureTypeTransfertCall];
+        }
+    } else if (!self.callReceiverTransfer) {
+        CreateExternalCallViewController *createExternalCallViewController = [[UIStoryboard storyboardWithName:@"ExternalCall" bundle:nil] instantiateViewControllerWithIdentifier:@"CreateExternalCallViewController"];
+        createExternalCallViewController.isTransfert = YES;
+        [twinmeNavigationController pushViewController:createExternalCallViewController animated:YES];
+    } else {
+        TransferCallViewController *transferCallViewController = [[UIStoryboard storyboardWithName:@"ExternalCall" bundle:nil] instantiateViewControllerWithIdentifier:@"TransferCallViewController"];
+        [transferCallViewController initWithCallReceiver:self.callReceiverTransfer.callReceiver];
+        [twinmeNavigationController pushViewController:transferCallViewController animated:YES];
+    }
+}
+
+- (void)cancelMenuAddExternalCallView:(MenuAddExternalCallView *)menuAddExternalCallView {
+    DDLogVerbose(@"%@ cancelMenuAddExternalCallView: %@", LOG_TAG, menuAddExternalCallView);
+
+    [menuAddExternalCallView removeFromSuperview];
+}
+
+- (void)showExternalCallFeature:(FeatureType)featureType {
+    DDLogVerbose(@"%@ showExternalCallFeature: %ld", LOG_TAG, (long)featureType);
+
+    ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
+    MainViewController *mainViewController = delegate.mainViewController;
+    PremiumFeatureConfirmView *confirmView = [[PremiumFeatureConfirmView alloc] init];
+    confirmView.bottomSheetViewDelegate = self;
+    [confirmView initWithPremiumFeature:[[UIPremiumFeature alloc] initWithFeatureType:featureType
+        spaceSettings:[self currentSpaceSettings]] parentViewController:mainViewController];
+    [mainViewController.view addSubview:confirmView];
+    [confirmView showConfirmView];
 }
 
 #pragma mark - SectionCallDelegate
@@ -787,13 +914,18 @@ static const int NB_CALL_RECEIVER = 3;
     } else if ([abstractBottomSheetView isKindOfClass:[CallAgainConfirmView class]]) {
         if (self.callOriginator) {
             if (self.callDescriptor.isVideo) {
-                [self startVideoCallWithPermissionCheck:NO];
+                [self startVideoCallWithPermissionCheck];
             } else {
                 [self startAudioCallWithPermissionCheck];
             }
         }
         
         self.callDescriptor = nil;
+    } else if ([abstractBottomSheetView isKindOfClass:[OnboardingDetailView class]]) {
+        ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
+        if (![delegate.twinmeApplication isSubscribedWithFeature:TLTwinmeApplicationFeatureGroupCall]) {
+            [self showExternalCallFeature:FeatureTypeTransfertCall];
+        }
     }
     
     [abstractBottomSheetView closeConfirmView];
@@ -801,6 +933,10 @@ static const int NB_CALL_RECEIVER = 3;
 
 - (void)didTapCancel:(nonnull AbstractBottomSheetView *)abstractBottomSheetView {
     DDLogVerbose(@"%@ didTapCancel: %@", LOG_TAG, abstractBottomSheetView);
+    
+    if ([abstractBottomSheetView isKindOfClass:[OnboardingDetailView class]]) {
+        [self.twinmeApplication setShowOnboardingType:OnboardingTypeTransferCall state:NO];
+    }
     
     self.callReceiverToDelete = nil;
     self.callDescriptor = nil;
@@ -862,21 +998,26 @@ static const int NB_CALL_RECEIVER = 3;
     self.navigationItem.rightBarButtonItem = self.resetCallsBarButtonItem;
     
     self.segmentedControl = [[UISegmentedControl alloc]initWithItems:@[TwinmeLocalizedString(@"calls_view_all_call_segmented_control", nil), TwinmeLocalizedString(@"calls_view_missed_call_segmented_control", nil)]];
-    [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, [UIColor whiteColor], NSForegroundColorAttributeName, nil] forState:UIControlStateNormal];
-    [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.MAIN_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateSelected];
     self.segmentedControl.selectedSegmentIndex = 0;
-    self.segmentedControl.tintColor = [UIColor whiteColor];
-    self.segmentedControl.selectedSegmentTintColor = [UIColor whiteColor];
-    
     [self.segmentedControl addTarget:self action:@selector(segmentedControlValueDidChange:) forControlEvents:UIControlEventValueChanged];
+    
+    if (@available(iOS 26.0, *)) {
+        [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.BLACK_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateNormal];
+        [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.MAIN_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateSelected];
+    } else {
+        self.segmentedControl.tintColor = [UIColor whiteColor];
+        self.segmentedControl.selectedSegmentTintColor = [UIColor whiteColor];
+        [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, [UIColor whiteColor], NSForegroundColorAttributeName, nil] forState:UIControlStateNormal];
+        [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.MAIN_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateSelected];
+    }
     
     self.navigationItem.titleView = self.segmentedControl;
     
     self.callsTableView.delegate = self;
     self.callsTableView.dataSource = self;
-    self.callsTableView.backgroundColor = Design.WHITE_COLOR;
+    self.callsTableView.backgroundColor = [UIColor clearColor];
     self.callsTableView.separatorStyle = UITableViewCellSeparatorStyleNone;
-    [self.callsTableView registerNib:[UINib nibWithNibName:@"SectionCallCell" bundle:nil] forCellReuseIdentifier:SECTION_CALL_CELL_IDENTIFIER];
+    [self.callsTableView registerNib:[UINib nibWithNibName:@"SectionCallView" bundle:nil] forHeaderFooterViewReuseIdentifier:SECTION_CALL_VIEW_IDENTIFIER];
     [self.callsTableView registerNib:[UINib nibWithNibName:@"AddExternalCallCell" bundle:nil] forCellReuseIdentifier:ADD_EXTERNAL_CALL_CELL_IDENTIFIER];
     [self.callsTableView registerNib:[UINib nibWithNibName:@"CallCell" bundle:nil] forCellReuseIdentifier:CALL_CELL_IDENTIFIER];
     [self.callsTableView registerNib:[UINib nibWithNibName:@"ContactCell" bundle:nil] forCellReuseIdentifier:CONTACT_CELL_IDENTIFIER];
@@ -1053,30 +1194,40 @@ static const int NB_CALL_RECEIVER = 3;
     DDLogVerbose(@"%@ updateUICallReceiver: %@ avatar: %@", LOG_TAG, callReceiver, avatar);
     
     UICallReceiver *uiCallReceiver = nil;
-    for (UICallReceiver *lUICallRecevier in self.uiCallReceivers) {
-        if ([lUICallRecevier.callReceiver.uuid isEqual:callReceiver.uuid]) {
-            uiCallReceiver = lUICallRecevier;
-            break;
+
+    if (!callReceiver.isTransfer) {
+        for (UICallReceiver *lUICallRecevier in self.uiCallReceivers) {
+            if ([lUICallRecevier.callReceiver.uuid isEqual:callReceiver.uuid]) {
+                uiCallReceiver = lUICallRecevier;
+                break;
+            }
         }
+    } else {
+        uiCallReceiver = self.callReceiverTransfer;
     }
+    
     
     if (uiCallReceiver)  {
         [uiCallReceiver updateCallReceiver:callReceiver];
     } else {
         uiCallReceiver = [[UICallReceiver alloc] initWithCallReceiver:callReceiver];
         
-        BOOL added = NO;
-        NSInteger count = self.uiCallReceivers.count;
-        for (NSInteger i = 0; i < count; i++) {
-            UICallReceiver *lUICallRecevier = self.uiCallReceivers[i];
-            if (lUICallRecevier.callReceiver.creationDate < callReceiver.creationDate) {
-                [self.uiCallReceivers insertObject:uiCallReceiver atIndex:i];
-                added = YES;
-                break;
+        if (!callReceiver.isTransfer) {
+            BOOL added = NO;
+            NSInteger count = self.uiCallReceivers.count;
+            for (NSInteger i = 0; i < count; i++) {
+                UICallReceiver *lUICallRecevier = self.uiCallReceivers[i];
+                if (lUICallRecevier.callReceiver.creationDate < callReceiver.creationDate) {
+                    [self.uiCallReceivers insertObject:uiCallReceiver atIndex:i];
+                    added = YES;
+                    break;
+                }
             }
-        }
-        if (!added) {
-            [self.uiCallReceivers addObject:uiCallReceiver];
+            if (!added) {
+                [self.uiCallReceivers addObject:uiCallReceiver];
+            }
+        } else {
+            self.callReceiverTransfer = uiCallReceiver;
         }
     }
     
@@ -1130,12 +1281,12 @@ static const int NB_CALL_RECEIVER = 3;
     DDLogVerbose(@"%@ startAudioCallViewController", LOG_TAG);
     
     CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-    [callViewController startCallWithOriginator:self.callOriginator videoBell:NO isVideoCall:NO isCertifyCall:NO];
+    [callViewController startCallWithOriginator:self.callOriginator isVideoCall:NO isCertifyCall:NO];
     [self.navigationController pushViewController:callViewController animated:YES];
 }
 
-- (void)startVideoCallWithPermissionCheck:(BOOL)videoBell {
-    DDLogVerbose(@"%@ startVideoCallWithPermissionCheck: %d", LOG_TAG, videoBell);
+- (void)startVideoCallWithPermissionCheck {
+    DDLogVerbose(@"%@ startVideoCallWithPermissionCheck", LOG_TAG);
     
     AVAuthorizationStatus cameraAuthorizationStatus = [DeviceAuthorization deviceCameraAuthorizationStatus];
     switch (cameraAuthorizationStatus) {
@@ -1148,7 +1299,7 @@ static const int NB_CALL_RECEIVER = 3;
                             [[AVAudioSession sharedInstance] requestRecordPermission:^(BOOL granted) {
                                 if (granted) {
                                     dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                        [self startVideoCallViewController:videoBell];
+                                        [self startVideoCallViewController];
                                     });
                                 }
                             }];
@@ -1161,7 +1312,7 @@ static const int NB_CALL_RECEIVER = 3;
                             
                         case AVAudioSessionRecordPermissionGranted: {
                             dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                [self startVideoCallViewController:videoBell];
+                                [self startVideoCallViewController];
                             });
                             break;
                         }
@@ -1183,7 +1334,7 @@ static const int NB_CALL_RECEIVER = 3;
                     [[AVAudioSession sharedInstance] requestRecordPermission:^(BOOL granted) {
                         if (granted) {
                             dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                [self startVideoCallViewController:videoBell];
+                                [self startVideoCallViewController];
                             });
                         }
                     }];
@@ -1196,7 +1347,7 @@ static const int NB_CALL_RECEIVER = 3;
                     
                 case AVAudioSessionRecordPermissionGranted: {
                     dispatch_async(dispatch_get_main_queue(), ^(void) {
-                        [self startVideoCallViewController:videoBell];
+                        [self startVideoCallViewController];
                     });
                     break;
                 }
@@ -1206,11 +1357,11 @@ static const int NB_CALL_RECEIVER = 3;
     }
 }
 
-- (void)startVideoCallViewController:(BOOL)videoBell {
-    DDLogVerbose(@"%@ startVideoCallViewController: %d", LOG_TAG, videoBell);
+- (void)startVideoCallViewController {
+    DDLogVerbose(@"%@ startVideoCallViewController", LOG_TAG);
     
     CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-    [callViewController startCallWithOriginator:self.callOriginator videoBell:videoBell isVideoCall:YES isCertifyCall:NO];
+    [callViewController startCallWithOriginator:self.callOriginator isVideoCall:YES isCertifyCall:NO];
     [self.navigationController pushViewController:callViewController animated:YES];
 }
 
@@ -1235,9 +1386,6 @@ static const int NB_CALL_RECEIVER = 3;
 - (void)updateFont {
     DDLogVerbose(@"%@ updateFont", LOG_TAG);
     
-    [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, [UIColor whiteColor], NSForegroundColorAttributeName, nil] forState:UIControlStateNormal];
-    [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.MAIN_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateSelected];
-    
     self.noCallTitleLabel.font = Design.FONT_MEDIUM34;
     self.noCallLabel.font = Design.FONT_MEDIUM28;
 }
@@ -1249,10 +1397,40 @@ static const int NB_CALL_RECEIVER = 3;
     self.view.backgroundColor = Design.WHITE_COLOR;
     self.noCallTitleLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.noCallLabel.textColor = Design.FONT_COLOR_DESCRIPTION;
-    self.callsTableView.backgroundColor = Design.WHITE_COLOR;
-        
-    [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, [UIColor whiteColor], NSForegroundColorAttributeName, nil] forState:UIControlStateNormal];
-    [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.MAIN_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateSelected];
+    self.view.backgroundColor = Design.WHITE_COLOR;
+
+    if (@available(iOS 26.0, *)) {
+        [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.BLACK_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateNormal];
+        [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.MAIN_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateSelected];
+    } else {
+        self.segmentedControl.tintColor = [UIColor whiteColor];
+        self.segmentedControl.selectedSegmentTintColor = [UIColor whiteColor];
+        [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, [UIColor whiteColor], NSForegroundColorAttributeName, nil] forState:UIControlStateNormal];
+        [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.MAIN_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateSelected];
+    }
+    
+    for (UITableViewCell *cell in self.callsTableView.visibleCells) {
+        if ([cell isKindOfClass:[CallCell class]]) {
+            CallCell *callCell = (CallCell *)cell;
+            [callCell updateColor];
+        } else if ([cell isKindOfClass:[ContactCell class]]) {
+            ContactCell *contactCell = (ContactCell *)cell;
+            [contactCell updateColor];
+        } else if ([cell isKindOfClass:[AddExternalCallCell class]]) {
+            AddExternalCallCell *addExternalCallCell = (AddExternalCallCell *)cell;
+            [addExternalCallCell bindWithTitle:TwinmeLocalizedString(@"calls_view_create_call_link_title", nil)
+                                      subTitle:TwinmeLocalizedString(@"calls_view_create_call_link_subtitle", nil)];
+            [addExternalCallCell updateColor];
+        }
+    }
+
+    for (NSInteger section = TRANSFER_CALL_SECTION; section < CALLS_VIEW_SECTION_COUNT; section++) {
+        UITableViewHeaderFooterView *headerView = [self.callsTableView headerViewForSection:section];
+        if ([headerView isKindOfClass:[SectionCallView class]]) {
+            SectionCallView *sectionCallView = (SectionCallView *)headerView;
+            [sectionCallView updateColor];
+        }
+    }
 }
 
 - (void)deleteOriginator:(nonnull id<TLOriginator>)originator {
@@ -1456,39 +1634,45 @@ static const int NB_CALL_RECEIVER = 3;
 - (void)reloadData {
     DDLogVerbose(@"%@ reloadData", LOG_TAG);
 
+    if (![NSThread isMainThread]) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self reloadData];
+        });
+        return;
+    }
+
     if (self.displayAllCallReceiver || self.uiCallReceivers.count <= NB_CALL_RECEIVER) {
-            self.nbCallReceivers = (int) self.uiCallReceivers.count;
-        } else {
-            self.nbCallReceivers = NB_CALL_RECEIVER;
-        }
+        self.nbCallReceivers = (int) self.uiCallReceivers.count;
+    } else {
+        self.nbCallReceivers = NB_CALL_RECEIVER;
+    }
     
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [self.callsTableView reloadData];
-        
-        if (self.filteredCalls.count == 0 && self.uiCallReceivers.count == 0) {
-            self.noCallImageView.hidden = NO;
-            self.noCallTitleLabel.hidden = NO;
-            self.noCallLabel.hidden = NO;
-            self.view.backgroundColor = Design.WHITE_COLOR;
-            if (!self.currentSpace.profile) {
-                self.noCallImageViewTopConstraint.constant = (DESIGN_NO_CALL_MARGIN_TOP * Design.HEIGHT_RATIO);
-            } else {
-                self.noCallImageViewTopConstraint.constant = (DESIGN_NO_CALL_MARGIN_TOP * Design.HEIGHT_RATIO) + Design.SETTING_SECTION_HEIGHT;
-            }
-        } else if (!self.currentSpace.profile) {
+    [self.callsTableView reloadData];
+
+    if (self.filteredCalls.count == 0 && self.uiCallReceivers.count == 0 && !self.callReceiverTransfer) {
+        self.noCallImageView.hidden = NO;
+        self.noCallTitleLabel.hidden = NO;
+        self.noCallLabel.hidden = NO;
+        self.view.backgroundColor = Design.WHITE_COLOR;
+        if (!self.currentSpace.profile) {
             self.noCallImageViewTopConstraint.constant = (DESIGN_NO_CALL_MARGIN_TOP * Design.HEIGHT_RATIO);
-            self.noCallImageView.hidden = NO;
-            self.noCallTitleLabel.hidden = NO;
-            self.noCallLabel.hidden = NO;
-            self.view.backgroundColor = Design.WHITE_COLOR;
         } else {
-            self.noCallImageView.hidden = YES;
-            self.noCallTitleLabel.hidden = YES;
-            self.noCallLabel.hidden = YES;
-            self.view.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
+            self.noCallImageViewTopConstraint.constant = (DESIGN_NO_CALL_MARGIN_TOP * Design.HEIGHT_RATIO) + Design.SETTING_SECTION_HEIGHT;
         }
-    });
+    } else if (!self.currentSpace.profile) {
+        self.noCallImageViewTopConstraint.constant = (DESIGN_NO_CALL_MARGIN_TOP * Design.HEIGHT_RATIO);
+        self.noCallImageView.hidden = NO;
+        self.noCallTitleLabel.hidden = NO;
+        self.noCallLabel.hidden = NO;
+        self.view.backgroundColor = Design.WHITE_COLOR;
+    } else {
+        self.noCallImageView.hidden = YES;
+        self.noCallTitleLabel.hidden = YES;
+        self.noCallLabel.hidden = YES;
+        self.view.backgroundColor = Design.WHITE_COLOR;
+    }
 }
+
 
 - (void)updateCurrentSpace {
     DDLogVerbose(@"%@ updateCurrentSpace", LOG_TAG);

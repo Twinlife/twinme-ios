@@ -6,7 +6,7 @@
  *   Phetsana Phommarinh (pphommarinh@skyrock.com)
  */
 
-#import "Item.h"
+#import <TwinmeCommon/Item.h>
 
 @interface InfoPrivacyItem : Item
 

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2021-2022 twinlife SA.
+ *  Copyright (c) 2021-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -50,11 +50,10 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *notificationsImageTabViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *notificationsImageTabView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *selectTabViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *selectTabViewWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *selectTabViewLeadingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *selectTabViewBottomConstraint;
 @property (weak, nonatomic) IBOutlet UIView *selectTabView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @property UIColor *defaultColor;
 
@@ -77,7 +76,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.defaultColor = Design.MAIN_COLOR;
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
+
     
     self.spacesTabViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.spacesTabView.userInteractionEnabled = YES;
@@ -90,6 +89,8 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.spacesImageTabView.tintColor = Design.UNSELECTED_TAB_COLOR;
     self.spacesImageTabView.userInteractionEnabled = YES;
     
+    [self configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        
     self.callsTabViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.callsTabView.userInteractionEnabled = YES;
     UITapGestureRecognizer *callsTabTapGesture = [[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(handleCallsTapGesture:)];
@@ -128,17 +129,15 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.notificationsImageTabView.tintColor = Design.UNSELECTED_TAB_COLOR;
     
     self.selectTabViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.selectTabViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.selectTabViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.selectTabViewBottomConstraint.constant *= Design.HEIGHT_RATIO;
+
     self.selectTabView.backgroundColor = self.defaultColor;
-    
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 
 - (void)prepareForReuse {
     [super prepareForReuse];
-    
 }
 
 - (void)bind:(UIColor *)defaultColor {
@@ -210,7 +209,8 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.conversationsImageTabView.tintColor = Design.UNSELECTED_TAB_COLOR;
     self.notificationsImageTabView.tintColor = Design.UNSELECTED_TAB_COLOR;
     
-    CGFloat sizeView = Design.DISPLAY_WIDTH / 5.0;
+    CGFloat sizeView = [self getContainerWidth] / 5.0;
+    self.selectTabViewWidthConstraint.constant = sizeView;
     
     switch (twinmeApplication.defaultTab) {
         case DefaultTabSpaces:
@@ -246,7 +246,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
     self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
     self.selectTabView.backgroundColor = self.defaultColor;
 }

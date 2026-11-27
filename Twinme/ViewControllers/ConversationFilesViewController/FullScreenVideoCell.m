@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023-2025 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -20,9 +20,8 @@
 #import <TwinmeCommon/Utils.h>
 #import "VideoItem.h"
 #import "PeerVideoItem.h"
-#import "Item.h"
+#import <TwinmeCommon/Item.h>
 #import "UIPreviewMedia.h"
-#import "TwinmeSlider.h"
 
 #import <Utils/NSString+Utils.h>
 
@@ -39,6 +38,8 @@ static UIColor *DESIGN_BAR_COLOR;
 static NSArray* DESIGN_BACKGROUND_GRADIENT_COLORS_BLACK;
 
 static const CGFloat DESIGN_ACTION_PREVIEW_HEIGHT = 420;
+static const CGFloat DESIGN_ACTION_CONTAINER_INSET = 40;
+static const CGFloat DESIGN_ACTION_CONTAINER_RADIUS = 24;
 
 //
 // Interface: FullScreenVideoCell ()
@@ -48,7 +49,11 @@ static const CGFloat DESIGN_ACTION_PREVIEW_HEIGHT = 420;
 
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *actionViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIView *actionView;
+@property (weak, nonatomic) IBOutlet UIView *actionContainerView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *actionContainerLeadingConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *actionContainerTrailingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *playViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *playViewBottomConstraint;
 @property (weak, nonatomic) IBOutlet UIView *playView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *playImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *playImageView;
@@ -63,7 +68,7 @@ static const CGFloat DESIGN_ACTION_PREVIEW_HEIGHT = 420;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *sliderHeightConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *sliderLeadingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *sliderTrailingConstraint;
-@property (weak, nonatomic) IBOutlet TwinmeSlider *slider;
+@property (weak, nonatomic) IBOutlet UISlider *slider;
 
 @property (nonatomic) AVPlayer *videoPlayer;
 @property (nonatomic) AVPlayerLayer *playerLayer;
@@ -71,6 +76,7 @@ static const CGFloat DESIGN_ACTION_PREVIEW_HEIGHT = 420;
 
 @property (nonatomic) TLVideoDescriptor *videoDescriptor;
 @property (nonatomic) AudioSessionManager *audioSessionManager;
+@property (nonatomic) BOOL playbackRequested;
 
 @end
 
@@ -103,9 +109,35 @@ static const CGFloat DESIGN_ACTION_PREVIEW_HEIGHT = 420;
     
     self.actionViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     
-    self.actionView.backgroundColor = [UIColor blackColor];
+    self.actionView.backgroundColor = [UIColor clearColor];
+    self.actionContainerLeadingConstraint.constant = DESIGN_ACTION_CONTAINER_INSET * Design.WIDTH_RATIO;
+    self.actionContainerTrailingConstraint.constant = DESIGN_ACTION_CONTAINER_INSET * Design.WIDTH_RATIO;
+    self.actionContainerView.clipsToBounds = YES;
+
+    if (@available(iOS 26.0, *)) {
+        self.actionContainerView.backgroundColor = [UIColor clearColor];
+        UIVisualEffect *actionContainerEffect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
+        UIVisualEffectView *actionEffectView = [[UIVisualEffectView alloc] initWithEffect:actionContainerEffect];
+        actionEffectView.frame = self.actionContainerView.bounds;
+        actionEffectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        actionEffectView.userInteractionEnabled = NO;
+        actionEffectView.layer.cornerRadius = DESIGN_ACTION_CONTAINER_RADIUS * Design.HEIGHT_RATIO;
+        actionEffectView.clipsToBounds = YES;
+        [self.actionContainerView insertSubview:actionEffectView atIndex:0];
+        
+        self.playImageView.tintColor = Design.BLACK_COLOR;
+        self.videoTimerLabel.textColor = Design.BLACK_COLOR;
+        self.videoDurationLabel.textColor = Design.BLACK_COLOR;
+    } else {
+        self.actionContainerView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
+        self.actionContainerView.layer.cornerRadius = DESIGN_ACTION_CONTAINER_RADIUS * Design.HEIGHT_RATIO;
+        self.playImageView.tintColor = [UIColor whiteColor];
+        self.videoTimerLabel.textColor = [UIColor whiteColor];
+        self.videoDurationLabel.textColor = [UIColor whiteColor];
+    }
         
     self.playViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.playViewBottomConstraint.constant *= Design.HEIGHT_RATIO;
     
     self.playView.userInteractionEnabled = YES;
     UITapGestureRecognizer *playPauseTapGesture = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handlePlayViewTapGestureRecognizer:)];
@@ -114,17 +146,13 @@ static const CGFloat DESIGN_ACTION_PREVIEW_HEIGHT = 420;
     
     self.playImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.playImageView.image = [UIImage imageNamed:@"AudioItemPlayerPlay"];
-    self.playImageView.tintColor = [UIColor whiteColor];
     
     self.videoTimerLabelTopConstraint.constant *= Design.HEIGHT_RATIO;
-    
-    self.videoTimerLabel.textColor = [UIColor whiteColor];
     self.videoTimerLabel.font = Design.FONT_REGULAR28;
     self.videoTimerLabel.text = @"";
     
     self.videoDurationLabelTopConstraint.constant *= Design.HEIGHT_RATIO;
     
-    self.videoDurationLabel.textColor = [UIColor whiteColor];
     self.videoDurationLabel.font = Design.FONT_REGULAR28;
     self.videoDurationLabel.text = @"";
     
@@ -145,6 +173,7 @@ static const CGFloat DESIGN_ACTION_PREVIEW_HEIGHT = 420;
     currentPositionView.layer.backgroundColor = [UIColor whiteColor].CGColor;
     currentPositionView.layer.borderColor = [UIColor blackColor].CGColor;
     currentPositionView.layer.borderWidth = 2;
+    currentPositionView.layer.masksToBounds = YES;
     currentPositionView.layer.cornerRadius = self.sliderHeightConstraint.constant * 0.5f;
 
     UIGraphicsBeginImageContextWithOptions(currentPositionView.bounds.size, NO, 0.0);
@@ -162,12 +191,31 @@ static const CGFloat DESIGN_ACTION_PREVIEW_HEIGHT = 420;
 - (void)prepareForReuse {
     DDLogVerbose(@"%@ prepareForReuse", LOG_TAG);
     
-    [super prepareForReuse];
-    
-    self.playerLayer = nil;
+    [self resetVideo];
     self.actionView.hidden = NO;
+
+    [super prepareForReuse];
+}
+
+- (void)resetVideo {
+    DDLogVerbose(@"%@ resetVideo", LOG_TAG);
+
+    [self stopVideo];
+    
+    if (self.timeObserverToken) {
+        [self.videoPlayer removeTimeObserver:self.timeObserverToken];
+        self.timeObserverToken = nil;
+    }
     
     [[NSNotificationCenter defaultCenter] removeObserver:self name:AVPlayerItemDidPlayToEndTimeNotification object:self.videoPlayer.currentItem];
+    
+    self.playerLayer.player = nil;
+    [self.playerLayer removeFromSuperlayer];
+    self.playerLayer = nil;
+    [self.videoPlayer replaceCurrentItemWithPlayerItem:nil];
+    self.videoPlayer = nil;
+    self.videoDescriptor = nil;
+    self.audioSessionManager = nil;
 }
 
 - (void)layoutSubviews {
@@ -182,6 +230,8 @@ static const CGFloat DESIGN_ACTION_PREVIEW_HEIGHT = 420;
 
 - (void)bindWithItem:(Item *)item {
     DDLogVerbose(@"%@ bindWithItem: %@", LOG_TAG, item);
+
+    [self resetVideo];
     
     if (item.isPeerItem) {
         PeerVideoItem *peerVideoItem = (PeerVideoItem *)item;
@@ -209,6 +259,8 @@ static const CGFloat DESIGN_ACTION_PREVIEW_HEIGHT = 420;
 
 - (void)bindWithPreviewMedia:(nonnull UIPreviewMedia *)previewMedia {
     DDLogVerbose(@"%@ bindWithPreviewMedia: %@", LOG_TAG, previewMedia);
+
+    [self resetVideo];
     
     NSURL *videoURL = previewMedia.url;
     
@@ -227,7 +279,7 @@ static const CGFloat DESIGN_ACTION_PREVIEW_HEIGHT = 420;
         if (CMTIME_IS_NUMERIC([self.videoPlayer.currentItem.asset duration])) {
             float duration = CMTimeGetSeconds([self.videoPlayer.currentItem.asset duration]);
             if (duration != 0) {
-                CGFloat sliderWidth = Design.DISPLAY_WIDTH - (self.sliderLeadingConstraint.constant + self.sliderTrailingConstraint.constant);
+                CGFloat sliderWidth = Design.DISPLAY_WIDTH - (2 * DESIGN_ACTION_CONTAINER_INSET * Design.WIDTH_RATIO) - (self.sliderLeadingConstraint.constant + self.sliderTrailingConstraint.constant);
                 float interval = 0.5f * duration / sliderWidth;
                 
                 FullScreenVideoCell __weak *weakSelf = self;
@@ -264,6 +316,8 @@ static const CGFloat DESIGN_ACTION_PREVIEW_HEIGHT = 420;
 
 - (void)stopVideo {
     DDLogVerbose(@"%@ stopVideo", LOG_TAG);
+
+    self.playbackRequested = NO;
     
     if (self.videoPlayer) {
         [self.videoPlayer pause];
@@ -311,6 +365,7 @@ static const CGFloat DESIGN_ACTION_PREVIEW_HEIGHT = 420;
     DDLogVerbose(@"%@ handlePlayViewTapGestureRecognizer: %@", LOG_TAG, recognizer);
     
     if ([self videoPlayerIsPlaying]) {
+        self.playbackRequested = NO;
         [self.videoPlayer pause];
         self.playImageView.image = [UIImage imageNamed:@"AudioItemPlayerPlay"];
     } else {
@@ -329,6 +384,8 @@ static const CGFloat DESIGN_ACTION_PREVIEW_HEIGHT = 420;
 
 - (void)itemDidFinishPlaying {
     DDLogVerbose(@"%@ itemDidFinishPlaying", LOG_TAG);
+
+    self.playbackRequested = NO;
     
     [self.videoPlayer.currentItem seekToTime:kCMTimeZero completionHandler:nil];
     [self.audioSessionManager releaseAudioSession];
@@ -350,18 +407,27 @@ static const CGFloat DESIGN_ACTION_PREVIEW_HEIGHT = 420;
     
     self.audioSessionManager = audioSession;
     self.videoPlayer.muted = isMuted;
+    self.playbackRequested = YES;
+    AVPlayer *player = self.videoPlayer;
+    __weak FullScreenVideoCell *weakCell = self;
     [audioSession startAudioSessionWithCompletion:^{
-        [self.videoPlayer play];
+        FullScreenVideoCell *strongSelf = weakCell;
+        if (strongSelf.playbackRequested && strongSelf.videoPlayer == player) {
+            [player play];
+        }
     }];
     self.playImageView.image = [UIImage imageNamed:@"AudioItemPlayerPause"];
     
     if (CMTIME_IS_NUMERIC([self.videoPlayer.currentItem.asset duration])) {
         float duration = CMTimeGetSeconds([self.videoPlayer.currentItem.asset duration]);
         if (duration != 0) {
-            CGFloat sliderWidth = Design.DISPLAY_WIDTH - (self.sliderLeadingConstraint.constant + self.sliderTrailingConstraint.constant);
+            CGFloat sliderWidth = Design.DISPLAY_WIDTH - (2 * DESIGN_ACTION_CONTAINER_INSET * Design.WIDTH_RATIO) - (self.sliderLeadingConstraint.constant + self.sliderTrailingConstraint.constant);
             float interval = 0.5f * duration / sliderWidth;
             
             FullScreenVideoCell __weak *weakSelf = self;
+            if (self.timeObserverToken) {
+                [self.videoPlayer removeTimeObserver:self.timeObserverToken];
+            }
             self.timeObserverToken = [self.videoPlayer addPeriodicTimeObserverForInterval:CMTimeMakeWithSeconds(interval, NSEC_PER_SEC) queue:dispatch_get_main_queue() usingBlock:
                                       ^(CMTime time) {
                 [weakSelf updateProgressTime];

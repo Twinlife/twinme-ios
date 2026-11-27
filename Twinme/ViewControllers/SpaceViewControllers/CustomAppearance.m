@@ -11,7 +11,8 @@
 #import <Twinme/TLSpace.h>
 
 #import <TwinmeCommon/Design.h>
-#import "UIColor+Hex.h"
+#import <TwinmeCommon/UIColor+Hex.h>
+
 #import "SpaceSetting.h"
 
 @interface CustomAppearance ()

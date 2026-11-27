@@ -79,7 +79,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.contentView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.contentView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
 }
 
 @end

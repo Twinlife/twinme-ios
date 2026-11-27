@@ -28,6 +28,6 @@
 
 @property (weak, nonatomic) id<MenuReactionDelegate> menuReactionDelegate;
 
-- (void)openMenu:(BOOL)isPeerItem displayAvatar:(BOOL)displayAvatar;;
+- (void)openMenu:(BOOL)isPeerItem displayAvatar:(BOOL)displayAvatar reactionType:(NSInteger)reactionType;
 
 @end

@@ -73,6 +73,12 @@ static const int ddLogLevel = DDLogLevelWarning;
     DDLogVerbose(@"%@ bind: %@", LOG_TAG, previewFile);
     
     self.imageView.image = previewFile.icon;
+    
+    if (previewFile.icon.renderingMode == UIImageRenderingModeAlwaysTemplate) {
+        self.imageView.tintColor = Design.UNSELECTED_TAB_COLOR;
+    } else {
+        self.imageView.tintColor = [UIColor clearColor];
+    }
         
     NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] initWithString:previewFile.title attributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_MEDIUM38, NSFontAttributeName, nil]];
     if (![previewFile.size isEqual:@""]) {

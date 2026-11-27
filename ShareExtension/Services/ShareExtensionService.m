@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2021-2025 twinlife SA.
+ *  Copyright (c) 2021-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -10,12 +10,8 @@
 #import <CocoaLumberjack.h>
 #import <BackgroundTasks/BackgroundTasks.h>
 
-#import <WebRTC/RTCLogging.h>
-#import <WebRTC/RTCSSLAdapter.h>
-
 #import <Twinlife/TLTwinlife.h>
 #import <Twinlife/TLManagementService.h>
-#import <Twinlife/TLPeerConnectionService.h>
 #import <Twinlife/TLAccountService.h>
 #import <Twinlife/TLConnectivityService.h>
 #import <Twinlife/TLConversationService.h>
@@ -27,7 +23,6 @@
 #import <Twinlife/TLTwincodeOutboundService.h>
 #import <Twinlife/TLImageService.h>
 #import <Twinlife/TLTwinlifeContext.h>
-#import <Twinlife/TLPeerConnectionService.h>
 #import <Twinlife/TLFilter.h>
 
 #import <Twinme/TLTwinmeAttributes.h>
@@ -35,15 +30,11 @@
 #import <Twinme/TLNotificationCenter.h>
 #import <Twinme/TLTwinmeConfiguration.h>
 #import <Twinme/TLMessage.h>
-#import <Twinme/TLTyping.h>
 #import <Twinme/TLOriginator.h>
 #import <Twinme/TLContact.h>
 #import <Twinme/TLSpace.h>
 #import <Twinme/TLSpaceSettings.h>
 #import <Twinme/TLGroup.h>
-#import <Twinme/TLGroupMember.h>
-#import <Twinme/TLRoomCommand.h>
-#import <Twinme/TLRoomCommandResult.h>
 #import <Twinme/TLTwinmeApplication.h>
 #import <Twinme/TLTwinmeContext.h>
 
@@ -65,7 +56,6 @@ static const int GET_CONTACTS_DONE = 1 << 3;
 static const int GET_GROUPS = 1 << 4;
 static const int GET_GROUPS_DONE = 1 << 5;
 static const int PUSH_OBJECT = 1 << 7;
-static const int PUSH_FILE = 1 << 8;
 static const int FIND_CONTACTS_AND_GROUPS = 1 << 9;
 static const int FIND_CONTACTS_AND_GROUPS_DONE = 1 << 10;
 static const int GET_SPACES = 1 << 11;
@@ -91,32 +81,32 @@ static NSString *APPLICATION_SCHEME = @"skred";
 
 - (instancetype)init {
     
-    self = [super initWithName:APPLICATION_NAME applicationVersion:[[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"] serializers:@[[[TLMessageSerializer alloc] init], [[TLTypingSerializer alloc] init], [[TLRoomCommandSerializer alloc] init], [[TLRoomCommandResultSerializer alloc] init]] enableKeepAlive:NO enableSetup:NO enableCaches:NO enableReports:NO enableInvocations:NO enableSpaces:YES refreshBadgeDelay:-1.0];
+    self = [super initWithName:APPLICATION_NAME applicationVersion:[[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"] serializers:@[[[TLMessageSerializer alloc] init]] enableKeepAlive:NO enableSetup:NO enableCaches:NO enableReports:NO enableInvocations:NO refreshBadgeDelay:-1.0 modules:nil];
     
     if (self) {
         // Disable the account service to prevent any connection to the server.
-        self.accountServiceConfiguration.serviceOn = false;
+        self.accountServiceConfiguration.serviceOn = NO;
         self.accountServiceConfiguration.defaultAuthenticationAuthority = TLAccountServiceAuthenticationAuthorityUnregistered;
-        self.conversationServiceConfiguration.serviceOn = true;
-        self.conversationServiceConfiguration.enableScheduler = false;
+        self.conversationServiceConfiguration.serviceOn = YES;
+        self.conversationServiceConfiguration.enableScheduler = NO;
         self.conversationServiceConfiguration.lockIdentifier = 3;
 
         // Disable the connectivity service to prevent any connection to the server.
-        self.connectivityServiceConfiguration.serviceOn = false;
-        self.notificationServiceConfiguration.serviceOn = false;
+        self.connectivityServiceConfiguration.serviceOn = NO;
+        self.notificationServiceConfiguration.serviceOn = NO;
         // Disable the management service.
-        self.managementServiceConfiguration.saveEnvironment = false;
-        self.managementServiceConfiguration.serviceOn = false;
+        self.managementServiceConfiguration.saveEnvironment = NO;
+        self.managementServiceConfiguration.serviceOn = NO;
         // Disable the P2P service.
-        self.peerConnectionServiceConfiguration.serviceOn = false;
-        self.peerConnectionServiceConfiguration.acceptIncomingCalls = false;
+        self.peerConnectionServiceConfiguration.serviceOn = NO;
+        self.peerConnectionServiceConfiguration.acceptIncomingCalls = NO;
         // Disable Audio and Video.
-        self.peerConnectionServiceConfiguration.enableAudioVideo = false;
-        self.repositoryServiceConfiguration.serviceOn = true;
-        self.twincodeFactoryServiceConfiguration.serviceOn = true;
-        self.twincodeInboundServiceConfiguration.serviceOn = true;
-        self.twincodeOutboundServiceConfiguration.serviceOn = true;
-        self.imageServiceConfiguration.serviceOn = true;
+        self.peerConnectionServiceConfiguration.enableAudioVideo = NO;
+        self.repositoryServiceConfiguration.serviceOn = YES;
+        self.twincodeFactoryServiceConfiguration.serviceOn = YES;
+        self.twincodeInboundServiceConfiguration.serviceOn = YES;
+        self.twincodeOutboundServiceConfiguration.serviceOn = YES;
+        self.imageServiceConfiguration.serviceOn = YES;
     }
     return self;
 }
@@ -170,7 +160,7 @@ static NSString *APPLICATION_SCHEME = @"skred";
 
 @property (weak) ShareExtensionService *service;
 
-- (nonnull nonnull instancetype)initWithService:(nonnull ShareExtensionService *)service;
+- (nonnull instancetype)initWithService:(nonnull ShareExtensionService *)service;
 
 @end
 
@@ -224,7 +214,7 @@ static NSString *APPLICATION_SCHEME = @"skred";
         return;
     }
     
-    if (operationId.intValue == PUSH_OBJECT || operationId.intValue == PUSH_FILE) {
+    if (operationId.intValue == PUSH_OBJECT) {
         [self.service onPushDescriptor:nil];
     }
 }
@@ -240,7 +230,7 @@ static ShareExtensionService *INSTANCE;
 
 + (void)initialize {
     
-    // Create the main instance and do the Twinlife, TwinmeContext and WebRTC setup.
+    // Create the main instance and do the Twinlife and TwinmeContext setup.
     INSTANCE = [[ShareExtensionService alloc] init];
 }
 
@@ -265,11 +255,6 @@ static ShareExtensionService *INSTANCE;
         _state = 0;
         _requestIds = [NSMutableDictionary dictionary];
         _shareServiceConversationServiceDelegate = [[ShareServiceConversationServiceDelegate alloc] initWithService:self];
-        RTCInitializeSSL();
-        
-#if defined(NDEBUG)
-        RTCSetMinDebugLogLevel(RTCLoggingSeverityWarning);
-#endif
     }
     return self;
 }
@@ -329,14 +314,15 @@ static ShareExtensionService *INSTANCE;
         BGAppRefreshTaskRequest *request = [[BGAppRefreshTaskRequest alloc] initWithIdentifier:SCHEDULER_TASK_NAME];
         request.earliestBeginDate = [[NSDate alloc] initWithTimeIntervalSinceNow:10.0];
         [[BGTaskScheduler sharedScheduler] submitTaskRequest:request error:&error];
-        DDLogVerbose(@"%@ stop task scheduled at %@ error: %@", LOG_TAG, request.earliestBeginDate, error);
+        DDLogError(@"%@ stop task scheduled at %@ error: %@", LOG_TAG, request.earliestBeginDate, error);
     }
-    
 
     // Clear memory before suspending.
     self.conversation = nil;
     self.space = nil;
+    self.findName = nil;
     self.state = 0;
+    self.work = 0;
 
     if (self.initialized) {
         [self.twinmeContext removeDelegate:self];
@@ -611,13 +597,6 @@ static ShareExtensionService *INSTANCE;
     [self.twinmeContext pushObjectWithRequestId:requestId conversation:self.conversation sendTo:nil replyTo:nil message:message copyAllowed:copyAllowed expireTimeout:0];
 }
 
-- (void)pushFileWithPath:(nonnull NSString *)path type:(TLDescriptorType)type toBeDeleted:(BOOL)toBeDeleted copyAllowed:(BOOL)copyAllowed {
-    DDLogVerbose(@"%@ pushFileWithPath: %@ type: %d toBeDeleted: %d copyAllowed: %d", LOG_TAG, path, type, toBeDeleted, copyAllowed);
-    
-    int64_t requestId = [self newOperation:PUSH_FILE];
-    [self.twinmeContext pushFileWithRequestId:requestId conversation:self.conversation sendTo:nil replyTo:nil path:path type:type toBeDeleted:toBeDeleted copyAllowed:copyAllowed expireTimeout:0];
-}
-
 - (void)findContactsAndGroupsByName:(nonnull NSString *)name {
     DDLogVerbose(@"%@ findContactsAndGroupsByName: %@", LOG_TAG, name);
     
@@ -698,12 +677,9 @@ static ShareExtensionService *INSTANCE;
             self.state |= GET_CURRENT_SPACE_DONE;
             self.space = space;
             dispatch_async(dispatch_get_main_queue(), ^{
-                self.state |= GET_CURRENT_SPACE_DONE;
-                self.space = space;
-                if (self.space) {
+                if (space) {
                     [self.shareExtensionServiceDelegate onGetCurrentSpace:space];
                 }
-                [self onOperation];
             });
             [self onOperation];
         }];
@@ -722,13 +698,13 @@ static ShareExtensionService *INSTANCE;
         [self.twinmeContext findSpacesWithPredicate:^BOOL(TLSpace *space) {
             return !space.settings.isSecret;
         } withBlock:^(NSMutableArray<TLSpace *> *spaces) {
-            
+            self.state |= GET_SPACES_DONE;
             dispatch_async(dispatch_get_main_queue(), ^{
                 [self.shareExtensionServiceDelegate onGetSpaces:spaces];
-                self.state |= GET_SPACES_DONE;
-                [self onOperation];
             });
+            [self onOperation];
         }];
+        return;
     }
     if ((self.state & GET_SPACES_DONE) == 0) {
         return;
@@ -781,39 +757,18 @@ static ShareExtensionService *INSTANCE;
     }
 
     //
-    // Step 4: get the list of groups before the conversations.
-    //
-    if ((self.state & GET_GROUPS) == 0) {
-        self.state |= GET_GROUPS;
-        
-        int64_t requestId = [self newOperation:GET_GROUPS];
-        DDLogVerbose(@"%@ getGroupsWithRequestId: %lld", LOG_TAG, requestId);
-        
-        [self.twinmeContext findGroupsWithFilter:[self.twinmeContext createSpaceFilter] withBlock:^(NSMutableArray<TLGroup *> *groups) {
-            dispatch_async(dispatch_get_main_queue(), ^{
-                [self finishOperation:requestId];
-                [(id<ShareExtensionServiceDelegate>)self.shareExtensionServiceDelegate onGetGroups:groups];
-                self.state |= GET_GROUPS_DONE;
-                [self onOperation];
-            });
-        }];
-    }
-    if ((self.state & GET_GROUPS_DONE) == 0) {
-        return;
-    }
-    
-    //
     // We must search for a contact and group with some name.
     //
     if ((self.work & FIND_CONTACTS_AND_GROUPS) != 0) {
         if ((self.state & FIND_CONTACTS_AND_GROUPS) == 0) {
             self.state |= FIND_CONTACTS_AND_GROUPS;
-            
+
+            NSString *findName = self.findName ? self.findName : @"";
             TLFilter *contactFilter = [self.twinmeContext createSpaceFilter];
             contactFilter.acceptWithObject = ^BOOL(id<TLDatabaseObject> object) {
                 TLContact *contact = (TLContact *)object;
                 NSString *contactName = [contact.name stringByFoldingWithOptions:NSDiacriticInsensitiveSearch locale:[NSLocale currentLocale]];
-                return [contact hasPeer] && [contact.space.uuid isEqual:self.space.uuid] && [contactName.lowercaseString containsString:self.findName];
+                return [contact hasPeer] && [contact.space.uuid isEqual:self.space.uuid] && [contactName.lowercaseString containsString:findName];
             };
            
             [self.twinmeContext findContactsWithFilter:contactFilter withBlock:^(NSMutableArray<TLContact *> *contacts) {
@@ -828,7 +783,7 @@ static ShareExtensionService *INSTANCE;
             groupFilter.acceptWithObject = ^BOOL(id<TLDatabaseObject> object) {
                 TLGroup *group = (TLGroup *)object;
                 NSString *groupName = [group.name stringByFoldingWithOptions:NSDiacriticInsensitiveSearch locale:[NSLocale currentLocale]];
-                return [group.space.uuid isEqual:self.space.uuid] && [groupName.lowercaseString containsString:self.findName];
+                return [group.space.uuid isEqual:self.space.uuid] && [groupName.lowercaseString containsString:findName];
             };
             [self.twinmeContext findGroupsWithFilter:groupFilter withBlock:^(NSMutableArray<TLGroup *> *groups) {
                 self.state |= FIND_CONTACTS_AND_GROUPS_DONE;

@@ -30,7 +30,7 @@
 @property (weak, nonatomic) id<MenuActionConversationDelegate> menuActionConversationDelegate;
 @property (nonatomic) BOOL sendAllowed;
 
-- (instancetype)initWithSpaceSettings:(nonnull TLSpaceSettings *)spaceSettings sendAllowed:(BOOL)sendAllowed;
+- (nonnull instancetype)initWithSpaceSettings:(nonnull TLSpaceSettings *)spaceSettings sendAllowed:(BOOL)sendAllowed;
 
 - (void)openMenu;
 

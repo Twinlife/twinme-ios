@@ -47,8 +47,6 @@ static const int GET_CONVERSATIONS = 1 << 19;
 static const int GET_CONVERSATIONS_DONE = 1 << 20;
 static const int GET_SPACE_NOTIFICATIONS = 1 << 21;
 static const int GET_SPACE_NOTIFICATIONS_DONE = 1 << 22;
-static const int GET_TRANSFER_CALL = 1 << 12;
-static const int GET_TRANSFER_CALL_DONE = 1 << 13;
 static const int FIND_SUBJECT = 1 << 16;
 static const int SET_LEVEL = 1 << 23;
 static const int CREATE_LEVEL = 1 << 24;
@@ -87,12 +85,6 @@ static const int DELETE_LEVEL = 1 << 25;
 - (void)onCreateProfile:(nonnull TLProfile *)profile;
 
 - (void)onUpdateProfile:(TLProfile *)profile;
-
-- (void)onCreateCallReceiver:(nonnull TLCallReceiver *)callReceiver;
-
-- (void)onUpdateCallReceiver:(TLCallReceiver *)callReceiver;
-
-- (void)onDeleteCallReceiver:(nonnull NSUUID *)callReceiverId;
 
 - (void)onUpdatePendingNotifications:(BOOL)hasPendingNotifications;
 
@@ -182,24 +174,6 @@ static const int DELETE_LEVEL = 1 << 25;
     [(MainService *)self.service onUpdatePendingNotifications:hasPendingNotifications];
 }
 
-- (void)onCreateCallReceiverWithRequestId:(int64_t)requestId callReceiver:(TLCallReceiver *)callReceiver {
-    DDLogVerbose(@"%@ onCreateCallReceiverWithRequestId: %lld callReceiver: %@", LOG_TAG, requestId, callReceiver);
-
-    [(MainService *) self.service onCreateCallReceiver:callReceiver];
-}
-
-- (void)onUpdateCallReceiverWithRequestId:(int64_t)requestId callReceiver:(TLCallReceiver *)callReceiver {
-    DDLogVerbose(@"%@ onUpdateCallReceiverWithRequestId: %lld callReceiver: %@", LOG_TAG, requestId, callReceiver);
-
-    [(MainService *) self.service onUpdateCallReceiver:callReceiver];
-}
-
-- (void)onDeleteCallReceiverWithRequestId:(int64_t)requestId callReceiverId:(NSUUID *)callReceiverId {
-    DDLogVerbose(@"%@ onDeleteCallReceiverWithRequestId: %lld callReceiverId: %@", LOG_TAG, requestId, callReceiverId);
-
-    [(MainService *) self.service onDeleteCallReceiver:callReceiverId];
-}
-
 - (void)onErrorWithRequestId:(int64_t)requestId errorCode:(TLBaseServiceErrorCode)errorcode errorParameter:(NSString *)errorParameter {
     
     int operationId = [self.service getOperation:requestId];
@@ -255,17 +229,6 @@ static const int DELETE_LEVEL = 1 << 25;
         _service = service;
     }
     return self;
-}
-
-- (void)onSubscribeUpdateWithRequestId:(int64_t)requestId errorCode:(TLBaseServiceErrorCode)errorCode {
-    DDLogVerbose(@"%@ onSubscribeUpdateWithRequestId: %lld  errorCode: %d", LOG_TAG, requestId, errorCode);
-    
-    int operationId = [self.service getOperation:requestId];
-    if (!operationId) {
-        return;
-    }
-    
-    [self.service onSubscribeUpdate:errorCode];
 }
 
 @end
@@ -485,29 +448,6 @@ static const int DELETE_LEVEL = 1 << 25;
     }
 
     //
-    // Step 4
-    //
-
-    if ((self.state & GET_TRANSFER_CALL) == 0) {
-        self.state |= GET_TRANSFER_CALL;
-        
-        TLFilter *filter = [TLFilter alloc];
-        filter.acceptWithObject = ^BOOL(id<TLDatabaseObject> object) {
-            TLCallReceiver *callReceiver = (TLCallReceiver *)object;
-            
-            return callReceiver.isTransfer;
-        };
-        [self.twinmeContext findCallReceiversWithFilter:filter withBlock:^(NSMutableArray<TLCallReceiver *> *callReceivers) {
-            [self onGetTransfertCall:callReceivers];
-        }];
-        return;
-    }
-    
-    if ((self.state & GET_TRANSFER_CALL_DONE) == 0) {
-        return;
-    }
-
-    //
     // Step 5: get the list of spaces.
     //
     if ((self.state & GET_SPACES) == 0) {
@@ -571,7 +511,11 @@ static const int DELETE_LEVEL = 1 << 25;
             self.state |= SUBSCRIBE_FEATURE;
             
             int64_t requestId = [self newOperation:SUBSCRIBE_FEATURE];
-            [[self.twinmeContext getAccountService] subscribeFeatureWithRequestId:requestId merchantId:TLMerchantIdentificationTypeApple purchaseProductId:self.productId purchaseToken:self.purchaseToken purchaseOrderId:self.purchaseOrderId];
+
+            [[self.twinmeContext getAccountService] subscribeFeatureWithMerchant:TLMerchantIdentificationTypeApple purchaseProductId:self.productId purchaseToken:self.purchaseToken purchaseOrderId:self.purchaseOrderId withBlock:^(TLBaseServiceErrorCode errorCode, TLSubscription *subscription) {
+                [self onSubscribeFeature:errorCode subscription:subscription];
+            }];
+            
             return;
         }
         if ((self.state & SUBSCRIBE_FEATURE_DONE) == 0) {
@@ -670,47 +614,6 @@ static const int DELETE_LEVEL = 1 << 25;
     }
 }
 
-- (void)onGetTransfertCall:(NSArray *)callReceivers {
-    DDLogVerbose(@"%@ onGetTransfertCall: %@", LOG_TAG, callReceivers);
-    
-    self.state |= GET_TRANSFER_CALL_DONE;
-    
-    if (callReceivers.count > 0) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [(id<MainServiceDelegate>)self.delegate onGetTransfertCall:[callReceivers objectAtIndex:0]];
-        });
-    }
-    [self onOperation];
-}
-
-- (void)onCreateCallReceiver:(TLCallReceiver *)callReceiver {
-    DDLogVerbose(@"%@ onCreateCallReceiver: %@", LOG_TAG, callReceiver);
-        
-    if (callReceiver.isTransfer) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [(id<MainServiceDelegate>)self.delegate onCreateTransfertCall:callReceiver];
-        });
-    }
-}
-
-- (void)onUpdateCallReceiver:(TLCallReceiver *)callReceiver {
-    DDLogVerbose(@"%@ onUpdateCallReceiver: %@", LOG_TAG, callReceiver);
-        
-    if (callReceiver.isTransfer) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [(id<MainServiceDelegate>)self.delegate onUpdateTransfertCall:callReceiver];
-        });
-    }
-}
-
-- (void)onDeleteCallReceiver:(NSUUID *)callReceiverId {
-    DDLogVerbose(@"%@ onDeleteCallReceiver: %@", LOG_TAG, callReceiverId);
-
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [(id<MainServiceDelegate>)self.delegate onDeleteTransfertCall:callReceiverId];
-    });
-}
-
 - (void)onUpdatePendingNotifications:(BOOL)hasPendingNotifications {
     DDLogVerbose(@"%@ onUpdatePendingNotifications: %@", LOG_TAG, hasPendingNotifications ? @"YES" : @"NO");
 
@@ -737,8 +640,8 @@ static const int DELETE_LEVEL = 1 << 25;
     });
 }
 
-- (void)onSubscribeUpdate:(TLBaseServiceErrorCode)errorCode {
-    DDLogVerbose(@"%@ onSubscribeUpdate: %d", LOG_TAG, errorCode);
+- (void)onSubscribeFeature:(TLBaseServiceErrorCode)errorCode subscription:(nullable TLSubscription *)subscription {
+    DDLogVerbose(@"%@ onSubscribeFeature: %d subscription: %@", LOG_TAG, errorCode, subscription);
     
     // When we are offline or failed to send the request, we must retry.
     if (errorCode == TLBaseServiceErrorCodeTwinlifeOffline) {
@@ -748,15 +651,21 @@ static const int DELETE_LEVEL = 1 << 25;
     }
 
     self.state |= SUBSCRIBE_FEATURE_DONE;
+    // Query the account service from the twinlife executor thread, not from the main UI thread.
+    BOOL isSubscribed = errorCode == TLBaseServiceErrorCodeSuccess && [[self.twinmeContext getAccountService] isFeatureSubscribedWithName:@"group-call"];
     dispatch_async(dispatch_get_main_queue(), ^{
         if (errorCode == TLBaseServiceErrorCodeSuccess) {
-            [(id<MainServiceDelegate>)self.delegate onSubscribeSuccess];
+            if (isSubscribed) {
+                [(id<MainServiceDelegate>)self.delegate onSubscribeSuccess];
+            } else {
+                [(id<MainServiceDelegate>)self.delegate onSubscribeCancel];
+            }
         } else {
             [(id<MainServiceDelegate>)self.delegate onSubscribeFailed:errorCode];
         }
     });
-    [self onOperation];
 }
+
 
 - (void)onFatalErrorWithErrorCode:(TLBaseServiceErrorCode)errorCode databaseError:(NSError *)databaseError {
     DDLogVerbose(@"%@ onFatalErrorWithErrorCode: %d databaseError:%@", LOG_TAG, errorCode, databaseError);

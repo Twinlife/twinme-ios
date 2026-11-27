@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019-2021 twinlife SA.
+ *  Copyright (c) 2019-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -8,19 +8,17 @@
 
 #import <CocoaLumberjack.h>
 
-#import "ConversationViewController.h"
-
 #import <Utils/NSString+Utils.h>
 
 #import "MenuSendOptionsView.h"
 #import "MessageSettingsViewController.h"
-#import "ConversationViewController.h"
 
 #import "SettingsValueItemCell.h"
 #import "SettingsItemCell.h"
 #import "MenuSelectValueView.h"
 #import "UITimeout.h"
 
+#import <TwinmeCommon/ConversationViewController.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/UIViewController+Utils.h>
 
@@ -112,6 +110,7 @@ typedef enum {
     DDLogVerbose(@"%@ updateTimeout: %lld", LOG_TAG, timeout);
     
     self.timeout = timeout;
+    
 }
 
 - (void)reloadData {
@@ -209,8 +208,7 @@ typedef enum {
         }
         
         cell.forceDarkMode = self.forceDarkMode;
-        [cell bindWithTitle:TwinmeLocalizedString(@"application_timeout", nil) value:[NSString formatTimeout:self.timeout] icon:[UIImage imageNamed:@"SendOptionEphemeralIcon"] backgroundColor:Design.POPUP_BACKGROUND_COLOR];
-        
+        [cell bindWithTitle:TwinmeLocalizedString(@"application_timeout", nil) value:[NSString formatTimeout:self.timeout] icon:[UIImage imageNamed:@"SendOptionEphemeralIcon"] backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
         return cell;
     } else {
         SettingsItemCell *cell = [tableView dequeueReusableCellWithIdentifier:SETTINGS_CELL_IDENTIFIER];
@@ -240,7 +238,7 @@ typedef enum {
             icon = self.allowCopy ? [UIImage imageNamed:@"SendOptionCopyAllowedIcon"] : [UIImage imageNamed:@"SendOptionCopyIcon"];
         }
         
-        [cell bindWithTitle:title subTitle:nil icon:icon stateSwitch:switchState tagSwitch:tag hiddenSwitch:NO disableSwitch:NO backgroundColor:Design.POPUP_BACKGROUND_COLOR hiddenSeparator:hideSeparator];
+        [cell bindWithTitle:title subTitle:nil icon:icon stateSwitch:switchState tagSwitch:tag hiddenSwitch:NO disableSwitch:NO backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR hiddenSeparator:hideSeparator];
         
         return cell;
     }

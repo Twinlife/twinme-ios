@@ -18,30 +18,33 @@
                 <rect key="frame" x="0.0" y="0.0" width="750" height="120"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
+                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Sub-Cn-Vew">
+                        <rect key="frame" x="24" y="0.0" width="702" height="120"/>
+                        <subviews>
                     <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="EndChevron" translatesAutoresizingMaskIntoConstraints="NO" id="gVz-WG-7a1">
-                        <rect key="frame" x="702" y="47" width="16" height="26"/>
+                        <rect key="frame" x="654" y="47" width="16" height="26"/>
                         <constraints>
                             <constraint firstAttribute="height" constant="26" id="20B-6l-RDE"/>
                         </constraints>
                     </imageView>
                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text=".label" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Jdn-Zo-KTO">
-                        <rect key="frame" x="32" y="0.0" width="480" height="120"/>
+                        <rect key="frame" x="32" y="0.0" width="432" height="120"/>
                         <constraints>
-                            <constraint firstAttribute="width" priority="750" constant="480" id="SxS-UI-cDl"/>
+                            <constraint firstAttribute="width" priority="750" constant="432" id="SxS-UI-cDl"/>
                         </constraints>
                         <fontDescription key="fontDescription" type="system" pointSize="32"/>
                         <nil key="textColor"/>
                         <nil key="highlightedColor"/>
                     </label>
                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="qmm-sn-vJg">
-                        <rect key="frame" x="0.0" y="119" width="750" height="1"/>
+                        <rect key="frame" x="0.0" y="119" width="702" height="1"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                         <constraints>
                             <constraint firstAttribute="height" constant="1" id="lfR-oc-KMb"/>
                         </constraints>
                     </view>
                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="JeW-rz-Fd4">
-                        <rect key="frame" x="544" y="35" width="126" height="50"/>
+                        <rect key="frame" x="496" y="35" width="126" height="50"/>
                         <subviews>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text=".label" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="IEw-AV-iBq">
                                 <rect key="frame" x="5" y="6" width="116" height="38.333333333333336"/>
@@ -59,24 +62,37 @@
                             <constraint firstItem="IEw-AV-iBq" firstAttribute="leading" secondItem="JeW-rz-Fd4" secondAttribute="leading" constant="5" id="m8N-yB-fWr"/>
                         </constraints>
                     </view>
+                        </subviews>
+                        <constraints>
+                            <constraint firstItem="Jdn-Zo-KTO" firstAttribute="centerY" secondItem="Sub-Cn-Vew" secondAttribute="centerY" id="HHy-sN-LYM"/>
+                            <constraint firstItem="qmm-sn-vJg" firstAttribute="width" secondItem="Sub-Cn-Vew" secondAttribute="width" id="Lfu-Zn-2Zy"/>
+                            <constraint firstItem="Jdn-Zo-KTO" firstAttribute="leading" secondItem="Sub-Cn-Vew" secondAttribute="leading" constant="32" id="Mfv-BX-83k"/>
+                            <constraint firstAttribute="trailing" secondItem="gVz-WG-7a1" secondAttribute="trailing" constant="32" id="PNt-yC-ZtE"/>
+                            <constraint firstItem="qmm-sn-vJg" firstAttribute="centerX" secondItem="Sub-Cn-Vew" secondAttribute="centerX" id="Q8v-ni-WOk"/>
+                            <constraint firstItem="JeW-rz-Fd4" firstAttribute="leading" secondItem="Jdn-Zo-KTO" secondAttribute="trailing" constant="32" id="aL6-Hi-Iai"/>
+                            <constraint firstItem="gVz-WG-7a1" firstAttribute="leading" secondItem="JeW-rz-Fd4" secondAttribute="trailing" constant="32" id="cCs-Du-ZK7"/>
+                            <constraint firstItem="Jdn-Zo-KTO" firstAttribute="height" secondItem="Sub-Cn-Vew" secondAttribute="height" id="dYY-id-eVE"/>
+                            <constraint firstItem="gVz-WG-7a1" firstAttribute="width" secondItem="gVz-WG-7a1" secondAttribute="height" multiplier="8:13" id="ds5-Rp-YYg"/>
+                            <constraint firstAttribute="bottom" secondItem="qmm-sn-vJg" secondAttribute="bottom" id="tJa-t9-Nsy"/>
+                            <constraint firstItem="JeW-rz-Fd4" firstAttribute="centerY" secondItem="Sub-Cn-Vew" secondAttribute="centerY" id="tjZ-b6-DtU"/>
+                            <constraint firstItem="gVz-WG-7a1" firstAttribute="centerY" secondItem="Sub-Cn-Vew" secondAttribute="centerY" id="y1b-U1-PPe"/>
+                        </constraints>
+                    </view>
                 </subviews>
                 <constraints>
-                    <constraint firstItem="Jdn-Zo-KTO" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="HHy-sN-LYM"/>
-                    <constraint firstItem="qmm-sn-vJg" firstAttribute="width" secondItem="H2p-sc-9uM" secondAttribute="width" id="Lfu-Zn-2Zy"/>
-                    <constraint firstItem="Jdn-Zo-KTO" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="32" id="Mfv-BX-83k"/>
-                    <constraint firstAttribute="trailing" secondItem="gVz-WG-7a1" secondAttribute="trailing" constant="32" id="PNt-yC-ZtE"/>
-                    <constraint firstItem="qmm-sn-vJg" firstAttribute="centerX" secondItem="H2p-sc-9uM" secondAttribute="centerX" id="Q8v-ni-WOk"/>
-                    <constraint firstItem="JeW-rz-Fd4" firstAttribute="leading" secondItem="Jdn-Zo-KTO" secondAttribute="trailing" constant="32" id="aL6-Hi-Iai"/>
-                    <constraint firstItem="gVz-WG-7a1" firstAttribute="leading" secondItem="JeW-rz-Fd4" secondAttribute="trailing" constant="32" id="cCs-Du-ZK7"/>
-                    <constraint firstItem="Jdn-Zo-KTO" firstAttribute="height" secondItem="H2p-sc-9uM" secondAttribute="height" id="dYY-id-eVE"/>
-                    <constraint firstItem="gVz-WG-7a1" firstAttribute="width" secondItem="gVz-WG-7a1" secondAttribute="height" multiplier="8:13" id="ds5-Rp-YYg"/>
-                    <constraint firstAttribute="bottom" secondItem="qmm-sn-vJg" secondAttribute="bottom" id="tJa-t9-Nsy"/>
-                    <constraint firstItem="JeW-rz-Fd4" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="tjZ-b6-DtU"/>
-                    <constraint firstItem="gVz-WG-7a1" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="y1b-U1-PPe"/>
+                    <constraint firstItem="Sub-Cn-Vew" firstAttribute="top" secondItem="H2p-sc-9uM" secondAttribute="top" id="Sub-Cn-Top"/>
+                    <constraint firstItem="Sub-Cn-Vew" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="24" id="Sub-Cn-Ldg"/>
+                    <constraint firstAttribute="bottom" secondItem="Sub-Cn-Vew" secondAttribute="bottom" id="Sub-Cn-Btm"/>
+                    <constraint firstAttribute="trailing" secondItem="Sub-Cn-Vew" secondAttribute="trailing" constant="24" id="Sub-Cn-Trl"/>
                 </constraints>
             </tableViewCellContentView>
             <viewLayoutGuide key="safeArea" id="aW0-zy-SZf"/>
             <connections>
+                <outlet property="containerBottomConstraint" destination="Sub-Cn-Btm" id="Sub-Out-Btm"/>
+                <outlet property="containerLeadingConstraint" destination="Sub-Cn-Ldg" id="Sub-Out-Ldg"/>
+                <outlet property="containerTopConstraint" destination="Sub-Cn-Top" id="Sub-Out-Top"/>
+                <outlet property="containerTrailingConstraint" destination="Sub-Cn-Trl" id="Sub-Out-Trl"/>
+                <outlet property="containerView" destination="Sub-Cn-Vew" id="Sub-Out-Cnr"/>
                 <outlet property="accessoryImageView" destination="gVz-WG-7a1" id="ihJ-SG-e0k"/>
                 <outlet property="accessoryImageViewHeightConstraint" destination="20B-6l-RDE" id="JpF-wc-Qq1"/>
                 <outlet property="accessoryImageViewTrailingConstraint" destination="PNt-yC-ZtE" id="ha8-tB-bdL"/>

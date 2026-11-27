@@ -52,7 +52,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
     
-    self.contentView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.contentView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     
     self.titleLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.titleLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
@@ -104,7 +104,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.contentView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.contentView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.titleLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.checkMarkImageView.tintColor = Design.MAIN_COLOR;
     self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;

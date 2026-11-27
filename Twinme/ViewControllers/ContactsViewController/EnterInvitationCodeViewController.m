@@ -12,8 +12,8 @@
 
 #import <Utils/NSString+Utils.h>
 
-#import "AlertMessageView.h"
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/AlertMessageView.h>
+#import <TwinmeCommon/DefaultConfirmView.h>
 #import "InvitationCodeConfirmView.h"
 #import "TwinmeTextField.h"
 
@@ -252,7 +252,7 @@ static const CGFloat DESIGN_TEXTFIELD_MARGIN = 20;
     AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
     alertMessageView.alertMessageViewDelegate = self;
     [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"enter_invitation_code_view_error_message", nil)];
-    [self.tabBarController.view addSubview:alertMessageView];
+    [self.navigationController.view addSubview:alertMessageView];
     [alertMessageView showAlertView];
 }
 
@@ -267,7 +267,7 @@ static const CGFloat DESIGN_TEXTFIELD_MARGIN = 20;
     AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
     alertMessageView.alertMessageViewDelegate = self;
     [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"accept_invitation_view_local_twincode", nil)];
-    [self.tabBarController.view addSubview:alertMessageView];
+    [self.navigationController.view addSubview:alertMessageView];
     [alertMessageView showAlertView];
 }
 
@@ -411,7 +411,12 @@ static const CGFloat DESIGN_TEXTFIELD_MARGIN = 20;
     [self setNavigationTitle:TwinmeLocalizedString(@"add_contact_view_invitation_code_title", nil)];
     
     UIBarButtonItem *infoBarButtonItem =  [[UIBarButtonItem alloc]initWithImage:[UIImage imageNamed:@"OnboardingInfoIcon"] style:UIBarButtonItemStylePlain target:self action:@selector(handleInfoTapGesture:)];
-    infoBarButtonItem.tintColor = [UIColor whiteColor];
+    if (@available(iOS 26.0, *)) {
+        infoBarButtonItem.tintColor = Design.BLACK_COLOR;
+    } else {
+        infoBarButtonItem.tintColor = [UIColor whiteColor];
+    }
+    
     infoBarButtonItem.accessibilityLabel = TwinmeLocalizedString(@"conversation_view_menu_item_view_info_title", nil);
     self.navigationItem.rightBarButtonItem = infoBarButtonItem;
     
@@ -459,7 +464,7 @@ static const CGFloat DESIGN_TEXTFIELD_MARGIN = 20;
     self.enterCode1TextField.font = Design.FONT_BOLD68;
     self.enterCode1TextField.textAlignment = NSTextAlignmentCenter;
     self.enterCode1TextField.textColor = Design.FONT_COLOR_DEFAULT;
-    self.enterCode1TextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.enterCode1TextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.enterCode1TextField.tintColor = Design.FONT_COLOR_DEFAULT;
     self.enterCode1TextField.layer.cornerRadius = Design.CONTAINER_RADIUS;
     self.enterCode1TextField.layer.borderWidth = 1;
@@ -477,7 +482,7 @@ static const CGFloat DESIGN_TEXTFIELD_MARGIN = 20;
     self.enterCode2TextField.font = Design.FONT_BOLD68;
     self.enterCode2TextField.textAlignment = NSTextAlignmentCenter;
     self.enterCode2TextField.textColor = Design.FONT_COLOR_DEFAULT;
-    self.enterCode2TextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.enterCode2TextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.enterCode2TextField.tintColor = Design.FONT_COLOR_DEFAULT;
     self.enterCode2TextField.layer.cornerRadius = Design.CONTAINER_RADIUS;
     self.enterCode2TextField.layer.borderWidth = 1;
@@ -495,7 +500,7 @@ static const CGFloat DESIGN_TEXTFIELD_MARGIN = 20;
     self.enterCode3TextField.font = Design.FONT_BOLD68;
     self.enterCode3TextField.textAlignment = NSTextAlignmentCenter;
     self.enterCode3TextField.textColor = Design.FONT_COLOR_DEFAULT;
-    self.enterCode3TextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.enterCode3TextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.enterCode3TextField.tintColor = Design.FONT_COLOR_DEFAULT;
     self.enterCode3TextField.layer.cornerRadius = Design.CONTAINER_RADIUS;
     self.enterCode3TextField.layer.borderWidth = 1;
@@ -513,7 +518,7 @@ static const CGFloat DESIGN_TEXTFIELD_MARGIN = 20;
     self.enterCode4TextField.font = Design.FONT_BOLD68;
     self.enterCode4TextField.textAlignment = NSTextAlignmentCenter;
     self.enterCode4TextField.textColor = Design.FONT_COLOR_DEFAULT;
-    self.enterCode4TextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.enterCode4TextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.enterCode4TextField.tintColor = Design.FONT_COLOR_DEFAULT;
     self.enterCode4TextField.layer.cornerRadius = Design.CONTAINER_RADIUS;
     self.enterCode4TextField.layer.borderWidth = 1;
@@ -530,7 +535,7 @@ static const CGFloat DESIGN_TEXTFIELD_MARGIN = 20;
     self.enterCode5TextField.font = Design.FONT_BOLD68;
     self.enterCode5TextField.textAlignment = NSTextAlignmentCenter;
     self.enterCode5TextField.textColor = Design.FONT_COLOR_DEFAULT;
-    self.enterCode5TextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.enterCode5TextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.enterCode5TextField.tintColor = Design.FONT_COLOR_DEFAULT;
     self.enterCode5TextField.layer.cornerRadius = Design.CONTAINER_RADIUS;
     self.enterCode5TextField.layer.borderWidth = 1;
@@ -547,7 +552,7 @@ static const CGFloat DESIGN_TEXTFIELD_MARGIN = 20;
     self.enterCode6TextField.font = Design.FONT_BOLD68;
     self.enterCode6TextField.textAlignment = NSTextAlignmentCenter;
     self.enterCode6TextField.textColor = Design.FONT_COLOR_DEFAULT;
-    self.enterCode6TextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.enterCode6TextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.enterCode6TextField.tintColor = Design.FONT_COLOR_DEFAULT;
     self.enterCode6TextField.layer.cornerRadius = Design.CONTAINER_RADIUS;
     self.enterCode6TextField.layer.borderWidth = 1;
@@ -713,27 +718,27 @@ static const CGFloat DESIGN_TEXTFIELD_MARGIN = 20;
     self.messageLabel.textColor = Design.FONT_COLOR_DEFAULT;
     
     self.enterCode1TextField.textColor = Design.FONT_COLOR_DEFAULT;
-    self.enterCode1TextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.enterCode1TextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.enterCode1TextField.layer.borderColor = Design.BLACK_COLOR.CGColor;
     
     self.enterCode2TextField.textColor = Design.FONT_COLOR_DEFAULT;
-    self.enterCode2TextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.enterCode2TextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.enterCode2TextField.layer.borderColor = Design.BLACK_COLOR.CGColor;
     
     self.enterCode3TextField.textColor = Design.FONT_COLOR_DEFAULT;
-    self.enterCode3TextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.enterCode3TextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.enterCode3TextField.layer.borderColor = Design.BLACK_COLOR.CGColor;
     
     self.enterCode4TextField.textColor = Design.FONT_COLOR_DEFAULT;
-    self.enterCode4TextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.enterCode4TextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.enterCode4TextField.layer.borderColor = Design.BLACK_COLOR.CGColor;
     
     self.enterCode5TextField.textColor = Design.FONT_COLOR_DEFAULT;
-    self.enterCode5TextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.enterCode5TextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.enterCode5TextField.layer.borderColor = Design.BLACK_COLOR.CGColor;
     
     self.enterCode6TextField.textColor = Design.FONT_COLOR_DEFAULT;
-    self.enterCode6TextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.enterCode6TextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.enterCode6TextField.layer.borderColor = Design.BLACK_COLOR.CGColor;
     
     self.overlayView.backgroundColor = Design.OVERLAY_COLOR;

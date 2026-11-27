@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -25,7 +25,7 @@ static const int ddLogLevel = DDLogLevelVerbose;
 static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
-static CGFloat DESIGN_HEADER_HEIGHT = 80.f;
+static CGFloat DESIGN_FOOTER_HEIGHT = 80.f;
 static CGFloat OFFSET_VISIBILITY_DELAY = 0.05f;
 
 static NSString *MENU_ACTION_CONVERSATION_CELL_IDENTIFIER = @"MenuActionConversationCellIdentifier";
@@ -36,8 +36,10 @@ static NSString *MENU_ACTION_CONVERSATION_CELL_IDENTIFIER = @"MenuActionConversa
 
 @interface MenuActionConversationView () <UITableViewDelegate, UITableViewDataSource>
 
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *tableViewTopConstraint;
 @property (weak, nonatomic) IBOutlet UITableView *tableView;
 
+@property (nonatomic) UIView *backgroundView;
 @property (nonatomic) UIVisualEffectView *visualEffectView;
 
 @property (nonatomic) TLSpaceSettings *spaceSettings;
@@ -91,15 +93,29 @@ static NSString *MENU_ACTION_CONVERSATION_CELL_IDENTIFIER = @"MenuActionConversa
 
 - (void)openMenu {
     DDLogVerbose(@"%@ openMenu", LOG_TAG);
-        
+
+    [self updateBackgroundForReduceTransparency];
     self.hidden = NO;
 
     [UIView animateWithDuration:0.2 delay:0 options:UIViewAnimationOptionCurveEaseIn animations:^{
-        self.visualEffectView.alpha = 1.0f;
+        self.backgroundView.alpha = 1.0f;
      } completion:^(BOOL finished) {
          self.startCellAnimation = YES;
          [self.tableView reloadData];
      }];
+}
+
+- (void)layoutSubviews {
+    DDLogVerbose(@"%@ layoutSubviews", LOG_TAG);
+
+    CGFloat actionsHeight = self.actions.count * Design.CELL_HEIGHT;
+    CGFloat bottomSpacing = DESIGN_FOOTER_HEIGHT * Design.HEIGHT_RATIO;
+    CGFloat topSpacing = MAX(0.f, CGRectGetHeight(self.bounds) - actionsHeight - bottomSpacing);
+    if (self.tableViewTopConstraint.constant != topSpacing) {
+        self.tableViewTopConstraint.constant = topSpacing;
+    }
+
+    [super layoutSubviews];
 }
 
 #pragma mark - UITableViewDataSource
@@ -111,8 +127,24 @@ static NSString *MENU_ACTION_CONVERSATION_CELL_IDENTIFIER = @"MenuActionConversa
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
-    
-    return DESIGN_HEADER_HEIGHT * Design.HEIGHT_RATIO;
+    DDLogVerbose(@"%@ tableView: %@ heightForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
+
+    return CGFLOAT_MIN;
+}
+
+- (CGFloat)tableView:(UITableView *)tableView heightForFooterInSection:(NSInteger)section {
+    DDLogVerbose(@"%@ tableView: %@ heightForFooterInSection: %ld", LOG_TAG, tableView, (long)section);
+
+    return DESIGN_FOOTER_HEIGHT * Design.HEIGHT_RATIO;
+}
+
+- (UIView *)tableView:(UITableView *)tableView viewForFooterInSection:(NSInteger)section {
+    DDLogVerbose(@"%@ tableView: %@ viewForFooterInSection: %ld", LOG_TAG, tableView, (long)section);
+
+    UIView *footerView = [[UIView alloc] init];
+    footerView.backgroundColor = [UIColor clearColor];
+    footerView.userInteractionEnabled = NO;
+    return footerView;
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath  {
@@ -139,10 +171,9 @@ static NSString *MENU_ACTION_CONVERSATION_CELL_IDENTIFIER = @"MenuActionConversa
         cell = [[MenuActionConversationCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:MENU_ACTION_CONVERSATION_CELL_IDENTIFIER];
     }
     
-    cell.contentView.transform = CGAffineTransformMakeScale(1, -1);
-    
-    CGFloat delay = OFFSET_VISIBILITY_DELAY * indexPath.row;
-    UIActionConversation *actionConversation = [self.actions objectAtIndex:indexPath.row];
+    NSInteger actionIndex = self.actions.count - indexPath.row - 1;
+    CGFloat delay = OFFSET_VISIBILITY_DELAY * actionIndex;
+    UIActionConversation *actionConversation = [self.actions objectAtIndex:actionIndex];
     [cell bindWithAction:actionConversation delay:delay];
     
     return cell;
@@ -154,7 +185,8 @@ static NSString *MENU_ACTION_CONVERSATION_CELL_IDENTIFIER = @"MenuActionConversa
     DDLogVerbose(@"%@ tableView: %@ didSelectRowAtIndexPath: %@", LOG_TAG, tableView, indexPath);
     
     if ([self.menuActionConversationDelegate respondsToSelector:@selector(didSelectAction:)]) {
-        UIActionConversation *actionConversation = [self.actions objectAtIndex:indexPath.row];
+        NSInteger actionIndex = self.actions.count - indexPath.row - 1;
+        UIActionConversation *actionConversation = [self.actions objectAtIndex:actionIndex];
         [self.menuActionConversationDelegate didSelectAction:actionConversation];
         [self resetAnimation];
     }
@@ -183,15 +215,20 @@ static NSString *MENU_ACTION_CONVERSATION_CELL_IDENTIFIER = @"MenuActionConversa
         blurEffect = [UIBlurEffect effectWithStyle:UIBlurEffectStyleDark];
     }
     
+    self.backgroundView = [[UIView alloc] initWithFrame:self.bounds];
+    self.backgroundView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    self.backgroundView.alpha = 0.f;
+    [self insertSubview:self.backgroundView belowSubview:self.tableView];
+
     self.visualEffectView = [[UIVisualEffectView alloc]initWithEffect:blurEffect];
-    self.visualEffectView.userInteractionEnabled = YES;
-    self.visualEffectView.frame = CGRectMake(0, 0, Design.DISPLAY_WIDTH, Design.DISPLAY_HEIGHT);
+    self.visualEffectView.userInteractionEnabled = NO;
+    self.visualEffectView.frame = self.bounds;
     self.visualEffectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    self.visualEffectView.alpha = 0.f;
-    [self.tableView setBackgroundView:self.visualEffectView];
+    [self.backgroundView addSubview:self.visualEffectView];
     
     UITapGestureRecognizer *tapGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleCloseMenu:)];
-    [self.visualEffectView addGestureRecognizer:tapGestureRecognizer];
+    [self.backgroundView addGestureRecognizer:tapGestureRecognizer];
+    [self updateBackgroundForReduceTransparency];
         
     self.tableView.delegate = self;
     self.tableView.dataSource = self;
@@ -199,9 +236,18 @@ static NSString *MENU_ACTION_CONVERSATION_CELL_IDENTIFIER = @"MenuActionConversa
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     [self.tableView registerNib:[UINib nibWithNibName:@"MenuActionConversationCell" bundle:nil] forCellReuseIdentifier:MENU_ACTION_CONVERSATION_CELL_IDENTIFIER];
     self.tableView.backgroundColor = [UIColor clearColor];
-    self.tableView.transform = CGAffineTransformMakeScale(1, -1);
+    self.tableView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
     
     [self initWithActions];
+    [self setNeedsLayout];
+}
+
+- (void)updateBackgroundForReduceTransparency {
+    DDLogVerbose(@"%@ updateBackgroundForReduceTransparency", LOG_TAG);
+
+    BOOL reduceTransparencyEnabled = UIAccessibilityIsReduceTransparencyEnabled();
+    self.backgroundView.backgroundColor = reduceTransparencyEnabled ? Design.WHITE_COLOR : [UIColor clearColor];
+    self.visualEffectView.hidden = reduceTransparencyEnabled;
 }
 
 - (void)handleCloseMenu:(UITapGestureRecognizer *)sender {
@@ -218,7 +264,7 @@ static NSString *MENU_ACTION_CONVERSATION_CELL_IDENTIFIER = @"MenuActionConversa
 - (void)resetAnimation {
     DDLogVerbose(@"%@ resetAnimation", LOG_TAG);
     
-    self.visualEffectView.alpha = 0.f;
+    self.backgroundView.alpha = 0.f;
     self.startCellAnimation = NO;
     [self.tableView reloadData];
 }

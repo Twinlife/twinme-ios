@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2021 twinlife SA.
+ *  Copyright (c) 2021-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -24,6 +24,9 @@ static const int ddLogLevel = DDLogLevelWarning;
 
 @interface AboutCell()
 
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *logoViewTopConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *logoViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet UIImageView *logoView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *infoLabelLeadingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *infoLabelTrailingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *infoLabelTopConstraint;
@@ -50,6 +53,12 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     self.contentView.backgroundColor = [UIColor clearColor];
     
+    self.logoViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.logoViewTopConstraint.constant *= Design.HEIGHT_RATIO;
+    
+    self.logoView.clipsToBounds = YES;
+    self.logoView.layer.cornerRadius = Design.SPACE_RADIUS_RATIO * self.logoViewHeightConstraint.constant;
+
     self.infoLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.infoLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
     self.infoLabelTopConstraint.constant *= Design.HEIGHT_RATIO;

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2022 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -19,20 +19,17 @@
 
 #import <Utils/NSString+Utils.h>
 
-#import <TwinmeCommon/ShowRoomService.h>
 
 #import "ShowRoomViewController.h"
 #import "AdminRoomViewController.h"
 #import "EditContactViewController.h"
 #import "RoomMembersViewController.h"
 #import "EditIdentityViewController.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 #import "ConversationFilesViewController.h"
 #import <TwinmeCommon/CallViewController.h>
 #import "LastCallsViewController.h"
 #import "SpacesViewController.h"
-#import <TwinmeCommon/TwinmeNavigationController.h>
-#import "AdminRoomViewController.h"
 #import "TypeCleanupViewController.h"
 #import "ExportViewController.h"
 
@@ -40,11 +37,14 @@
 #import "UIRoomMember.h"
 
 #import "InsideBorderView.h"
-#import <TwinmeCommon/Design.h>
 #import "DeviceAuthorization.h"
-#import "AlertMessageView.h"
-#import "UIColor+Hex.h"
 #import "UIView+Toast.h"
+
+#import <TwinmeCommon/AlertMessageView.h>
+#import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/ShowRoomService.h>
+#import <TwinmeCommon/TwinmeNavigationController.h>
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -725,7 +725,7 @@ static int MAX_ROOM_MEMBER = 5;
     DDLogVerbose(@"%@ handleVideoTapGesture: %@", LOG_TAG, sender);
     
     if (self.room && sender.state == UIGestureRecognizerStateEnded && !self.twinmeApplication.inCall && self.room.capabilities.hasVideo) {
-        [self startVideoCallWithPermissionCheck:NO];
+        [self startVideoCallWithPermissionCheck];
     } else if (!self.room.capabilities.hasVideo) {
         dispatch_async(dispatch_get_main_queue(), ^{
             UIWindow *window = [self currentWindow];
@@ -736,8 +736,8 @@ static int MAX_ROOM_MEMBER = 5;
     }
 }
 
-- (void)startVideoCallWithPermissionCheck:(BOOL)videoBell {
-    DDLogVerbose(@"%@ startVideoCallWithPermissionCheck: %d", LOG_TAG, videoBell);
+- (void)startVideoCallWithPermissionCheck {
+    DDLogVerbose(@"%@ startVideoCallWithPermissionCheck", LOG_TAG);
     
     AVAuthorizationStatus cameraAuthorizationStatus = [DeviceAuthorization deviceCameraAuthorizationStatus];
     switch (cameraAuthorizationStatus) {
@@ -750,7 +750,7 @@ static int MAX_ROOM_MEMBER = 5;
                             [[AVAudioSession sharedInstance] requestRecordPermission:^(BOOL granted) {
                                 if (granted) {
                                     dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                        [self startVideoCallViewController:videoBell];
+                                        [self startVideoCallViewController];
                                     });
                                 }
                             }];
@@ -763,7 +763,7 @@ static int MAX_ROOM_MEMBER = 5;
                             
                         case AVAudioSessionRecordPermissionGranted: {
                             dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                [self startVideoCallViewController:videoBell];
+                                [self startVideoCallViewController];
                             });
                             break;
                         }
@@ -785,7 +785,7 @@ static int MAX_ROOM_MEMBER = 5;
                     [[AVAudioSession sharedInstance] requestRecordPermission:^(BOOL granted) {
                         if (granted) {
                             dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                [self startVideoCallViewController:videoBell];
+                                [self startVideoCallViewController];
                             });
                         }
                     }];
@@ -798,7 +798,7 @@ static int MAX_ROOM_MEMBER = 5;
                     
                 case AVAudioSessionRecordPermissionGranted: {
                     dispatch_async(dispatch_get_main_queue(), ^(void) {
-                        [self startVideoCallViewController:videoBell];
+                        [self startVideoCallViewController];
                     });
                     break;
                 }
@@ -808,12 +808,12 @@ static int MAX_ROOM_MEMBER = 5;
     }
 }
 
-- (void)startVideoCallViewController:(BOOL)videoBell {
-    DDLogVerbose(@"%@ startVideoCallViewController: %d", LOG_TAG, videoBell);
+- (void)startVideoCallViewController {
+    DDLogVerbose(@"%@ startVideoCallViewController", LOG_TAG);
     
     if (self.room) {
         CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-        [callViewController startCallWithOriginator:self.room videoBell:videoBell isVideoCall:YES isCertifyCall:NO];
+        [callViewController startCallWithOriginator:self.room isVideoCall:YES isCertifyCall:NO];
         [self.navigationController pushViewController:callViewController animated:YES];
     }
 }
@@ -821,7 +821,10 @@ static int MAX_ROOM_MEMBER = 5;
 - (void)handleAudioTapGesture:(UITapGestureRecognizer *)sender {
     DDLogVerbose(@"%@ handleAudioTapGesture: %@", LOG_TAG, sender);
     
-    if (self.room && sender.state == UIGestureRecognizerStateEnded && !self.twinmeApplication.inCall && self.room.capabilities.hasAudio) {
+    if (!self.room) {
+        return;
+    }
+    if (sender.state == UIGestureRecognizerStateEnded && !self.twinmeApplication.inCall && self.room.capabilities.hasAudio) {
         AVAudioSessionRecordPermission audioSessionRecordPermission = [DeviceAuthorization deviceMicrophonePermissionStatus];
         switch (audioSessionRecordPermission) {
             case AVAudioSessionRecordPermissionUndetermined: {
@@ -861,7 +864,7 @@ static int MAX_ROOM_MEMBER = 5;
     
     if (self.room) {
         CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-        [callViewController startCallWithOriginator:self.room videoBell:NO isVideoCall:NO isCertifyCall:NO];
+        [callViewController startCallWithOriginator:self.room isVideoCall:NO isCertifyCall:NO];
         [self.navigationController pushViewController:callViewController animated:YES];
     }
 }
@@ -915,7 +918,7 @@ static int MAX_ROOM_MEMBER = 5;
             AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
             alertMessageView.alertMessageViewDelegate = self;
             [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"spaces_view_permission_not_allowed", nil)];
-            [self.tabBarController.view addSubview:alertMessageView];
+            [self.navigationController.view addSubview:alertMessageView];
             [alertMessageView showAlertView];
         } else {
             SpacesViewController *spacesViewController = [[UIStoryboard storyboardWithName:@"Space" bundle:nil] instantiateViewControllerWithIdentifier:@"SpacesViewController"];

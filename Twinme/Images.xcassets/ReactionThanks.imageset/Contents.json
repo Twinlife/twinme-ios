@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "ReactionThanks.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

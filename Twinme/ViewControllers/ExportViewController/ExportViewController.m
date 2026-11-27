@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -27,7 +27,7 @@
 
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/ExportService.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 
 #import "UIExport.h"
 #import "PremiumFeatureConfirmView.h"
@@ -48,7 +48,7 @@ static const int CONTENT_FOOTER_ROW = 6;
 static const CGFloat DESIGN_EXPORT_SECTION_HEIGHT = 40;
 
 static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCellIdentifier";
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *EXPORT_CONTENT_CELL_IDENTIFIER = @"ExportContentCellIdentifier";
 static NSString *EXPORT_PROGRESS_CELL_IDENTIFIER = @"ExportProgressCellIdentifier";
 static NSString *EXPORT_ACTION_CELL_IDENTIFIER = @"ExportActionCellIdentifier";
@@ -243,14 +243,17 @@ static NSString *EXPORT_VOICE_SHORT_NAME = @"voice";
         return [[UIView alloc]init];
     }
     
-    SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-    if (!settingsSectionHeaderCell) {
-        settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     }
     
-    [settingsSectionHeaderCell bindWithTitle:TwinmeLocalizedString(@"export_view_content_title", nil) backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
+    [settingsSectionHeaderView bindWithTitle:TwinmeLocalizedString(@"export_view_content_title", nil) backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
     
-    return settingsSectionHeaderCell;
+    return settingsSectionHeaderView;
 }
 
 - (UIView *)tableView:(UITableView *)tableView viewForFooterInSection:(NSInteger)section {
@@ -285,6 +288,9 @@ static NSString *EXPORT_VOICE_SHORT_NAME = @"voice";
         }
         
         [cell bindWithExport:[self.exports objectAtIndex:indexPath.row - 1]];
+        [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPositionForRow:indexPath.row firstRow:CONTENT_INFO_ROW + 1 lastRow:CONTENT_FOOTER_ROW - 1];
         
         return cell;
     } else if (self.isExportInProgress) {
@@ -402,7 +408,7 @@ static NSString *EXPORT_VOICE_SHORT_NAME = @"voice";
     [self.tableView registerNib:[UINib nibWithNibName:@"ExportActionCell" bundle:nil] forCellReuseIdentifier:EXPORT_ACTION_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"ExportContentCell" bundle:nil] forCellReuseIdentifier:EXPORT_CONTENT_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"ExportProgressCell" bundle:nil] forCellReuseIdentifier:EXPORT_PROGRESS_CELL_IDENTIFIER];
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsInformationCell" bundle:nil] forCellReuseIdentifier:SETTINGS_INFORMATION_CELL_IDENTIFIER];
     
     self.tableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
@@ -535,10 +541,14 @@ static NSString *EXPORT_VOICE_SHORT_NAME = @"voice";
         [exportFileName appendString:EXPORT_ALL_SHORT_NAME];
         [exportFileName appendString:@"-"];
     } else {
+        // Remember the short names already used: image and video share the same short name
+        // and the contact or space name may itself contain a short name.
+        NSMutableSet<NSString *> *usedShortNames = [[NSMutableSet alloc] init];
         for (UIExport *export in self.exports) {
             if (export.checked && export.count > 0) {
                 NSString *shortTypeName = [self getContentTypeShortName:export.exportContentType];
-                if (![shortTypeName isEqualToString:@""] && ![exportFileName containsString:shortTypeName]) {
+                if (![shortTypeName isEqualToString:@""] && ![usedShortNames containsObject:shortTypeName]) {
+                    [usedShortNames addObject:shortTypeName];
                     [exportFileName appendString:shortTypeName];
                     [exportFileName appendString:@"-"];
                 }
@@ -546,8 +556,11 @@ static NSString *EXPORT_VOICE_SHORT_NAME = @"voice";
         }
     }
     
+    // Use the calendar year (yyyy) and not the ISO week-based year (YYYY) which is wrong around new year,
+    // and a fixed locale to always get ASCII digits.
     NSDateFormatter *dateFormatter = [[NSDateFormatter alloc] init];
-    [dateFormatter setDateFormat:@"YYYY-MM-dd"];
+    dateFormatter.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
+    [dateFormatter setDateFormat:@"yyyy-MM-dd"];
     [exportFileName appendString:[dateFormatter stringFromDate:[NSDate date]]];
     [exportFileName appendString:@".zip"];
     

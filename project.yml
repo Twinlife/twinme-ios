@@ -1,0 +1,520 @@
+name: Twinme
+
+fileGroups:
+  - Skred.xcconfig
+
+############
+# Options
+############
+
+options:
+  minimumXcodeGenVersion: 2.10
+  groupSortPosition: top
+  generateEmptyDirectories: true
+  createIntermediateGroups: true
+  xcodeVersion: "26.3"
+  deploymentTarget:
+    iOS: "15.0"
+
+attributes:
+  ORGANIZATIONNAME: Twinlife-Systems
+  BuildIndependentTargetsInParallel: YES
+
+############
+# Referenced projects (git submodules)
+############
+
+projectReferences:
+  TwinlifeFramework:
+    path: TwinlifeFramework/Twinlife.xcodeproj
+  TwinmeFramework:
+    path: TwinmeFramework/Twinme.xcodeproj
+  TwinmeCommonFramework:
+    path: TwinmeCommonFramework/TwinmeCommonFramework.xcodeproj
+  Notification:
+    path: Notification/Notification.xcodeproj
+  Utils:
+    path: Utils/Utils.xcodeproj
+  WebRTCFramework:
+    path: WebRTCFramework/WebRTC.xcodeproj
+
+############
+# Project settings
+############
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: "V67CQ37J89"
+    "CODE_SIGN_IDENTITY[sdk=iphoneos*]": "iPhone Developer"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED: YES
+    CLANG_CXX_LANGUAGE_STANDARD: "c++14"
+    GCC_C_LANGUAGE_STANDARD: gnu99
+    GCC_WARN_ABOUT_RETURN_TYPE: YES_ERROR
+    GCC_WARN_UNINITIALIZED_AUTOS: YES_AGGRESSIVE
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    STRING_CATALOG_GENERATE_SYMBOLS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    # Keep the warnings of the original project (the xcodegen presets enable more)
+    CLANG_WARN_DOCUMENTATION_COMMENTS: NO
+    CLANG_WARN_UNGUARDED_AVAILABILITY: YES
+    HEADER_SEARCH_PATHS:
+      - '"$PODS_CONFIGURATION_BUILD_DIR/CocoaLumberjack"'
+      - '"${TARGET_BUILD_DIR}/include"'
+  configs:
+    debug:
+      GCC_SYMBOLS_PRIVATE_EXTERN: NO
+    release:
+      COPY_PHASE_STRIP: YES
+      VALIDATE_PRODUCT: YES
+
+############
+# Targets
+############
+
+targetTemplates:
+
+  # -----------
+  # Application (Skred)
+  # -----------
+
+  Application:
+    type: application
+    platform: iOS
+
+    configFiles:
+      Debug: Skred.xcconfig
+      Release: Skred.xcconfig
+
+    attributes:
+      ProvisioningStyle: Automatic
+
+    settings:
+      base:
+        PRODUCT_NAME: "$(TARGET_NAME)"
+        PRODUCT_BUNDLE_IDENTIFIER: ${bundleId}
+        INFOPLIST_FILE: Twinme/${infoPlist}-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Twinme/${entitlements}.entitlements
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "Apple Development"
+        MARKETING_VERSION: "6.2"
+        CURRENT_PROJECT_VERSION: 235
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GCC_PRECOMPILE_PREFIX_HEADER: YES
+        GCC_PREFIX_HEADER: Twinme/Twinme-Prefix.pch
+        ONLY_ACTIVE_ARCH: YES
+        VALID_ARCHS: "arm64 armv7 armv7s"
+        WRAPPER_EXTENSION: app
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
+        HEADER_SEARCH_PATHS:
+          - '"$PODS_CONFIGURATION_BUILD_DIR/CocoaLumberjack"'
+          - '"${TARGET_BUILD_DIR}/include"'
+        LIBRARY_SEARCH_PATHS:
+          - "$(inherited)"
+          - '"$PODS_CONFIGURATION_BUILD_DIR/CocoaLumberjack"'
+          - '"$PODS_CONFIGURATION_BUILD_DIR/FMDB"'
+          - '"$PODS_CONFIGURATION_BUILD_DIR/KissXML"'
+          - '"${SRCROOT}/WebRTCFramework/out/Release-iphoneos"'
+        #update this setting if you add a new pod to the Podfile
+        OTHER_LDFLAGS: '$(inherited) -ObjC -l"CocoaLumberjack" -l"FMDB" -l"KissXML" -l"SQLCipher" -l"SSZipArchive" -l"iconv" -l"icucore" -l"resolv" -l"xml2" -l"z" -framework "CFNetwork" -framework "CoreData" -framework "CoreLocation" -framework "Security" -framework "SystemConfiguration"'
+      configs:
+        debug:
+          DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+        release:
+          HEADER_SEARCH_PATHS:
+            - '"$PODS_CONFIGURATION_BUILD_DIR/CocoaLumberjack"'
+            - '"${TARGET_BUILD_DIR}/include"'
+            - '"${TARGET_BUILD_DIR}/../../IntermediateBuildFilesPath/UninstalledProducts/iphoneos/include"'
+
+    # sources
+    sources:
+      - path: Twinme
+        excludes:
+          - "Resources/twinme/**"
+          - "Resources/mytwinlife/**"
+          - "Resources/skred/**"
+          # Skred uses the top-level "Launch Screen.storyboard" (see UILaunchStoryboardName in Skred-Info.plist)
+          - "LaunchScreen.storyboard"
+          # Legacy .lproj folders: the translations are in the string catalogs (Localizable.xcstrings)
+          - "*.lproj/**"
+          # Duplicate of Resources/bip39_wordlist_en.txt
+          - "bip39_wordlist_en.txt"
+          - "**/README*"
+
+      - path: "Launch Screen.storyboard"
+        buildPhase: resources
+
+      # Flavor specific resources
+      - path: Twinme/Resources/${flavorName}
+        buildPhase: resources
+
+      # XIB resources provided by TwinmeCommon (the static library cannot embed them)
+      - path: TwinmeCommonFramework/TwinmeCommon
+        includes:
+          - "**/*.xib"
+        buildPhase: resources
+
+    # dependencies
+    dependencies:
+      - target: TwinlifeFramework/${twinlifeTargetName}
+      - target: TwinmeFramework/${twinmeTargetName}
+      - target: TwinmeCommonFramework/${twinmeCommonTargetName}
+      - target: Notification/${notificationTargetName}
+      - target: Utils/Utils
+      - target: WebRTCFramework/WebRTC
+        link: false
+      - target: ${nseTargetName}
+      - target: ${seTargetName}
+      - framework: WebRTCFramework/out/Release-iphoneos/libwebrtc_objc.a
+        embed: false
+      - sdk: Foundation.framework
+      - sdk: UIKit.framework
+      - sdk: CoreGraphics.framework
+      - sdk: CoreData.framework
+      - sdk: VideoToolbox.framework
+      - sdk: GLKit.framework
+      - sdk: LinkPresentation.framework
+      - sdk: Network.framework
+        weak: true
+
+  # -----------
+  # Notification Service Extension
+  # -----------
+
+  NotificationServiceExtension:
+    type: app-extension
+    platform: iOS
+
+    configFiles:
+      Debug: Skred.xcconfig
+      Release: Skred.xcconfig
+
+    settings:
+      base:
+        PRODUCT_NAME: "$(TARGET_NAME)"
+        PRODUCT_BUNDLE_IDENTIFIER: ${bundleId}.NotificationServiceExtension
+        INFOPLIST_FILE: NotificationServiceExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: NotificationServiceExtension/${entitlements}.entitlements
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "iPhone Developer"
+        MARKETING_VERSION: "6.2"
+        CURRENT_PROJECT_VERSION: 235
+        GCC_C_LANGUAGE_STANDARD: gnu11
+        CLANG_WARN_DOCUMENTATION_COMMENTS: YES
+        CLANG_WARN_UNGUARDED_AVAILABILITY: YES_AGGRESSIVE
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
+        HEADER_SEARCH_PATHS:
+          - '"$PODS_CONFIGURATION_BUILD_DIR/CocoaLumberjack"'
+          - '"${TARGET_BUILD_DIR}/include"'
+        LIBRARY_SEARCH_PATHS:
+          - "$(inherited)"
+          - '"${PODS_CONFIGURATION_BUILD_DIR}/CocoaLumberjack"'
+          - '"${PODS_CONFIGURATION_BUILD_DIR}/FMDB"'
+          - '"${PODS_CONFIGURATION_BUILD_DIR}/KissXML"'
+          - '"${PODS_CONFIGURATION_BUILD_DIR}/SQLCipher"'
+          - '"${SRCROOT}/WebRTCFramework/out/Release-iphoneos"'
+      configs:
+        release:
+          COPY_PHASE_STRIP: NO
+          ONLY_ACTIVE_ARCH: YES
+
+    # sources
+    sources:
+      - path: NotificationServiceExtension
+        excludes:
+          - "**/*~"
+      - path: Twinme/Utilities/UIAppInfo.m
+
+      # Resources shared with the application
+      - path: Twinme
+        includes:
+          - "Localizable.xcstrings"
+          - "LocalizableBackup.xcstrings"
+          - "PrivacyInfo.xcprivacy"
+          - "Resources/*.caf"
+          - "Resources/faq.json"
+          - "Resources/shield_animation.json"
+          - "Resources/opensource.html"
+          - "Resources/silence.mp3"
+        excludes:
+          - "Resources/twinme_ringing.caf"
+        buildPhase: resources
+      - path: Twinme/Resources/${flavorName}
+        buildPhase: resources
+
+    # dependencies
+    dependencies:
+      - target: TwinlifeFramework/${twinlifeTargetName}
+      - target: TwinmeFramework/${twinmeTargetName}
+      - target: Notification/${notificationTargetName}
+      - target: Utils/Utils
+      - target: WebRTCFramework/WebRTC
+        link: false
+      - framework: WebRTCFramework/out/Release-iphoneos/libwebrtc_objc.a
+        embed: false
+      - sdk: Foundation.framework
+      - sdk: UIKit.framework
+      - sdk: CoreData.framework
+      - sdk: ImageIO.framework
+      - sdk: VideoToolbox.framework
+      - sdk: GLKit.framework
+      - sdk: Network.framework
+
+  # -----------
+  # Share Extension
+  # -----------
+
+  ShareExtension:
+    type: app-extension
+    platform: iOS
+
+    configFiles:
+      Debug: Skred.xcconfig
+      Release: Skred.xcconfig
+
+    settings:
+      base:
+        PRODUCT_NAME: "$(TARGET_NAME)"
+        PRODUCT_BUNDLE_IDENTIFIER: ${bundleId}.ShareExtension
+        INFOPLIST_FILE: ShareExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ShareExtension/${entitlements}.entitlements
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "Apple Development"
+        MARKETING_VERSION: "6.2"
+        CURRENT_PROJECT_VERSION: 235
+        CLANG_CXX_LANGUAGE_STANDARD: "gnu++14"
+        GCC_C_LANGUAGE_STANDARD: gnu11
+        CLANG_WARN_DOCUMENTATION_COMMENTS: YES
+        CLANG_WARN_UNGUARDED_AVAILABILITY: YES_AGGRESSIVE
+        CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER: YES
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
+        HEADER_SEARCH_PATHS:
+          - '"$PODS_CONFIGURATION_BUILD_DIR/CocoaLumberjack"'
+          - '"${TARGET_BUILD_DIR}/include"'
+        LIBRARY_SEARCH_PATHS:
+          - "$(inherited)"
+          - '"${PODS_CONFIGURATION_BUILD_DIR}/CocoaLumberjack"'
+          - '"${PODS_CONFIGURATION_BUILD_DIR}/FMDB"'
+          - '"${PODS_CONFIGURATION_BUILD_DIR}/KissXML"'
+          - '"${PODS_CONFIGURATION_BUILD_DIR}/SQLCipher"'
+          - '"${SRCROOT}/WebRTCFramework/out/Release-iphoneos"'
+      configs:
+        release:
+          COPY_PHASE_STRIP: NO
+
+    # sources
+    sources:
+      - path: ShareExtension
+        excludes:
+          - "**/*~"
+
+      # Resources shared with the application
+      - path: Twinme
+        includes:
+          - "Localizable.xcstrings"
+          - "LocalizableBackup.xcstrings"
+          - "PrivacyInfo.xcprivacy"
+        buildPhase: resources
+      - path: Twinme/Resources/${flavorName}
+        buildPhase: resources
+
+    # dependencies
+    dependencies:
+      - target: TwinlifeFramework/${twinlifeTargetName}
+      - target: TwinmeFramework/${twinmeTargetName}
+      - target: Utils/Utils
+      - framework: WebRTCFramework/out/Release-iphoneos/libwebrtc_objc.a
+        embed: false
+      - sdk: Foundation.framework
+      - sdk: VideoToolbox.framework
+      - sdk: GLKit.framework
+      - sdk: Network.framework
+        weak: true
+
+targets:
+
+  # -----------
+  # Skred (skred.mobi)
+  # -----------
+
+  Skred:
+    templates:
+      - Application
+    templateAttributes:
+      flavorName: skred
+      bundleId: mobi.skred.app
+      infoPlist: Skred
+      entitlements: Skred
+      twinlifeTargetName: TwinlifeSkred
+      twinmeTargetName: TwinmeSkred
+      twinmeCommonTargetName: TwinmeCommonSkred
+      notificationTargetName: NotificationSkred
+      nseTargetName: NSE-Skred
+      seTargetName: SE-Skred
+    dependencies:
+      # The Pods are only integrated (Podfile) for the Skred target.
+      - framework: libPods-Skred.a
+        implicit: true
+        embed: false
+    preBuildScripts:
+      - name: "[CP] Check Pods Manifest.lock"
+        script: |
+          diff "${PODS_PODFILE_DIR_PATH}/Podfile.lock" "${PODS_ROOT}/Manifest.lock" > /dev/null
+          if [ $? != 0 ] ; then
+              # print error to STDERR
+              echo "error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation." >&2
+              exit 1
+          fi
+          # This output is used by Xcode 'outputs' to avoid re-running this script phase.
+          echo "SUCCESS" > "${SCRIPT_OUTPUT_FILE_0}"
+        inputFiles:
+          - ${PODS_PODFILE_DIR_PATH}/Podfile.lock
+          - ${PODS_ROOT}/Manifest.lock
+        outputFiles:
+          - $(DERIVED_FILE_DIR)/Pods-Skred-checkManifestLockResult.txt
+
+  NSE-Skred:
+    templates:
+      - NotificationServiceExtension
+    templateAttributes:
+      flavorName: skred
+      bundleId: mobi.skred.app
+      entitlements: Skred
+      twinlifeTargetName: TwinlifeSkred
+      twinmeTargetName: TwinmeSkred
+      notificationTargetName: NotificationSkred
+
+  SE-Skred:
+    templates:
+      - ShareExtension
+    templateAttributes:
+      flavorName: skred
+      bundleId: mobi.skred.app
+      entitlements: Skred
+      twinlifeTargetName: TwinlifeSkred
+      twinmeTargetName: TwinmeSkred
+
+  # -----------
+  # Unit tests (hosted by Skred)
+  # -----------
+
+  twinmeTests:
+    type: bundle.unit-test
+    platform: iOS
+
+    configFiles:
+      Debug: Skred.xcconfig
+      Release: Skred.xcconfig
+
+    settings:
+      base:
+        PRODUCT_NAME: "$(TARGET_NAME)"
+        PRODUCT_BUNDLE_IDENTIFIER: Twlinlife.twinmeTests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+        CLANG_CXX_LANGUAGE_STANDARD: "gnu++14"
+        GCC_C_LANGUAGE_STANDARD: gnu11
+        CLANG_WARN_DOCUMENTATION_COMMENTS: YES
+        CLANG_WARN_UNGUARDED_AVAILABILITY: YES_AGGRESSIVE
+        CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @loader_path/Frameworks"
+        HEADER_SEARCH_PATHS:
+          - '"$PODS_CONFIGURATION_BUILD_DIR/CocoaLumberjack"'
+          - '"${TARGET_BUILD_DIR}/include"'
+        LIBRARY_SEARCH_PATHS:
+          - "$(inherited)"
+          - '"${PODS_CONFIGURATION_BUILD_DIR}/CocoaLumberjack"'
+          - '"${PODS_CONFIGURATION_BUILD_DIR}/FMDB"'
+          - '"${PODS_CONFIGURATION_BUILD_DIR}/KissXML"'
+          - '"${PODS_CONFIGURATION_BUILD_DIR}/SQLCipher"'
+          - '"${SRCROOT}/WebRTCFramework/out/Release-iphoneos"'
+      configs:
+        release:
+          COPY_PHASE_STRIP: NO
+
+    sources:
+      - path: twinmeTests
+      - path: Twinme/ViewControllers/SettingsViewController/HelpViewController.m
+
+    dependencies:
+      - target: Skred
+      - target: TwinlifeFramework/TwinlifeSkred
+      - target: TwinmeFramework/TwinmeSkred
+      - target: TwinmeCommonFramework/TwinmeCommonSkred
+      - target: Notification/NotificationSkred
+      - framework: WebRTCFramework/out/Release-iphoneos/libwebrtc_objc.a
+        embed: false
+      - sdk: Foundation.framework
+      - sdk: UIKit.framework
+      - sdk: CoreData.framework
+      - sdk: ImageIO.framework
+      - sdk: VideoToolbox.framework
+      - sdk: GLKit.framework
+      - sdk: Network.framework
+
+############
+# Schemes
+############
+
+schemes:
+
+  Skred:
+    build:
+      targets:
+        Skred: all
+    run:
+      config: Debug
+      environmentVariables:
+        CG_NUMERICS_SHOW_BACKTRACE: "1"
+    test:
+      config: Debug
+      targets:
+        - twinmeTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+
+  NSE-Skred:
+    build:
+      targets:
+        NSE-Skred: all
+        Skred: all
+    run:
+      config: Debug
+      executable: Skred
+      askForAppToLaunch: true
+      launchAutomaticallySubstyle: 2
+      debugEnabled: false
+    test:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+
+  SE-Skred:
+    build:
+      targets:
+        SE-Skred: all
+        Skred: all
+    run:
+      config: Debug
+      executable: Skred
+      askForAppToLaunch: true
+      launchAutomaticallySubstyle: 2
+      debugEnabled: false
+    test:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

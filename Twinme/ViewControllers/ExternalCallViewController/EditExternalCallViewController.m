@@ -519,7 +519,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     self.saveProfileLabel.text = TwinmeLocalizedString(@"application_save", nil);
     
     self.removeViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
-    self.removeView.backgroundColor = Design.BACKGROUND_COLOR_WHITE_OPACITY11;
+    self.removeView.backgroundColor = [UIColor clearColor];
     UITapGestureRecognizer *removeViewGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleRemoveTapGesture:)];
     [self.removeView addGestureRecognizer:removeViewGestureRecognizer];
     
@@ -711,7 +711,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     MenuPhotoView *menuPhotoView = [[MenuPhotoView alloc]init];
     menuPhotoView.menuPhotoViewDelegate = self;
-    [self.tabBarController.view addSubview:menuPhotoView];
+    [self.navigationController.view addSubview:menuPhotoView];
     [menuPhotoView openMenu:YES];
 }
 

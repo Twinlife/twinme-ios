@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2024 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -11,14 +11,11 @@
 #import <Photos/Photos.h>
 #import <PhotosUI/PhotosUI.h>
 
-
 #import <Twinme/TLSpace.h>
 #import <Twinme/UIImage+Resize.h>
 
 #import "ConversationAppearanceViewController.h"
 #import "EditSpaceViewController.h"
-
-#import <TwinmeCommon/SpaceAppearanceService.h>
 
 #import "AppearanceColorCell.h"
 #import "PreviewAppearanceCell.h"
@@ -32,10 +29,12 @@
 #import "MenuPhotoView.h"
 
 #import <Utils/NSString+Utils.h>
-#import "UIColor+Hex.h"
 
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import "UIPremiumFeature.h"
 
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
+#import <TwinmeCommon/SpaceAppearanceService.h>
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -62,10 +61,10 @@ static const int PEER_ITEM_BORDER_COLOR_ROW = 10;
 static const int ITEM_TEXT_COLOR_ROW = 11;
 static const int PEER_ITEM_TEXT_COLOR_ROW = 12;
 
-static NSString *SUB_SECTION_CELL_IDENTIFIER = @"SubSectionCellIdentifier";
+static NSString *SUBSECTION_CELL_IDENTIFIER = @"SubSectionCellIdentifier";
 static NSString *PREVIEW_APPEARANCE_CELL_IDENTIFIER = @"PreviewAppearanceCellIdentifier";
 static NSString *APPEARANCE_COLOR_CELL_IDENTIFIER = @"AppearanceColorCellIdentifier";
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *RESET_SETTINGS_CELL_IDENTIFIER = @"ResetSettingsCellIdentifier";
 static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCellIdentifier";
 
@@ -343,6 +342,7 @@ static CGFloat DESIGN_RESET_HEIGHT = 160;
     }];
 }
 
+
 #pragma mark - UITableViewDataSource
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
@@ -439,13 +439,12 @@ static CGFloat DESIGN_RESET_HEIGHT = 160;
     } else if (indexPath.section == CONVERSATIONS_SECTION) {
         
         if (indexPath.row == PREVIEW_APPEARANCE_TITLE_ROW || indexPath.row == BACKGROUND_APPEARANCE_TITLE_ROW || indexPath.row == ITEM_APPEARANCE_TITLE_ROW) {
-            SubSectionCell *cell = [tableView dequeueReusableCellWithIdentifier:SUB_SECTION_CELL_IDENTIFIER];
+            SubSectionCell *cell = [tableView dequeueReusableCellWithIdentifier:SUBSECTION_CELL_IDENTIFIER];
             if (!cell) {
-                cell = [[SubSectionCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:APPEARANCE_COLOR_CELL_IDENTIFIER];
+                cell = [[SubSectionCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:SUBSECTION_CELL_IDENTIFIER];
             }
             
-            BOOL hideSeparator = indexPath.row == BACKGROUND_APPEARANCE_TITLE_ROW;            
-            [cell bindWithTitle:[self getTitle:indexPath.row].uppercaseString hideSeparator:hideSeparator];
+            [cell bindWithTitle:[self getTitle:indexPath.row].uppercaseString hideSeparator:YES];
             
             return cell;
         } else if (indexPath.row == PREVIEW_APPEARANCE_ROW) {
@@ -486,6 +485,14 @@ static CGFloat DESIGN_RESET_HEIGHT = 160;
                 }
             } else {
                 [cell bindWithColor:[self getColor:indexPath.row] nameColor:[self getTitle:indexPath.row] image:nil];
+            }
+            
+            [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            if (indexPath.row <= BACKGROUND_TEXT_ROW) {
+                [cell applyContainerPositionForRow:indexPath.row firstRow:BACKGROUND_COLOR_ROW lastRow:BACKGROUND_TEXT_ROW];
+            } else {
+                [cell applyContainerPositionForRow:indexPath.row firstRow:ITEM_BACKGROUND_COLOR_ROW lastRow:PEER_ITEM_TEXT_COLOR_ROW];
             }
             
             return cell;
@@ -581,17 +588,24 @@ static CGFloat DESIGN_RESET_HEIGHT = 160;
     [self setNavigationTitle:TwinmeLocalizedString(@"application_appearance", nil)];
     
     self.saveBarButtonItem = [[UIBarButtonItem alloc]initWithTitle:TwinmeLocalizedString(@"application_save", nil) style:UIBarButtonItemStylePlain target:self action:@selector(handleSaveTapGesture:)];
-    [self.saveBarButtonItem setTitleTextAttributes: @{NSFontAttributeName : Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
-    [self.saveBarButtonItem setTitleTextAttributes: @{NSFontAttributeName : Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor colorWithWhite:1.0 alpha:0.5]} forState:UIControlStateDisabled];
+    
+    if (@available(iOS 26.0, *)) {
+        [self.saveBarButtonItem setTitleTextAttributes: @{NSFontAttributeName : Design.FONT_BOLD36, NSForegroundColorAttributeName: Design.BLACK_COLOR} forState:UIControlStateNormal];
+        [self.saveBarButtonItem setTitleTextAttributes: @{NSFontAttributeName : Design.FONT_BOLD36, NSForegroundColorAttributeName: [Design.BLACK_COLOR colorWithAlphaComponent:0.5]} forState:UIControlStateDisabled];
+    } else {
+        [self.saveBarButtonItem setTitleTextAttributes: @{NSFontAttributeName : Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
+        [self.saveBarButtonItem setTitleTextAttributes: @{NSFontAttributeName : Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor colorWithWhite:1.0 alpha:0.5]} forState:UIControlStateDisabled];
+    }
+    
     self.saveBarButtonItem.enabled = NO;
     self.navigationItem.rightBarButtonItem = self.saveBarButtonItem;
     
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     self.tableView.estimatedRowHeight = Design.SETTING_CELL_HEIGHT;
-    [self.tableView registerNib:[UINib nibWithNibName:@"SubSectionCell" bundle:nil] forCellReuseIdentifier:SUB_SECTION_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SubSectionCell" bundle:nil] forCellReuseIdentifier:SUBSECTION_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"PreviewAppearanceCell" bundle:nil] forCellReuseIdentifier:PREVIEW_APPEARANCE_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"AppearanceColorCell" bundle:nil] forCellReuseIdentifier:APPEARANCE_COLOR_CELL_IDENTIFIER];
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"ResetSettingsCell" bundle:nil] forCellReuseIdentifier:RESET_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsInformationCell" bundle:nil] forCellReuseIdentifier:SETTINGS_INFORMATION_CELL_IDENTIFIER];
     self.tableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
@@ -863,7 +877,7 @@ static CGFloat DESIGN_RESET_HEIGHT = 160;
     if (!self.menuSelectColorView) {
         self.menuSelectColorView = [[MenuSelectColorView alloc]init];
         self.menuSelectColorView.menuSelectColorDelegate = self;
-        [self.tabBarController.view addSubview:self.menuSelectColorView];
+        [self.navigationController.view addSubview:self.menuSelectColorView];
         [self.menuSelectColorView openMenu:color title:title defaultColor:[UIColor hexStringWithColor:defaultColor] spaceSettings:self.currentSpaceSettings];
     }
 }
@@ -874,7 +888,7 @@ static CGFloat DESIGN_RESET_HEIGHT = 160;
     MenuPhotoView *menuPhotoView = [[MenuPhotoView alloc]init];
     menuPhotoView.menuPhotoViewDelegate = self;
     menuPhotoView.showSelectColor = YES;
-    [self.tabBarController.view addSubview:menuPhotoView];
+    [self.navigationController.view addSubview:menuPhotoView];
     [menuPhotoView openMenu:YES];
 }
 

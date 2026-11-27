@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2025 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -12,17 +12,20 @@
 
 #import <Twinlife/TLTwincode.h>
 #import <Twinlife/TLAttributeNameValue.h>
+#import <Twinlife/TLTwincodeOutboundService.h>
 #import <Twinlife/TLConversationService.h>
 #import <Twinlife/TLNotificationService.h>
+#import <Twinlife/TLImageId.h>
 #import <Twinlife/TLRepositoryService.h>
-#import <Twinlife/TLTwincodeOutboundService.h>
 
+#import <Twinme/TLAuthenticatorProtocol.h>
 #import <Twinme/TLContact.h>
 #import <Twinme/TLGroup.h>
 #import <Twinme/TLGroupMember.h>
 #import <Twinme/TLMessage.h>
 #import <Twinme/TLTwinmeContext.h>
 #import <Twinme/TLOriginator.h>
+#import <Twinme/TLAuthenticator.h>
 
 #import <Utils/NSString+Utils.h>
 
@@ -288,10 +291,11 @@ static const BOOL SYSTEM_NOTIFICATION_ON_CONTACT_UPDATE = NO; // Skred does not 
     NotificationInfo *localNotification = [[NotificationInfo alloc] init];
     localNotification.type = TLNotificationTypeUnknown;
     localNotification.originator = conference;
+    localNotification.avatarId = conference.avatarId;
     localNotification.userInfo = @{@"conferenceId": conference.uuid.UUIDString};
     
     NotificationSoundSetting *notificationSound = nil;
-    BOOL hasSounds = [self.settings hasSoundEnable];
+    BOOL hasSounds = YES;
     if (hasSounds && [self.settings hasNotificationSoundWithType:NotificationSoundTypeNotification]) {
         notificationSound = [self.settings getNotificationSoundWithType:NotificationSoundTypeNotification];
     }
@@ -314,11 +318,70 @@ static const BOOL SYSTEM_NOTIFICATION_ON_CONTACT_UPDATE = NO; // Skred does not 
     return localNotification.alertTitle ? localNotification : nil;
 }
 
+- (nullable NotificationInfo *)createNotificationAuthenticatorRequest:(nonnull TLAuthenticatorRequest *)request {
+    DDLogVerbose(@"%@ createNotificationAuthenticatorRequest: %@", LOG_TAG, request);
+    
+    NotificationInfo *localNotification = [[NotificationInfo alloc] init];
+    localNotification.type = TLNotificationTypeUnknown;
+
+    BOOL isBindRequest = NO;
+    if ([request isKindOfClass:[TLAuthenticatorAuthRequest class]]) {
+        TLAuthenticatorAuthRequest *authRequest = (TLAuthenticatorAuthRequest *)request;
+        localNotification.avatarId = authRequest.authenticator.avatarId;
+    }
+    if ([request isKindOfClass:[TLAuthenticatorBindRequest class]]) {
+        TLAuthenticatorBindRequest *bindRequest = (TLAuthenticatorBindRequest *)request;
+        localNotification.avatarId = bindRequest.serviceTwincode.avatarId;
+        isBindRequest = YES;
+    }
+    
+    NSMutableDictionary<NSString *, id<NSSecureCoding>> *userInfo = [[NSMutableDictionary alloc]init];
+    [userInfo setValue:request.requestId forKey:@"requestId"];
+    [userInfo setValue:request.serviceName forKey:@"serviceName"];
+    [userInfo setValue:@(isBindRequest) forKey:@"isBindRequest"];
+    [userInfo setValue:@(request.deadline) forKey:@"deadline"];
+    
+    if (localNotification.avatarId && [localNotification.avatarId isKindOfClass:[TLExportedImageId class]]) {
+        TLExportedImageId *exportedImageId = (TLExportedImageId *)localNotification.avatarId;
+        [userInfo setObject:exportedImageId.publicId.UUIDString forKey:@"avatarId"];
+    }
+    
+    localNotification.userInfo = userInfo;
+    
+    NotificationSoundSetting *notificationSound = nil;
+    BOOL hasSounds = YES;
+    if (hasSounds && [self.settings hasNotificationSoundWithType:NotificationSoundTypeNotification]) {
+        notificationSound = [self.settings getNotificationSoundWithType:NotificationSoundTypeNotification];
+    }
+    localNotification.alertPrivateTitle = request.serviceName;
+    localNotification.alertTitle = request.serviceName;
+    localNotification.identifier = [NSUUID UUID];
+    
+    if ([request isKindOfClass:[TLAuthenticatorBindRequest class]] ) {
+        localNotification.alertBody = TwinmeLocalizedString(@"authenticator_view_pairing_request", nil);
+    } else {
+        localNotification.alertBody = TwinmeLocalizedString(@"authenticator_view_authentication_application", nil);
+    }
+    
+    // In background, either play the selected sound or the vibration, not both at the same time.
+    // The selected sound is in fact not played but the phone will vibrate.
+    if (hasSounds) {
+        if (notificationSound) {
+            localNotification.alertSound = [notificationSound getSoundForLocalNotification];
+            localNotification.soundSettings = notificationSound;
+        } else {
+            localNotification.vibrate = [self.settings hasVibrationWithType:NotificationSoundTypeNotification];
+        }
+    }
+    
+    return localNotification.alertTitle ? localNotification : nil;
+}
+
 - (nullable NotificationInfo *)messageNotificationWithContact:(nonnull id<TLOriginator>)contact notificationMessage:(nonnull NSString *)notificationMessage notificationBackgroundMessage:(nonnull NSString *)notificationBackgroundMessage type:(TLNotificationType)type canRing:(BOOL)canRing descriptor:(nullable TLDescriptor *)descriptor annotatingUser:(nullable TLTwincodeOutbound *)annotatingUser notificationId:(nullable NSUUID *)notificationId annotation:annotation {
     DDLogVerbose(@"%@ messageNotificationWithContact: %@ notificationMessage: %@ notificationBackgroundMessage: %@ type: %d canRing: %d descriptor: %@ notificationId: %@ annotatingUser: %@", LOG_TAG, contact, notificationMessage, notificationBackgroundMessage, type, canRing, descriptor, notificationId, annotatingUser);
     
     NotificationSoundSetting* notificationSound = nil;
-    BOOL hasSounds = canRing && [self.settings hasSoundEnable];
+    BOOL hasSounds = canRing;
     if (hasSounds && [self.settings hasNotificationSoundWithType:NotificationSoundTypeNotification]) {
         notificationSound = [self.settings getNotificationSoundWithType:NotificationSoundTypeNotification];
     }
@@ -426,6 +489,7 @@ static const BOOL SYSTEM_NOTIFICATION_ON_CONTACT_UPDATE = NO; // Skred does not 
     NotificationInfo *localNotification = [[NotificationInfo alloc] init];
     localNotification.notification = notification;
     localNotification.alertSound = nil;
+    localNotification.avatarId = contact.avatarId;
     localNotification.alertPrivateTitle = !isSilentNotification ? callerName : nil;
     localNotification.originator = originatorForAvatar;
     localNotification.notification = notification;
@@ -553,12 +617,13 @@ static const BOOL SYSTEM_NOTIFICATION_ON_CONTACT_UPDATE = NO; // Skred does not 
     NotificationInfo *localNotification = [[NotificationInfo alloc] init];
     localNotification.type = type;
     localNotification.originator = contact;
+    localNotification.avatarId = contact.avatarId;
     
     // Twinme raises the system notification for contact update but Skred does not.
     if (SYSTEM_NOTIFICATION_ON_CONTACT_UPDATE || (type != TLNotificationTypeUpdatedAvatarContact && type != TLNotificationTypeUpdatedContact)) {
         
         NotificationSoundSetting *notificationSound = nil;
-        BOOL hasSounds = canRing && [self.settings hasSoundEnable];
+        BOOL hasSounds = canRing;
         if (hasSounds && [self.settings hasNotificationSoundWithType:NotificationSoundTypeNotification]) {
             notificationSound = [self.settings getNotificationSoundWithType:NotificationSoundTypeNotification];
         }
@@ -630,12 +695,27 @@ static const BOOL SYSTEM_NOTIFICATION_ON_CONTACT_UPDATE = NO; // Skred does not 
             emoji = @"🔥";
             break;
             
+        case 8:
+            emoji = @"🙏";
+            break;
+            
+        case 9:
+            emoji = @"😡";
+            break;
+            
+        case 10:
+            emoji = @"🎉";
+            break;
+            
+        case 11:
+            emoji = @"👏";
+            break;
+        
         default:
             break;
     }
-        
+            
     return emoji;
 }
 
 @end
-

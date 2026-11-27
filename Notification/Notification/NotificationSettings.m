@@ -167,7 +167,7 @@ static TLStringSharedConfigIdentifier *videoCallSoundConfig;
                     nil];
         case NotificationSoundTypeVideoCall:
             return [[NSArray alloc] initWithObjects:
-                    [[NotificationSoundSetting alloc] initWithType:NotificationSoundTypeAudioCall name:@"Skred call" soundId:0 soundPath:@"twinme_ringtone_default.caf"],
+                    [[NotificationSoundSetting alloc] initWithType:NotificationSoundTypeVideoCall name:@"Skred call" soundId:0 soundPath:@"twinme_ringtone_default.caf"],
                     [[NotificationSoundSetting alloc] initWithType:NotificationSoundTypeAudioCall name:@"Arcade" soundId:0 soundPath:@"mario_video_call_ringtone.caf"],
                     [[NotificationSoundSetting alloc] initWithType:NotificationSoundTypeAudioCall name:@"BreakingNews" soundId:0 soundPath:@"audio_call_4_ringtone.caf"],
                     [[NotificationSoundSetting alloc] initWithType:NotificationSoundTypeAudioCall name:@"Cosmic" soundId:0 soundPath:@"audio_call_5_ringtone.caf"],
@@ -177,7 +177,7 @@ static TLStringSharedConfigIdentifier *videoCallSoundConfig;
                     [[NotificationSoundSetting alloc] initWithType:NotificationSoundTypeAudioCall name:@"Urban" soundId:0 soundPath:@"hiphop_video.caf"],
                     [[NotificationSoundSetting alloc] initWithType:NotificationSoundTypeAudioCall name:@"Aqua" soundId:0 soundPath:@"skype.caf"],
                     nil];
-            
+        
         case NotificationSoundTypeAudioCalling:
         case NotificationSoundTypeAudioRinging:
         case NotificationSoundTypeAudioCallEnd:
@@ -190,7 +190,7 @@ static TLStringSharedConfigIdentifier *videoCallSoundConfig;
 #pragma mark - Public methods
 
 - (nonnull instancetype)initWithType:(NotificationSoundType)soundType name:(nullable NSString *)name soundId:(SystemSoundID)soundId soundPath:(nullable NSString *)soundPath config:(nonnull TLStringSharedConfigIdentifier *)config {
-    
+
     self = [super init];
     if (self) {
         _soundType = soundType;
@@ -353,7 +353,7 @@ static TLStringSharedConfigIdentifier *videoCallSoundConfig;
 
 - (void)reload {
     DDLogVerbose(@"%@ reload", LOG_TAG);
-    
+
     self.chatNotificationSound = nil;
     self.audioCallNotificationSound = nil;
     self.videoCallNotificationSound = nil;
@@ -522,7 +522,7 @@ static TLStringSharedConfigIdentifier *videoCallSoundConfig;
 }
 
 - (void)setSoundEnableWithState:(BOOL)state {
-    
+
     soundEnableConfig.boolValue = state;
 }
 
@@ -562,21 +562,21 @@ static TLStringSharedConfigIdentifier *videoCallSoundConfig;
 }
 
 - (void)updateNotificationBadgeNumber:(NSInteger)applicationBadgeNumber {
-    
+
     NSUserDefaults *userDefaults = [TLTwinlife getAppSharedUserDefaults];
-    
+
     [userDefaults setInteger:applicationBadgeNumber forKey:NOTIFICATION_BADGE_NUMBER_KEY];
     [userDefaults synchronize];
 }
 
 - (NSInteger)getNotificationBadgeNumber {
-    
+
     NSUserDefaults *userDefaults = [TLTwinlife getAppSharedUserDefaults];
     id object = [userDefaults objectForKey:NOTIFICATION_BADGE_NUMBER_KEY];
     if (!object) {
         return 0;
     }
-    
+
     return [object integerValue];
 }
 
@@ -584,7 +584,7 @@ static TLStringSharedConfigIdentifier *videoCallSoundConfig;
 
 - (nonnull NotificationSoundSetting *)saveNotificationSoundWithConfig:(nonnull TLStringSharedConfigIdentifier *)config notificationSound:(nonnull NotificationSoundSetting *)notificationSound {
     DDLogVerbose(@"%@ saveNotificationSoundWithConfig: %@ notificationSound: %@", LOG_TAG, notificationSound, notificationSound);
-    
+
     NotificationSoundSetting *setting = [[NotificationSoundSetting alloc] initWithSettings:notificationSound config:config];
     [setting save];
     return setting;
@@ -627,7 +627,7 @@ static TLStringSharedConfigIdentifier *videoCallSoundConfig;
     if (!value) {
         return nil;
     }
-    
+
     NSArray<NSString *> *components = [value componentsSeparatedByString:SOUND_CONFIG_FIELD_SEPARATOR];
     if (components.count < 3) {
         return nil;
@@ -635,7 +635,7 @@ static TLStringSharedConfigIdentifier *videoCallSoundConfig;
     NSString *soundName = components[0];
     SystemSoundID soundId = (SystemSoundID) [components[1] integerValue];
     NSString *soundPath = components[2].length > 0 ? components[2] : nil;
-    
+
     return [[NotificationSoundSetting alloc] initWithType:soundType name:soundName soundId:soundId soundPath:soundPath];
 }
 

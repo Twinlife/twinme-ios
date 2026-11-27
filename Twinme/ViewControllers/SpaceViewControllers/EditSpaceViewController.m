@@ -11,7 +11,6 @@
 #import <Photos/Photos.h>
 #import <PhotosUI/PhotosUI.h>
 
-
 #import <Twinme/TLProfile.h>
 #import <Twinme/TLSpace.h>
 #import <Twinme/UIImage+Resize.h>
@@ -21,7 +20,6 @@
 #import "EditSpaceViewController.h"
 #import "MessageSettingsSpaceViewController.h"
 #import "ContactsSpaceViewController.h"
-#import <TwinmeCommon/TwinmeNavigationController.h>
 #import "EditIdentityViewController.h"
 #import "EditProfileViewController.h"
 #import "SpaceAppearanceViewController.h"
@@ -29,21 +27,23 @@
 #import "ColorCell.h"
 #import "UICustomColor.h"
 
-#import <TwinmeCommon/EditSpaceService.h>
 #import <TwinmeCommon/SpaceSettingsService.h>
 
-#import "AlertMessageView.h"
-#import <TwinmeCommon/Design.h>
 #import "DeviceAuthorization.h"
 #import "InsideBorderView.h"
-#import "UIColor+Hex.h"
 #import "SwitchView.h"
 #import "SpaceSetting.h"
 #import "UIView+Toast.h"
-#import <TwinmeCommon/MainViewController.h>
 #import "UITemplateSpace.h"
 #import "MenuPhotoView.h"
 #import "DeleteSpaceConfirmView.h"
+
+#import <TwinmeCommon/AlertMessageView.h>
+#import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/EditSpaceService.h>
+#import <TwinmeCommon/MainViewController.h>
+#import <TwinmeCommon/TwinmeNavigationController.h>
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -558,6 +558,7 @@ static CGFloat DESIGN_COLLECTION_CELL_WIDTH = 70;
     }];
 }
 
+
 #pragma mark - BottomSheetViewDelegate
 
 - (void)didTapConfirm:(nonnull AbstractBottomSheetView *)abstractBottomSheetView {
@@ -776,7 +777,7 @@ static CGFloat DESIGN_COLLECTION_CELL_WIDTH = 70;
     [self.view addGestureRecognizer:tapGesture];
     
     self.removeViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
-    self.removeView.backgroundColor = Design.BACKGROUND_COLOR_WHITE_OPACITY11;
+    self.removeView.backgroundColor = [UIColor clearColor];
     UITapGestureRecognizer *removeViewGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleRemoveTapGesture:)];
     [self.removeView addGestureRecognizer:removeViewGestureRecognizer];
     
@@ -786,7 +787,7 @@ static CGFloat DESIGN_COLLECTION_CELL_WIDTH = 70;
     
     self.messageLabelTopConstraint.constant *= Design.HEIGHT_RATIO;
     self.messageLabelWidthConstraint.constant *= Design.WIDTH_RATIO;
-
+    
     if (self.space) {
         self.messageLabelTopConstraint.constant = self.removeViewHeightConstraint.constant;
         self.descriptionViewTopConstraint.constant -= (self.colorViewHeightConstraint.constant + self.colorViewTopConstraint.constant);
@@ -864,7 +865,7 @@ static CGFloat DESIGN_COLLECTION_CELL_WIDTH = 70;
             AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
             alertMessageView.alertMessageViewDelegate = self;
             [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"edit_space_view_delete_only_one_space_message", nil)];
-            [self.tabBarController.view addSubview:alertMessageView];
+            [self.navigationController.view addSubview:alertMessageView];
             [alertMessageView showAlertView];
             
             return;
@@ -973,19 +974,9 @@ static CGFloat DESIGN_COLLECTION_CELL_WIDTH = 70;
         
         TLSpaceSettings *defaultSettings = [self.twinmeContext defaultSpaceSettings];
         TLSpaceSettings *settings = [[TLSpaceSettings alloc] initWithName:self.nameTextField.text settings:defaultSettings];
-        
         if (self.selectedColor.color) {
             [settings setStyle:self.selectedColor.color];
-            
-            ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
-            MainViewController *mainViewController = delegate.mainViewController;
-            
-            if ([mainViewController numberSpaces:NO] == 0) {
-                [defaultSettings setStyle:self.selectedColor.color];
-                [self.spaceSettingsService updateDefaultSpaceSettings:defaultSettings];
-            } else {
-                [settings setBooleanWithName:PROPERTY_DEFAULT_APPEARANCE_SETTINGS value:NO];
-            }
+            [settings setBooleanWithName:PROPERTY_DEFAULT_APPEARANCE_SETTINGS value:NO];
         }
         
         [self.editSpaceService createSpace:self.nameTextField.text spaceAvatar:self.updatedSpaceAvatar spaceLargeAvatar:self.updatedSpaceLargeAvatar descriptionSpace:spaceDescription spaceSettings:settings];
@@ -1083,7 +1074,7 @@ static CGFloat DESIGN_COLLECTION_CELL_WIDTH = 70;
     
     MenuPhotoView *menuPhotoView = [[MenuPhotoView alloc]init];
     menuPhotoView.menuPhotoViewDelegate = self;
-    [self.tabBarController.view addSubview:menuPhotoView];
+    [self.navigationController.view addSubview:menuPhotoView];
     [menuPhotoView openMenu:YES];
 }
 
@@ -1110,10 +1101,11 @@ static CGFloat DESIGN_COLLECTION_CELL_WIDTH = 70;
     
     self.colorView.backgroundColor = Design.TEXTFIELD_BACKGROUND_COLOR;
     
-    self.removeView.backgroundColor = Design.BACKGROUND_COLOR_WHITE_OPACITY11;
+    self.removeView.backgroundColor = [UIColor clearColor];
     self.removeLabel.textColor = Design.DELETE_COLOR_RED;
     
     self.nameView.backgroundColor = Design.TEXTFIELD_BACKGROUND_COLOR;
+    
     self.nameTextField.attributedPlaceholder = [[NSAttributedString alloc] initWithString:TwinmeLocalizedString(@"create_space_view_space_hint", nil) attributes:[NSDictionary dictionaryWithObject:Design.PLACEHOLDER_COLOR forKey:NSForegroundColorAttributeName]];
     
     if (self.selectedColor.color) {

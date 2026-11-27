@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2024 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -21,18 +21,18 @@
 #import <TwinmeCommon/ContactsService.h>
 
 #import "NewConversationViewController.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
 #import <TwinmeCommon/MainViewController.h>
-#import "ShareSectionHeaderCell.h"
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 #import "CreateGroupViewController.h"
 
 #import <TwinmeCommon/Design.h>
-#import "UIColor+Hex.h"
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #import "AddContactCell.h"
-#import "ContactCell.h"
-#import "UIContact.h"
+#import <TwinmeCommon/ContactCell.h>
+#import <TwinmeCommon/UIContact.h>
 #import <TwinmeCommon/ApplicationDelegate.h>
 
 #if 0
@@ -43,9 +43,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 
 static NSString *ADD_CONTACT_CELL_IDENTIFIER = @"AddContactCellIdentifier";
 static NSString *CONTACT_CELL_IDENTIFIER = @"ContactCellIdentifier";
-static NSString *SHARE_SECTION_HEADER_CELL_IDENTIFIER = @"ShareSectionHeaderCellIdentifier";
-
-static CGFloat DESIGN_SECTION_HEIGHT = 110;
+static NSString *SETTINGS_SECTION_HEADER_VIEW_IDENTIFIER = @"SettingsSectionHeaderViewIdentifier";
 
 static const int NEW_CONVERSATION_VIEW_SECTION_COUNT = 2;
 
@@ -118,7 +116,7 @@ static const int CONTACTS_VIEW_SECTION = 1;
         self.needRefresh = NO;
         [self.contactsService getContacts];
     }
-
+    
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(keyboardWillShow:) name:UIKeyboardWillShowNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(keyboardWillHide:) name:UIKeyboardWillHideNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(keyboardWillChangeFrame:) name:UIKeyboardWillChangeFrameNotification object:nil];
@@ -310,10 +308,14 @@ static const int CONTACTS_VIEW_SECTION = 1;
     if (section == CREATE_GROUP_SECTION) {
         return CGFLOAT_MIN;
     }
-    return DESIGN_SECTION_HEIGHT * Design.HEIGHT_RATIO;
+    return Design.SECTION_TAB_HEIGHT;
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath  {
+    
+    if (indexPath.section == CREATE_GROUP_SECTION) {
+        return UITableViewAutomaticDimension;
+    }
     
     return Design.CELL_HEIGHT;
 }
@@ -325,9 +327,12 @@ static const int CONTACTS_VIEW_SECTION = 1;
         return [UIView new];
     }
     
-    ShareSectionHeaderCell *shareSectionHeaderCell = (ShareSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:SHARE_SECTION_HEADER_CELL_IDENTIFIER];
-    if (!shareSectionHeaderCell) {
-        shareSectionHeaderCell = [[ShareSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:SHARE_SECTION_HEADER_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:SETTINGS_SECTION_HEADER_VIEW_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:SETTINGS_SECTION_HEADER_VIEW_IDENTIFIER];
     }
     
     NSString *sectionName = @"";
@@ -342,26 +347,9 @@ static const int CONTACTS_VIEW_SECTION = 1;
             break;
     }
     
-    [shareSectionHeaderCell bindWithTitle:sectionName];
+    [settingsSectionHeaderView bindWithTitle:sectionName backgroundColor:Design.WHITE_COLOR hideSeparator:YES uppercaseString:YES];
     
-    return shareSectionHeaderCell;
-}
-
-- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    DDLogVerbose(@"%@ tableView: %@ titleForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
-    
-    NSString *sectionName = @"";
-    switch (section) {
-        case CONTACTS_VIEW_SECTION: {
-            if (self.uiContacts.count > 0) {
-                sectionName = TwinmeLocalizedString(@"share_view_contact_list", nil);
-            }
-            break;
-        }
-        default:
-            break;
-    }
-    return sectionName;
+    return settingsSectionHeaderView;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
@@ -373,7 +361,12 @@ static const int CONTACTS_VIEW_SECTION = 1;
             addContactCell = [[AddContactCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:ADD_CONTACT_CELL_IDENTIFIER];
         }
         
+        [addContactCell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+
         [addContactCell bindWithTitle:TwinmeLocalizedString(@"main_view_add_group", nil) subTitle:TwinmeLocalizedString(@"create_group_view_subtitle", nil) icon:[UIImage imageNamed:@"GroupsIcon"]];
+        [addContactCell applyContainerPosition:AbstractTableViewCellContainerPositionSingle];
+        [addContactCell configureContainerWithBackgroundColor:Design.ADD_CONTAINER_BACKGROUND_COLOR];
+        [addContactCell configureContainerWithGradient];
         
         return addContactCell;
     } else {
@@ -393,6 +386,10 @@ static const int CONTACTS_VIEW_SECTION = 1;
         }
         
         [contactCell bindWithContact:uiContact hideSeparator:hideSeparator];
+        [contactCell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [contactCell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeFullWidth];
+        NSInteger lastRow = indexPath.section == CONTACTS_VIEW_SECTION ? self.uiContacts.count - 1 : self.uiGroups.count - 1;
+        contactCell.separatorView.hidden = indexPath.row == lastRow;
         
         return contactCell;
     }
@@ -427,39 +424,30 @@ static const int CONTACTS_VIEW_SECTION = 1;
     DDLogVerbose(@"%@ initViews", LOG_TAG);
     
     self.definesPresentationContext = YES;
-    self.view.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
+    self.view.backgroundColor = Design.WHITE_COLOR;
     
     [self setNavigationTitle:TwinmeLocalizedString(@"conversations_view_title", nil).capitalizedString];
     
     self.cancelBarButtonItem = [[UIBarButtonItem alloc]initWithTitle:TwinmeLocalizedString(@"application_cancel", nil) style:UIBarButtonItemStylePlain target:self action:@selector(handleCancelTapGesture:)];
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor colorWithWhite:1.0 alpha:0.5]} forState:UIControlStateDisabled];
     self.navigationItem.leftBarButtonItem = self.cancelBarButtonItem;
-    
-    self.navigationItem.hidesSearchBarWhenScrolling = NO;
-    
+            
     self.searchController = [[UISearchController alloc]initWithSearchResultsController:nil];
+    self.searchController.searchBar.delegate = self;
+    self.searchController.searchBar.searchBarStyle = UISearchBarStyleProminent;
     self.searchController.obscuresBackgroundDuringPresentation = NO;
     self.searchController.searchBar.placeholder = TwinmeLocalizedString(@"application_search_hint", nil);
-    
-    UISearchBar *contactSearchBar = self.searchController.searchBar;
-    contactSearchBar.barStyle = UIBarStyleDefault;
-    contactSearchBar.searchBarStyle = UISearchBarStyleProminent;
-    contactSearchBar.translucent = NO;
-    contactSearchBar.barTintColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
-    contactSearchBar.tintColor = [UIColor whiteColor];
-    contactSearchBar.placeholder = TwinmeLocalizedString(@"application_search_hint", nil);
-    contactSearchBar.backgroundImage = [UIImage new];
-    contactSearchBar.backgroundColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
-    contactSearchBar.delegate = self;
-    
     self.searchController.searchBar.backgroundColor = [UIColor clearColor];
-    self.searchController.searchBar.searchTextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.searchController.searchBar.searchTextField.tintColor = [UIColor darkGrayColor];
     self.searchController.searchBar.translucent = NO;
+    self.navigationItem.hidesSearchBarWhenScrolling = NO;
     self.navigationItem.searchController = self.searchController;
     
-    self.contactsTableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
+    if (@available(iOS 26.0, *)) {
+        self.navigationItem.preferredSearchBarPlacement = UINavigationItemSearchBarPlacementStacked;
+    }
+    
+    self.contactsTableView.backgroundColor = Design.WHITE_COLOR;
     self.contactsTableView.delegate = self;
     self.contactsTableView.dataSource = self;
     self.contactsTableView.sectionHeaderHeight = 0;
@@ -467,11 +455,10 @@ static const int CONTACTS_VIEW_SECTION = 1;
     
     [self.contactsTableView registerNib:[UINib nibWithNibName:@"AddContactCell" bundle:nil] forCellReuseIdentifier:ADD_CONTACT_CELL_IDENTIFIER];
     [self.contactsTableView registerNib:[UINib nibWithNibName:@"ContactCell" bundle:nil] forCellReuseIdentifier:CONTACT_CELL_IDENTIFIER];
-    [self.contactsTableView registerNib:[UINib nibWithNibName:@"ShareSectionHeaderCell" bundle:nil] forCellReuseIdentifier:SHARE_SECTION_HEADER_CELL_IDENTIFIER];
+    [self.contactsTableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil]
+        forHeaderFooterViewReuseIdentifier:SETTINGS_SECTION_HEADER_VIEW_IDENTIFIER];
     
     self.uiInitialized = YES;
-    
-    [self.view layoutIfNeeded];
 }
 
 - (void)finish {
@@ -497,24 +484,26 @@ static const int CONTACTS_VIEW_SECTION = 1;
 - (void)updateFont {
     DDLogVerbose(@"%@ updateFont", LOG_TAG);
     
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor colorWithWhite:1.0 alpha:0.5]} forState:UIControlStateDisabled];
-    
     [self.contactsTableView reloadData];
 }
 
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
-    
-    self.searchController.searchBar.barTintColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
-    
-    self.view.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
-    self.contactsTableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
+        
+    self.view.backgroundColor = Design.WHITE_COLOR;
+    self.contactsTableView.backgroundColor = Design.WHITE_COLOR;
     
     self.searchController.searchBar.backgroundColor = [UIColor clearColor];
-    self.searchController.searchBar.searchTextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
     self.searchController.searchBar.searchTextField.tintColor = Design.FONT_COLOR_DEFAULT;
     self.searchController.searchBar.searchTextField.textColor = Design.FONT_COLOR_DEFAULT;
+    
+    if (@available(iOS 26.0, *)) {
+        self.searchController.searchBar.searchTextField.backgroundColor = [UIColor clearColor];
+        self.contactsTableView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentAutomatic;
+        self.contactsTableView.backgroundColor = [UIColor clearColor];
+    } else {
+        self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
+    }
     
     UIImageView *glassIconImageView = (UIImageView *)self.searchController.searchBar.searchTextField.leftView;
     glassIconImageView.image = [glassIconImageView.image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];

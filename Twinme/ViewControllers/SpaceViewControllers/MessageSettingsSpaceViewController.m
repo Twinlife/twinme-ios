@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019-2024 twinlife SA.
+ *  Copyright (c) 2019-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -19,14 +19,15 @@
 #import "SettingsItemCell.h"
 #import "SettingsInformationCell.h"
 #import "SettingsValueItemCell.h"
-#import <TwinmeCommon/EditSpaceService.h>
 
+#import <TwinmeCommon/AlertView.h>
 #import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/EditSpaceService.h>
 #import <TwinmeCommon/NotificationSound.h>
+
 #import "SelectNotificationSoundViewController.h"
 #import "PrivacyViewController.h"
 #import "SwitchView.h"
-#import "AlertView.h"
 #import "MenuSelectValueView.h"
 #import "UITimeout.h"
 #import "SpaceSetting.h"
@@ -170,7 +171,7 @@ typedef enum {
 
 - (void)onUpdateSpace:(nonnull TLSpace *)space {
     DDLogVerbose(@"%@ onUpdateSpace: %@", LOG_TAG, space);
-
+    
 }
 
 - (void)onUpdateSpaceAvatar:(UIImage *)avatar {
@@ -306,6 +307,9 @@ typedef enum {
         }
         
         [cell bindWithTitle:TwinmeLocalizedString(@"application_timeout", nil) value:[NSString formatTimeout:self.expireTimeout] hiddenAccessory:YES];
+        [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPositionForRow:indexPath.row firstRow:1 lastRow:[tableView numberOfRowsInSection:indexPath.section] - 1];
         
         return cell;
     } else {
@@ -361,6 +365,9 @@ typedef enum {
         }
         
         [cell bindWithTitle:title subTitle:nil icon:nil stateSwitch:switchState tagSwitch:tag hiddenSwitch:hiddenSwitch disableSwitch:disableSwitch backgroundColor:Design.WHITE_COLOR hiddenSeparator:NO];
+        [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPositionForRow:indexPath.row firstRow:1 lastRow:[tableView numberOfRowsInSection:indexPath.section] - 1];
         
         return cell;
     }
@@ -466,7 +473,7 @@ typedef enum {
         
     MenuSelectValueView *menuSelectValueView = [[MenuSelectValueView alloc]init];
     menuSelectValueView.menuSelectValueDelegate = self;
-    [self.tabBarController.view addSubview:menuSelectValueView];
+    [self.navigationController.view addSubview:menuSelectValueView];
     [menuSelectValueView setMenuSelectValueTypeWithType:MenuSelectValueTypeTimeoutEphemeralMessage defaultValue:-1];
     [menuSelectValueView setSelectedValueWithValue:(int)self.expireTimeout];
     

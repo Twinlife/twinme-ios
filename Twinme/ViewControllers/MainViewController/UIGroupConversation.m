@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2018-2020 twinlife SA.
+ *  Copyright (c) 2018-2021 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -163,11 +163,11 @@
     if (groupMemberTwincodeId && ![members objectForKey:groupMemberTwincodeId]) {
         [self.groupMemberTwincodeOutboundIds removeObject:groupMemberTwincodeId];
     }
-
+    
     if (groupMemberAvatar) {
         [self.groupAvatars addObject:groupMemberAvatar];
     }
-
+    
     NSMutableArray *result = [[NSMutableArray alloc] init];
     self.groupMembers = [[NSMutableArray alloc] init];
     for (NSUUID *member in self.groupMemberTwincodeOutboundIds) {

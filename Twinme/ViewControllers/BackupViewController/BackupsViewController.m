@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -15,7 +15,7 @@
 
 #import <Utils/NSString+Utils.h>
 
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/DefaultConfirmView.h>
 
 #import "BackupCell.h"
 #import "UIBackupInfo.h"
@@ -81,7 +81,7 @@ static NSString *BACKUP_CELL_IDENTIFIER = @"BackupCellIdentifier";
     if (self) {
         _isGetBackupsDone = NO;
         _backups = [[NSMutableArray alloc]init];
-        _backupService = [[BackupService alloc] initWithTwinmeContext:self.twinmeContext delegate:self];
+        _backupService = [[BackupService alloc] initWithTwinmeContext:self.twinmeContext twinmeApplication:self.twinmeApplication delegate:self];
     }
     return self;
 }
@@ -222,7 +222,10 @@ static NSString *BACKUP_CELL_IDENTIFIER = @"BackupCellIdentifier";
         cell = [[BackupCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:BACKUP_CELL_IDENTIFIER];
     }
     
-    [cell bindWithBackupInfo:self.backups[indexPath.row] hiddenSeparator:indexPath.row == self.backups.count - 1];
+    [cell bindWithBackupInfo:self.backups[indexPath.row]];
+    [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+    [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+    [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:self.backups.count - 1];
     
     return cell;
 }
@@ -290,7 +293,7 @@ static NSString *BACKUP_CELL_IDENTIFIER = @"BackupCellIdentifier";
     
     self.tableView.delegate = self;
     self.tableView.dataSource = self;
-    self.tableView.backgroundColor = Design.WHITE_COLOR;
+    self.tableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
     self.tableView.rowHeight = UITableViewAutomaticDimension;
     self.tableView.estimatedRowHeight = Design.SETTING_CELL_HEIGHT;
     
@@ -374,18 +377,15 @@ static NSString *BACKUP_CELL_IDENTIFIER = @"BackupCellIdentifier";
 - (void)startBackup {
     DDLogVerbose(@"%@ startBackup", LOG_TAG);
     
-    [CATransaction begin];
-    [CATransaction setCompletionBlock:^{
-        ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
-        MainViewController *mainViewController = delegate.mainViewController;
-        TwinmeNavigationController *selectedNavigationController = mainViewController.selectedViewController;
-        BackupViewController *backupViewController = (BackupViewController *)[[UIStoryboard storyboardWithName:@"Backup" bundle:nil] instantiateViewControllerWithIdentifier:@"BackupViewController"];
-        [selectedNavigationController pushViewController:backupViewController animated:YES];
-    }];
-    
-    [self.navigationController popViewControllerAnimated:YES];
+    UINavigationController *navigationController = self.navigationController;
+    NSMutableArray<UIViewController *> *viewControllers = [navigationController.viewControllers mutableCopy];
 
-    [CATransaction commit];
+    NSUInteger index = [viewControllers indexOfObjectIdenticalTo:self];
+    if (index != NSNotFound) {
+        BackupViewController *backupViewController = (BackupViewController *)[[UIStoryboard storyboardWithName:@"Backup" bundle:nil] instantiateViewControllerWithIdentifier:@"BackupViewController"];
+        viewControllers[index] = backupViewController;
+        [navigationController setViewControllers:viewControllers animated:YES];
+    }
 }
 
 - (void)invalidateBackup {

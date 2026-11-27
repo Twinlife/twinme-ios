@@ -28,14 +28,14 @@
 #import <TwinmeCommon/CallViewController.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #import "DeleteConfirmView.h"
 #import "CallAgainConfirmView.h"
 #import "PremiumFeatureConfirmView.h"
 #import "DeviceAuthorization.h"
-#import "UIContact.h"
+#import <TwinmeCommon/UIContact.h>
 #import "UICall.h"
-#import "UIColor+Hex.h"
 #import "UIPremiumFeature.h"
 #import "UIViewController+ProgressIndicator.h"
 
@@ -394,8 +394,13 @@ static CGFloat AVATAR_VIEW_HEIGHT;
         [self handleDeleteHistory:callDescriptor];
     }];
     
-    CellActionView *deleteActionView = [[CellActionView alloc]initWithTitle:TwinmeLocalizedString(@"application_remove", nil) icon:@"ToolbarTrash" backgroundColor:[UIColor clearColor] iconWidth:32 iconHeight:38 iconTopMargin:28];
-    deleteAction.image = [deleteActionView imageFromView];
+    if (@available(iOS 26.0, *)) {
+        deleteAction.image = [UIImage imageNamed:@"ToolbarTrash"];
+    } else {
+        CellActionView *deleteActionView = [[CellActionView alloc]initWithTitle:TwinmeLocalizedString(@"application_remove", nil) icon:@"ToolbarTrash" backgroundColor:[UIColor clearColor] iconWidth:32 iconHeight:38 iconTopMargin:28];
+        deleteAction.image = [deleteActionView imageFromView];
+    }
+    
     deleteAction.backgroundColor = Design.DELETE_COLOR_RED;
     
     UISwipeActionsConfiguration *swipeActionConfiguration = [UISwipeActionsConfiguration configurationWithActions:@[deleteAction]];
@@ -450,7 +455,7 @@ static CGFloat AVATAR_VIEW_HEIGHT;
     if ([abstractBottomSheetView isKindOfClass:[CallAgainConfirmView class]]) {
         if (self.callOriginator) {
             if (self.callDescriptor.isVideo) {
-                [self startVideoCallWithPermissionCheck:NO];
+                [self startVideoCallWithPermissionCheck];
             } else {
                 [self startAudioCallWithPermissionCheck];
             }
@@ -557,7 +562,6 @@ static CGFloat AVATAR_VIEW_HEIGHT;
         
         self.titleLabel.textAlignment = NSTextAlignmentNatural;
         self.titleLabel.font = Design.FONT_BOLD34;
-        self.titleLabel.textColor = [UIColor whiteColor];
         self.titleLabel.text = self.uiContact.name;
         self.titleLabel.clipsToBounds = YES;
         self.titleLabel.numberOfLines = 1;
@@ -567,9 +571,16 @@ static CGFloat AVATAR_VIEW_HEIGHT;
         self.subTitleLabel.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
         self.subTitleLabel.textAlignment = NSTextAlignmentNatural;
         self.subTitleLabel.font = Design.FONT_REGULAR24;
-        self.subTitleLabel.textColor = [UIColor whiteColor];
         self.subTitleLabel.clipsToBounds = YES;
         self.subTitleLabel.numberOfLines = 1;
+        
+        if (@available(iOS 26.0, *)) {
+            self.titleLabel.textColor = Design.FONT_COLOR_DEFAULT;
+            self.subTitleLabel.textColor = Design.FONT_COLOR_DEFAULT;
+        } else {
+            self.titleLabel.textColor = [UIColor whiteColor];
+            self.subTitleLabel.textColor = [UIColor whiteColor];
+        }
         
         self.avatarView = [[UIImageView alloc] initWithImage:self.uiContact.avatar];
         self.avatarView.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
@@ -723,12 +734,12 @@ static CGFloat AVATAR_VIEW_HEIGHT;
     DDLogVerbose(@"%@ startAudioCallViewController", LOG_TAG);
     
     CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-    [callViewController startCallWithOriginator:self.callOriginator videoBell:NO isVideoCall:NO isCertifyCall:NO];
+    [callViewController startCallWithOriginator:self.callOriginator isVideoCall:NO isCertifyCall:NO];
     [self.navigationController pushViewController:callViewController animated:YES];
 }
 
-- (void)startVideoCallWithPermissionCheck:(BOOL)videoBell {
-    DDLogVerbose(@"%@ startVideoCallWithPermissionCheck: %d", LOG_TAG, videoBell);
+- (void)startVideoCallWithPermissionCheck {
+    DDLogVerbose(@"%@ startVideoCallWithPermissionCheck", LOG_TAG);
     
     AVAuthorizationStatus cameraAuthorizationStatus = [DeviceAuthorization deviceCameraAuthorizationStatus];
     switch (cameraAuthorizationStatus) {
@@ -741,7 +752,7 @@ static CGFloat AVATAR_VIEW_HEIGHT;
                             [[AVAudioSession sharedInstance] requestRecordPermission:^(BOOL granted) {
                                 if (granted) {
                                     dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                        [self startVideoCallViewController:videoBell];
+                                        [self startVideoCallViewController];
                                     });
                                 }
                             }];
@@ -754,7 +765,7 @@ static CGFloat AVATAR_VIEW_HEIGHT;
                             
                         case AVAudioSessionRecordPermissionGranted: {
                             dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                [self startVideoCallViewController:videoBell];
+                                [self startVideoCallViewController];
                             });
                             break;
                         }
@@ -776,7 +787,7 @@ static CGFloat AVATAR_VIEW_HEIGHT;
                     [[AVAudioSession sharedInstance] requestRecordPermission:^(BOOL granted) {
                         if (granted) {
                             dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                [self startVideoCallViewController:videoBell];
+                                [self startVideoCallViewController];
                             });
                         }
                     }];
@@ -789,7 +800,7 @@ static CGFloat AVATAR_VIEW_HEIGHT;
                     
                 case AVAudioSessionRecordPermissionGranted: {
                     dispatch_async(dispatch_get_main_queue(), ^(void) {
-                        [self startVideoCallViewController:videoBell];
+                        [self startVideoCallViewController];
                     });
                     break;
                 }
@@ -799,11 +810,11 @@ static CGFloat AVATAR_VIEW_HEIGHT;
     }
 }
 
-- (void)startVideoCallViewController:(BOOL)videoBell {
-    DDLogVerbose(@"%@ startVideoCallViewController: %d", LOG_TAG, videoBell);
+- (void)startVideoCallViewController {
+    DDLogVerbose(@"%@ startVideoCallViewController", LOG_TAG);
     
     CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-    [callViewController startCallWithOriginator:self.callOriginator videoBell:videoBell isVideoCall:YES isCertifyCall:NO];
+    [callViewController startCallWithOriginator:self.callOriginator isVideoCall:YES isCertifyCall:NO];
     [self.navigationController pushViewController:callViewController animated:YES];
 }
 
@@ -819,7 +830,7 @@ static CGFloat AVATAR_VIEW_HEIGHT;
         [deleteConfirmView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:message avatar:self.uiContact.avatar icon:[UIImage imageNamed:@"ActionBarDelete"]];
         [deleteConfirmView setConfirmTitle:TwinmeLocalizedString(@"calls_view_reset_title", nil)];
         
-        [self.tabBarController.view addSubview:deleteConfirmView];
+        [self.navigationController.view addSubview:deleteConfirmView];
         [deleteConfirmView showConfirmView];
     }
 }

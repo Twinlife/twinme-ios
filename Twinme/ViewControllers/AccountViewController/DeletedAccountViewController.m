@@ -79,7 +79,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     self.logoViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.logoViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
-        
+    
     self.logoImageWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.logoImageHeightConstraint.constant *= Design.HEIGHT_RATIO;
     

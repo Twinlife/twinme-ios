@@ -14,11 +14,10 @@
 #import <TwinmeCommon/Design.h>
 #import <Utils/NSString+Utils.h>
 
-#import "DecoratedLabel.h"
-#import "UIContact.h"
+#import <TwinmeCommon/DecoratedLabel.h>
+#import <TwinmeCommon/UIContact.h>
+#import <TwinmeCommon/UIColor+Hex.h>
 #import "UIConversation.h"
-
-#import "UIColor+Hex.h"
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;

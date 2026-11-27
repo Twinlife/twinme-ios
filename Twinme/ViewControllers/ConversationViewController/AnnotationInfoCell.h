@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2024 twinlife SA.
+ *  Copyright (c) 2024-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -12,7 +12,9 @@
 
 @class UIAnnotation;
 
-@interface AnnotationInfoCell : UITableViewCell
+#import <TwinmeCommon/AbstractTableViewCell.h>
+
+@interface AnnotationInfoCell : AbstractTableViewCell
 
 - (void)bindWithAnnotation:(UIAnnotation *)uiAnnotation hideSeparator:(BOOL)hideSeparator backgroundColor:(UIColor *)backgroundColor;
 

@@ -22,20 +22,23 @@
 #import "SettingsItemCell.h"
 #import "SettingsInformationCell.h"
 #import "SettingsValueItemCell.h"
-#import <TwinmeCommon/EditSpaceService.h>
+
 #import "AppearanceColorCell.h"
 #import "TwinmeSettingsItemCell.h"
-#import <TwinmeCommon/TwinmeNavigationController.h>
+
 #import "DisplayModeCell.h"
 
-#import <TwinmeCommon/Design.h>
 #import "SwitchView.h"
-#import "AlertView.h"
 #import "CustomAppearance.h"
-#import "UIColor+Hex.h"
 #import "SpaceSetting.h"
 
 #import "MenuSelectColorView.h"
+
+#import <TwinmeCommon/AlertView.h>
+#import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/EditSpaceService.h>
+#import <TwinmeCommon/TwinmeNavigationController.h>
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -340,6 +343,9 @@ typedef enum {
             cell.delegate = self;
             
             [cell bind:self.displayMode defaultColor:[self.customAppearance getMainColor]];
+            [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:1];
             
             return cell;
         } else {
@@ -350,8 +356,10 @@ typedef enum {
             
             cell.settingsActionDelegate = self;
             
-            [cell bindWithTitle:TwinmeLocalizedString(@"personalization_view_system", nil) subTitle:nil icon:nil stateSwitch:self.displayMode == DisplayModeSystem tagSwitch:TAG_DISPLAY_MODE hiddenSwitch:NO disableSwitch:NO backgroundColor:Design.WHITE_COLOR hiddenSeparator:NO];
-            
+            [cell bindWithTitle:TwinmeLocalizedString(@"personalization_view_system", nil) subTitle:nil icon:nil stateSwitch:self.displayMode == DisplayModeSystem tagSwitch:TAG_DISPLAY_MODE hiddenSwitch:NO disableSwitch:NO backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR hiddenSeparator:NO];
+            [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:1];
             return cell;
         }
     } else {
@@ -369,6 +377,9 @@ typedef enum {
             }
             
             [cell bindWithColor:color nameColor:TwinmeLocalizedString(@"space_appearance_view_theme", nil) image:nil];
+            [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:1];
             
             return cell;
         } else {
@@ -378,6 +389,9 @@ typedef enum {
             }
         
             [cell bindWithTitle:TwinmeLocalizedString(@"conversations_view_title", nil) hiddenAccessory:NO disableSetting:NO color:Design.FONT_COLOR_DEFAULT];
+            [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:1];
             
             return cell;
         }
@@ -530,7 +544,7 @@ typedef enum {
     if (!self.menuSelectColorView) {
         self.menuSelectColorView = [[MenuSelectColorView alloc]init];
         self.menuSelectColorView.menuSelectColorDelegate = self;
-        [self.tabBarController.view addSubview:self.menuSelectColorView];
+        [self.navigationController.view addSubview:self.menuSelectColorView];
         
         UIColor *mainColor = Design.MAIN_COLOR;
         if (self.space.settings.style) {

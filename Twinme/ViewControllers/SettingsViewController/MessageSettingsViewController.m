@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2022 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -25,14 +25,14 @@
 
 #import "SpaceSetting.h"
 
+#import <TwinmeCommon/AlertView.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/NotificationSound.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 
 #import "SelectNotificationSoundViewController.h"
 #import "SwitchView.h"
 #import "UITimeout.h"
-#import "AlertView.h"
 #import "MenuSelectValueView.h"
 
 #if 0
@@ -44,7 +44,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 static NSString *SETTINGS_CELL_IDENTIFIER = @"SettingsCellIdentifier";
 static NSString *SETTINGS_VALUE_CELL_IDENTIFIER = @"SettingsValueCellIdentifier";
 static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCellIdentifier";
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *TWINME_SETTINGS_CELL_IDENTIFIER = @"TwinmeSettingsCellIdentifier";
 
 //
@@ -62,7 +62,6 @@ static NSString *TWINME_SETTINGS_CELL_IDENTIFIER = @"TwinmeSettingsCellIdentifie
 
 typedef enum {
     SECTION_INFO,
-    SECTION_NOTIFICATION,
     SECTION_ALLOW_COPY,
     SECTION_CALLS,
     SECTION_EPHEMERAL,
@@ -71,9 +70,6 @@ typedef enum {
 } TLTSettingSection;
 
 typedef enum {
-    TAG_DISPLAY_NOTIFCATION_SENDER,
-    TAG_DISPLAY_NOTIFCATION_CONTENT,
-    TAG_DISPLAY_NOTIFCATION_LIKE,
     TAG_ALLOW_COPY_TEXT,
     TAG_ALLOW_COPY_FILE,
     TAG_ALLOW_COPY_INFORMATION,
@@ -124,19 +120,7 @@ typedef enum {
 - (void)switchChangeValue:(SwitchView *)updatedSwitch {
     DDLogVerbose(@"%@ switchChangeValue: %@", LOG_TAG, updatedSwitch);
     
-    switch (updatedSwitch.tag) {
-        case TAG_DISPLAY_NOTIFCATION_SENDER:
-            [self.twinmeApplication setDisplayNotificationSenderWithState:updatedSwitch.isOn];
-            break;
-            
-        case TAG_DISPLAY_NOTIFCATION_CONTENT:
-            [self.twinmeApplication setDisplayNotificationContentWithState:updatedSwitch.isOn];
-            break;
-            
-        case TAG_DISPLAY_NOTIFCATION_LIKE:
-            [self.twinmeApplication setDisplayNotificationLikeWithState:updatedSwitch.isOn];
-            break;
-            
+    switch (updatedSwitch.tag) {            
         case TAG_ALLOW_COPY_TEXT:
             [self.defaultSpaceSettings setMessageCopyAllowed:updatedSwitch.isOn];
             break;
@@ -179,7 +163,7 @@ typedef enum {
     if (section == SECTION_INFO) {
         return CGFLOAT_MIN;
     }
-
+    
     return Design.SETTING_SECTION_HEIGHT;
 }
 
@@ -192,36 +176,30 @@ typedef enum {
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ viewForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
     
-    SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-    if (!settingsSectionHeaderCell) {
-        settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     }
     
     NSString *sectionName = @"";
-    BOOL hideSeparator = NO;
     switch (section) {
-        case SECTION_NOTIFICATION:
-            sectionName = TwinmeLocalizedString(@"settings_view_system_notifications_title", nil);
-            break;
-            
         case SECTION_ALLOW_COPY:
             sectionName = TwinmeLocalizedString(@"settings_view_permissions_title", nil);
-            hideSeparator = YES;
             break;
             
         case SECTION_CALLS:
             sectionName = TwinmeLocalizedString(@"calls_view_title", nil).uppercaseString;;
-            hideSeparator = YES;
             break;
             
         case SECTION_EPHEMERAL:
             sectionName = [NSString stringWithFormat:@"%@", TwinmeLocalizedString(@"settings_view_ephemeral_section_title", nil)];
-            hideSeparator = YES;
             break;
             
         case SECTION_CONTENT:
-            sectionName = TwinmeLocalizedString(@"settings_view_content_title", nil).uppercaseString;
-            hideSeparator = YES;
+            sectionName = TwinmeLocalizedString(@"settings_view_content_title", nil).uppercaseString;;
             break;
             
         default:
@@ -229,9 +207,9 @@ typedef enum {
             break;
     }
     
-    [settingsSectionHeaderCell bindWithTitle:sectionName backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:hideSeparator uppercaseString:YES];
+    [settingsSectionHeaderView bindWithTitle:sectionName backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
     
-    return settingsSectionHeaderCell;
+    return settingsSectionHeaderView;
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
@@ -243,7 +221,6 @@ typedef enum {
             numberOfRowsInSection = 1;
             break;
             
-        case SECTION_NOTIFICATION:
         case SECTION_ALLOW_COPY:
             numberOfRowsInSection = 3;
             break;
@@ -295,6 +272,7 @@ typedef enum {
         [cell bindWithText:text];
         
         return cell;
+
     } else if ((indexPath.section == SECTION_EPHEMERAL && indexPath.row == 2) || indexPath.section == SECTION_CONTENT || indexPath.section == SECTION_CALLS) {
         SettingsValueItemCell *cell = [tableView dequeueReusableCellWithIdentifier:SETTINGS_VALUE_CELL_IDENTIFIER];
         if (!cell) {
@@ -327,7 +305,9 @@ typedef enum {
             NSInteger expireTimeout = [expireTimeoutStringValue integerValue];
             [cell bindWithTitle:TwinmeLocalizedString(@"application_timeout", nil) value:[NSString formatTimeout:expireTimeout] hiddenAccessory:YES];
         }
-
+        
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPositionForRow:indexPath.row firstRow:1 lastRow:[tableView numberOfRowsInSection:indexPath.section] - 1];
         return cell;
     } else {
         SettingsItemCell *cell = [tableView dequeueReusableCellWithIdentifier:SETTINGS_CELL_IDENTIFIER];
@@ -342,37 +322,6 @@ typedef enum {
         int tag = 0;
         BOOL hiddenSwitch = NO;
         switch (indexPath.section) {
-            case SECTION_NOTIFICATION:
-                if (indexPath.row == 0) {
-                    if ([self.twinmeApplication hasDisplayNotificationSender]) {
-                        switchState = YES;
-                    } else {
-                        switchState = NO;
-                    }
-                    hiddenSwitch = NO;
-                    tag = TAG_DISPLAY_NOTIFCATION_SENDER;
-                    title = TwinmeLocalizedString(@"settings_view_display_notification_sender_title", nil);
-                } else if (indexPath.row == 1) {
-                    if ([self.twinmeApplication hasDisplayNotificationContent]) {
-                        switchState = YES;
-                    } else {
-                        switchState = NO;
-                    }
-                    hiddenSwitch = NO;
-                    tag = TAG_DISPLAY_NOTIFCATION_CONTENT;
-                    title = TwinmeLocalizedString(@"settings_view_display_notification_content_title", nil);
-                } else if (indexPath.row == 2) {
-                    if ([self.twinmeApplication hasDisplayNotificationLike]) {
-                        switchState = YES;
-                    } else {
-                        switchState = NO;
-                    }
-                    hiddenSwitch = NO;
-                    tag = TAG_DISPLAY_NOTIFCATION_LIKE;
-                    title = TwinmeLocalizedString(@"settings_view_display_notification_like_title", nil);
-                }
-                break;
-                
             case SECTION_ALLOW_COPY:
                 if (indexPath.row == 1) {
                     if ([self.defaultSpaceSettings messageCopyAllowed]) {
@@ -408,9 +357,9 @@ typedef enum {
             default:
                 break;
         }
-        
-        [cell bindWithTitle:title subTitle:nil  icon:nil stateSwitch:switchState tagSwitch:tag hiddenSwitch:hiddenSwitch disableSwitch:NO backgroundColor:Design.WHITE_COLOR hiddenSeparator:NO];
-        
+        [cell bindWithTitle:title subTitle:nil icon:nil stateSwitch:switchState tagSwitch:tag hiddenSwitch:hiddenSwitch disableSwitch:NO backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR hiddenSeparator:NO];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPositionForRow:indexPath.row firstRow:1 lastRow:[tableView numberOfRowsInSection:indexPath.section] - 1];
         return cell;
     }
 }
@@ -471,12 +420,12 @@ typedef enum {
     
     self.view.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
     
-    [self setNavigationTitle:TwinmeLocalizedString(@"settings_view_chat_category_title", nil)];
+    [self setNavigationTitle:TwinmeLocalizedString(@"conversations_view_title", nil)];
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     self.tableView.rowHeight = UITableViewAutomaticDimension;
     self.tableView.estimatedRowHeight = Design.SETTING_CELL_HEIGHT * Design.HEIGHT_RATIO;
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsItemCell" bundle:nil] forCellReuseIdentifier:SETTINGS_CELL_IDENTIFIER];
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsInformationCell" bundle:nil] forCellReuseIdentifier:SETTINGS_INFORMATION_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsValueItemCell" bundle:nil] forCellReuseIdentifier:SETTINGS_VALUE_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"TwinmeSettingsItemCell" bundle:nil] forCellReuseIdentifier:TWINME_SETTINGS_CELL_IDENTIFIER];
@@ -500,7 +449,7 @@ typedef enum {
     
     MenuSelectValueView *menuSelectValueView = [[MenuSelectValueView alloc]init];
     menuSelectValueView.menuSelectValueDelegate = self;
-    [self.tabBarController.view addSubview:menuSelectValueView];
+    [self.navigationController.view addSubview:menuSelectValueView];
     [menuSelectValueView setMenuSelectValueTypeWithType:menuSelectValueType defaultValue:defaultValue];
     
     if (menuSelectValueType == MenuSelectValueTypeTimeoutEphemeralMessage) {

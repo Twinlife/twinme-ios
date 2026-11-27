@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2018-2019 twinlife SA.
+ *  Copyright (c) 2018-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -12,7 +12,9 @@
 
 @protocol SettingsActionDelegate;
 
-@interface SettingsItemCell : UITableViewCell
+#import <TwinmeCommon/AbstractTableViewCell.h>
+
+@interface SettingsItemCell : AbstractTableViewCell
 
 @property (weak, nonatomic) id<SettingsActionDelegate> settingsActionDelegate;
 @property (nonatomic) BOOL forceDarkMode;

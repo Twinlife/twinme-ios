@@ -50,7 +50,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.wordLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.wordLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
     
-    self.wordLabel.font = [Design getBackupWordFont];;
+    self.wordLabel.font = [Design getBackupWordFont];
     self.wordLabel.textColor = Design.FONT_COLOR_DEFAULT;
 }
 

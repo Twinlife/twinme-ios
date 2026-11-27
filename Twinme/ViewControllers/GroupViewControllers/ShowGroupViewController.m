@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2018-2024 twinlife SA.
+ *  Copyright (c) 2018-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -23,8 +23,8 @@
 #import <Utils/NSString+Utils.h>
 
 #import "ShowGroupViewController.h"
-#import "SpacesViewController.h"
 #import "GroupMemberViewController.h"
+#import "SpacesViewController.h"
 #import "EditIdentityViewController.h"
 #import "EditGroupViewController.h"
 #import "InAppSubscriptionViewController.h"
@@ -32,28 +32,28 @@
 #import "LastCallsViewController.h"
 #import "ExportViewController.h"
 #import "TypeCleanupViewController.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 #import "ConversationFilesViewController.h"
 #import "ConversationNotificationsViewController.h"
 #import "SettingsGroupViewController.h"
 #import "GroupCapabilitiesViewController.h"
 
+#import <TwinmeCommon/AlertMessageView.h>
 #import <TwinmeCommon/CallViewController.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/ShowGroupService.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #import "ShowMemberCell.h"
-#import "UIContact.h"
+#import <TwinmeCommon/UIContact.h>
 
 #import "PremiumFeatureConfirmView.h"
+#import "DeviceAuthorization.h"
 #import "InsideBorderView.h"
 #import "SlideContactView.h"
-#import "DeviceAuthorization.h"
-#import "UIColor+Hex.h"
 #import "UIView+Toast.h"
 #import "UIPremiumFeature.h"
-#import "AlertMessageView.h"
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -468,6 +468,7 @@ static int MAX_GROUP_MEMBER = 5;
     if (self.group) {
         return self.group.hasPeer;
     }
+
     return NO;
 }
 
@@ -660,8 +661,8 @@ static int MAX_GROUP_MEMBER = 5;
     
     [self.membersView setBorder:Design.SEPARATOR_COLOR_GREY borderWidth:Design.SEPARATOR_HEIGHT width:screenWidth  height:self.membersViewHeightConstraint.constant left:false right:false top:true bottom:true];
     self.membersView.userInteractionEnabled = true;
-    self.membersView.backgroundColor = Design.WHITE_COLOR;
-
+    self.membersView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
+    
     UITapGestureRecognizer *membersViewGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleMembersTapGesture:)];
     [self.membersView addGestureRecognizer:membersViewGestureRecognizer];
     self.membersLabelTopConstraint.constant *= Design.HEIGHT_RATIO;
@@ -695,9 +696,9 @@ static int MAX_GROUP_MEMBER = 5;
     [self.membersCollectionView setUserInteractionEnabled:NO];
     [self.membersCollectionView setCollectionViewLayout:viewFlowLayout];
     self.membersCollectionView.dataSource = self;
-    self.membersCollectionView.backgroundColor = Design.WHITE_COLOR;
+    self.membersCollectionView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     [self.membersCollectionView registerNib:[UINib nibWithNibName:@"ShowMemberCell" bundle:nil] forCellWithReuseIdentifier:MEMBER_CELL_IDENTIFIER];
-    
+
     self.spaceViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     
     self.spaceView.backgroundColor = Design.BACKGROUND_COLOR_WHITE_OPACITY11;
@@ -1001,7 +1002,7 @@ static int MAX_GROUP_MEMBER = 5;
             AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
             alertMessageView.alertMessageViewDelegate = self;
             [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"spaces_view_permission_not_allowed", nil)];
-            [self.tabBarController.view addSubview:alertMessageView];
+            [self.navigationController.view addSubview:alertMessageView];
             [alertMessageView showAlertView];
         } else {
             SpacesViewController *spacesViewController = [[UIStoryboard storyboardWithName:@"Space" bundle:nil] instantiateViewControllerWithIdentifier:@"SpacesViewController"];
@@ -1028,31 +1029,34 @@ static int MAX_GROUP_MEMBER = 5;
 - (void)handleVideoTapGesture:(UITapGestureRecognizer *)sender {
     DDLogVerbose(@"%@ handleVideoTapGesture: %@", LOG_TAG, sender);
     
-    if (self.group && sender.state == UIGestureRecognizerStateEnded && !self.twinmeApplication.inCall) {
-        ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
-        if ([delegate.twinmeApplication isSubscribedWithFeature:TLTwinmeApplicationFeatureGroupCall]) {
-            if (self.group.capabilities.hasVideo && self.uiMembers.count <= MAX_CALL_GROUP_PARTICIPANTS && self.uiMembers.count > 1 && ![self hasSchedule]) {
-                [self startVideoCallWithPermissionCheck:NO];
-            } else if (!self.group.capabilities.hasVideo) {
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    UIWindow *window = [self currentWindow];
-                    if (window) {
-                        [window makeToast:TwinmeLocalizedString(@"application_not_authorized_operation_by_your_contact",nil)];
-                    }
-                });
-            } else if (self.uiMembers.count > MAX_CALL_GROUP_PARTICIPANTS) {
-                AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
-                alertMessageView.alertMessageViewDelegate = self;
-                [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:[NSString stringWithFormat:TwinmeLocalizedString(@"call_view_max_participant_message", nil), MAX_CALL_GROUP_PARTICIPANTS]];
-                [self.tabBarController.view addSubview:alertMessageView];
-                [alertMessageView showAlertView];
-            } else if ([self hasSchedule]) {
-                [self showSchedule];
-            }
-        } else {
-            [self showPremiumFeatureAlertView];
-        }
+    if (!self.group || sender.state != UIGestureRecognizerStateEnded || self.twinmeApplication.inCall) {
+        return;
     }
+
+    ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
+    if ([delegate.twinmeApplication isSubscribedWithFeature:TLTwinmeApplicationFeatureGroupCall]) {
+        if (self.group.capabilities.hasVideo && self.uiMembers.count <= MAX_CALL_GROUP_PARTICIPANTS && self.uiMembers.count > 1 && ![self hasSchedule]) {
+            [self startVideoCallWithPermissionCheck:NO];
+        } else if (!self.group.capabilities.hasVideo) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                UIWindow *window = [self currentWindow];
+                if (window) {
+                    [window makeToast:TwinmeLocalizedString(@"application_not_authorized_operation_by_your_contact",nil)];
+                }
+            });
+        } else if (self.uiMembers.count > MAX_CALL_GROUP_PARTICIPANTS) {
+            AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
+            alertMessageView.alertMessageViewDelegate = self;
+            [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:[NSString stringWithFormat:TwinmeLocalizedString(@"call_view_max_participant_message", nil), MAX_CALL_GROUP_PARTICIPANTS]];
+            [self.navigationController.view addSubview:alertMessageView];
+            [alertMessageView showAlertView];
+        } else if ([self hasSchedule]) {
+            [self showSchedule];
+        }
+        return;
+    }
+
+    [self showPremiumFeatureAlertView];
 }
 
 - (void)startVideoCallWithPermissionCheck:(BOOL)videoBell {
@@ -1132,7 +1136,7 @@ static int MAX_GROUP_MEMBER = 5;
     
     if (self.group) {
         CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-        [callViewController startCallWithOriginator:self.group videoBell:videoBell isVideoCall:YES isCertifyCall:NO];
+        [callViewController startCallWithOriginator:self.group isVideoCall:YES isCertifyCall:NO];
         [self.navigationController pushViewController:callViewController animated:YES];
     }
 }
@@ -1140,52 +1144,54 @@ static int MAX_GROUP_MEMBER = 5;
 - (void)handleAudioTapGesture:(UITapGestureRecognizer *)sender {
     DDLogVerbose(@"%@ handleAudioTapGesture: %@", LOG_TAG, sender);
     
-    if (self.group && sender.state == UIGestureRecognizerStateEnded && !self.twinmeApplication.inCall) {
-        ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
-        if ([delegate.twinmeApplication isSubscribedWithFeature:TLTwinmeApplicationFeatureGroupCall]) {
-            if (self.group.capabilities.hasAudio && self.uiMembers.count <= MAX_CALL_GROUP_PARTICIPANTS && self.uiMembers.count > 1 && ![self hasSchedule]) {
-                AVAudioSessionRecordPermission audioSessionRecordPermission = [DeviceAuthorization deviceMicrophonePermissionStatus];
-                switch (audioSessionRecordPermission) {
-                    case AVAudioSessionRecordPermissionUndetermined: {
-                        [[AVAudioSession sharedInstance] requestRecordPermission:^(BOOL granted) {
-                            if (granted) {
-                                dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                    [self startAudioCallViewController];
-                                });
-                            }
-                        }];
-                        break;
-                    }
-                        
-                    case AVAudioSessionRecordPermissionDenied:
-                        [DeviceAuthorization showMicrophoneSettingsAlertInController:self];
-                        break;
-                        
-                    case AVAudioSessionRecordPermissionGranted: {
-                        dispatch_async(dispatch_get_main_queue(), ^(void) {
-                            [self startAudioCallViewController];
-                        });
-                        break;
-                    }
-                }
-            } else if (!self.group.capabilities.hasAudio) {
-                UIWindow *window = [self currentWindow];
-                if (window) {
-                    [window makeToast:TwinmeLocalizedString(@"application_not_authorized_operation_by_your_contact",nil)];
-                }
-            } else if (self.uiMembers.count > MAX_CALL_GROUP_PARTICIPANTS) {
-                AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
-                alertMessageView.alertMessageViewDelegate = self;
-                [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:[NSString stringWithFormat:TwinmeLocalizedString(@"call_view_max_participant_message", nil), MAX_CALL_GROUP_PARTICIPANTS]];
-                [self.tabBarController.view addSubview:alertMessageView];
-                [alertMessageView showAlertView];
-            } else if ([self hasSchedule]) {
-                [self showSchedule];
-            }
-        } else {
-            [self showPremiumFeatureAlertView];
-        }
+    if (!self.group || sender.state != UIGestureRecognizerStateEnded || self.twinmeApplication.inCall) {
+        return;
     }
+    ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
+    if ([delegate.twinmeApplication isSubscribedWithFeature:TLTwinmeApplicationFeatureGroupCall]) {
+        if (self.group.capabilities.hasAudio && self.uiMembers.count <= MAX_CALL_GROUP_PARTICIPANTS && self.uiMembers.count > 1 && ![self hasSchedule]) {
+            AVAudioSessionRecordPermission audioSessionRecordPermission = [DeviceAuthorization deviceMicrophonePermissionStatus];
+            switch (audioSessionRecordPermission) {
+                case AVAudioSessionRecordPermissionUndetermined: {
+                    [[AVAudioSession sharedInstance] requestRecordPermission:^(BOOL granted) {
+                        if (granted) {
+                            dispatch_async(dispatch_get_main_queue(), ^(void) {
+                                [self startAudioCallViewController];
+                            });
+                        }
+                    }];
+                    break;
+                }
+                        
+                case AVAudioSessionRecordPermissionDenied:
+                    [DeviceAuthorization showMicrophoneSettingsAlertInController:self];
+                    break;
+                        
+                case AVAudioSessionRecordPermissionGranted: {
+                    dispatch_async(dispatch_get_main_queue(), ^(void) {
+                        [self startAudioCallViewController];
+                    });
+                    break;
+                }
+            }
+        } else if (!self.group.capabilities.hasAudio) {
+            UIWindow *window = [self currentWindow];
+            if (window) {
+                [window makeToast:TwinmeLocalizedString(@"application_not_authorized_operation_by_your_contact",nil)];
+            }
+        } else if (self.uiMembers.count > MAX_CALL_GROUP_PARTICIPANTS) {
+            AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
+            alertMessageView.alertMessageViewDelegate = self;
+            [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:[NSString stringWithFormat:TwinmeLocalizedString(@"call_view_max_participant_message", nil), MAX_CALL_GROUP_PARTICIPANTS]];
+            [self.navigationController.view addSubview:alertMessageView];
+            [alertMessageView showAlertView];
+        } else if ([self hasSchedule]) {
+            [self showSchedule];
+        }
+        return;
+    }
+
+    [self showPremiumFeatureAlertView];
 }
 
 - (void)startAudioCallViewController {
@@ -1193,7 +1199,7 @@ static int MAX_GROUP_MEMBER = 5;
     
     if (self.group) {
         CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-        [callViewController startCallWithOriginator:self.group videoBell:NO isVideoCall:NO isCertifyCall:NO];
+        [callViewController startCallWithOriginator:self.group isVideoCall:NO isCertifyCall:NO];
         [self.navigationController pushViewController:callViewController animated:YES];
     }
 }
@@ -1226,7 +1232,7 @@ static int MAX_GROUP_MEMBER = 5;
             AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
             alertMessageView.alertMessageViewDelegate = self;
             [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"group_member_view_admin_not_authorize", nil)];
-            [self.tabBarController.view addSubview:alertMessageView];
+            [self.navigationController.view addSubview:alertMessageView];
             [alertMessageView showAlertView];
         } else {
             AddGroupMemberViewController *addGroupMemberViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"AddGroupMemberViewController"];
@@ -1405,7 +1411,7 @@ static int MAX_GROUP_MEMBER = 5;
     [attributedString appendAttributedString:[[NSMutableAttributedString alloc]initWithString:@"\n"]];
     [attributedString appendAttributedString:[[NSMutableAttributedString alloc]initWithString:nameProfile attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_MEDIUM32, NSFontAttributeName, Design.FONT_COLOR_PROFILE_GREY, NSForegroundColorAttributeName, nil]]];
     self.spaceLabel.attributedText = attributedString;
-    
+
     if ([self.group isOwner]) {
         self.configurationTitleLabel.hidden = NO;
         self.permissionsView.hidden = NO;
@@ -1499,7 +1505,7 @@ static int MAX_GROUP_MEMBER = 5;
         self.spaceLabel.alpha = 1.f;
     }
 }
-
+    
 - (BOOL)hasSchedule {
     DDLogVerbose(@"%@ hasSchedule", LOG_TAG);
     
@@ -1534,7 +1540,7 @@ static int MAX_GROUP_MEMBER = 5;
     AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
     alertMessageView.alertMessageViewDelegate = self;
     [alertMessageView initWithTitle:TwinmeLocalizedString(@"show_call_view_schedule_call", nil) message:message];
-    [self.tabBarController.view addSubview:alertMessageView];
+    [self.navigationController.view addSubview:alertMessageView];
     [alertMessageView showAlertView];
 }
 
@@ -1562,3 +1568,4 @@ static int MAX_GROUP_MEMBER = 5;
 }
 
 @end
+
