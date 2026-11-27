@@ -77,7 +77,7 @@
     } else {
         self.imageView.image = [self getImageThumbnailWithMaxSize:previewMedia.url];
     }
-    
+        
     if (isCurrentPreview) {
         self.trashView.hidden = !canDelete;
         self.overlayView.backgroundColor = Design.OVERLAY_COLOR;
@@ -90,6 +90,13 @@
 - (void)bindWithPreviewFile:(nonnull UIPreviewFile *)previewFile isCurrentPreview:(BOOL)isCurrentPreview candDelete:(BOOL)canDelete {
     
     self.fileImageView.image = previewFile.icon;
+    
+    if (previewFile.icon.renderingMode == UIImageRenderingModeAlwaysTemplate) {
+        self.fileImageView.tintColor = Design.UNSELECTED_TAB_COLOR;
+    } else {
+        self.fileImageView.tintColor = [UIColor clearColor];
+    }
+    
     self.fileImageView.hidden = NO;
     self.imageView.hidden = YES;
     

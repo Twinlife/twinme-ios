@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2022 twinlife SA.
+ *  Copyright (c) 2022-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -39,8 +39,6 @@ static NSString * EMOJI_CODE = @"\U0001F609";
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *checkMarkViewTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UIView *checkMarkView;
 @property (weak, nonatomic) IBOutlet UIImageView *checkMarkImageView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @end
 
@@ -59,7 +57,6 @@ static NSString * EMOJI_CODE = @"\U0001F609";
     [super awakeFromNib];
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     
     self.emojiLabelTopConstraint.constant *= Design.HEIGHT_RATIO;
     self.emojiLabelBottomConstraint.constant *= Design.HEIGHT_RATIO;
@@ -83,8 +80,6 @@ static NSString * EMOJI_CODE = @"\U0001F609";
     
     self.checkMarkImageView.tintColor = Design.MAIN_COLOR;
     
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 
 - (void)bindWithTitle:(NSString *)title emojiSize:(int)emojiSize checked:(BOOL)checked {
@@ -117,7 +112,6 @@ static NSString * EMOJI_CODE = @"\U0001F609";
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     self.title.textColor = Design.FONT_COLOR_DEFAULT;
     self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
     self.checkMarkImageView.tintColor = Design.MAIN_COLOR;

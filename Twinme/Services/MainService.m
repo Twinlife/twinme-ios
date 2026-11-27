@@ -12,7 +12,6 @@
 
 #import <Twinlife/TLTwinlife.h>
 #import <Twinlife/TLAccountService.h>
-#import <Twinlife/TLFilter.h>
 #import <Twinlife/TLTwincodeOutboundService.h>
 
 #import <Twinme/TLTwinmeContext.h>
@@ -20,7 +19,6 @@
 #import <Twinme/TLSpace.h>
 #import <Twinme/TLContact.h>
 #import <Twinme/TLGroup.h>
-#import <Twinme/TLCallReceiver.h>
 
 #import "MainService.h"
 #import <TwinmeCommon/AbstractTwinmeService+Protected.h>
@@ -43,8 +41,6 @@ static const int GET_PROFILES = 1 << 8;
 static const int GET_PROFILES_DONE = 1 << 9;
 static const int UPDATE_SPACE = 1 << 10;
 static const int UPDATE_SPACE_DONE = 1 << 11;
-static const int GET_TRANSFER_CALL = 1 << 12;
-static const int GET_TRANSFER_CALL_DONE = 1 << 13;
 static const int GET_CONTACTS = 1 << 14;
 static const int GET_CONTACTS_DONE = 1 << 15;
 static const int FIND_SUBJECT = 1 << 16;
@@ -76,12 +72,6 @@ static const int FIND_SUBJECT = 1 << 16;
 - (void)onGetProfiles:(nonnull NSArray *)profiles;
 
 - (void)onDeleteProfile:(nonnull NSUUID *)profileId;
-
-- (void)onCreateCallReceiver:(nonnull TLCallReceiver *)callReceiver;
-
-- (void)onUpdateCallReceiver:(TLCallReceiver *)callReceiver;
-
-- (void)onDeleteCallReceiver:(nonnull NSUUID *)callReceiverId;
 
 - (void)onUpdatePendingNotifications:(BOOL)hasPendingNotifications;
 
@@ -155,24 +145,6 @@ static const int FIND_SUBJECT = 1 << 16;
     DDLogVerbose(@"%@ onDeleteProfileWithRequestId: %lld profile: %@", LOG_TAG, requestId, profileId);
     
     [(MainService *)self.service onDeleteProfile:profileId];
-}
-
-- (void)onCreateCallReceiverWithRequestId:(int64_t)requestId callReceiver:(TLCallReceiver *)callReceiver {
-    DDLogVerbose(@"%@ onCreateCallReceiverWithRequestId: %lld callReceiver: %@", LOG_TAG, requestId, callReceiver);
-
-    [(MainService *) self.service onCreateCallReceiver:callReceiver];
-}
-
-- (void)onUpdateCallReceiverWithRequestId:(int64_t)requestId callReceiver:(TLCallReceiver *)callReceiver {
-    DDLogVerbose(@"%@ onUpdateCallReceiverWithRequestId: %lld callReceiver: %@", LOG_TAG, requestId, callReceiver);
-
-    [(MainService *) self.service onUpdateCallReceiver:callReceiver];
-}
-
-- (void)onDeleteCallReceiverWithRequestId:(int64_t)requestId callReceiverId:(NSUUID *)callReceiverId {
-    DDLogVerbose(@"%@ onDeleteCallReceiverWithRequestId: %lld callReceiverId: %@", LOG_TAG, requestId, callReceiverId);
-
-    [(MainService *) self.service onDeleteCallReceiver:callReceiverId];
 }
 
 - (void)onErrorWithRequestId:(int64_t)requestId errorCode:(TLBaseServiceErrorCode)errorcode errorParameter:(NSString *)errorParameter {
@@ -396,29 +368,6 @@ static const int FIND_SUBJECT = 1 << 16;
     // Step 5
     //
 
-    if ((self.state & GET_TRANSFER_CALL) == 0) {
-        self.state |= GET_TRANSFER_CALL;
-        
-        TLFilter *filter = [TLFilter alloc];
-        filter.acceptWithObject = ^BOOL(id<TLDatabaseObject> object) {
-            TLCallReceiver *callReceiver = (TLCallReceiver *)object;
-            
-            return callReceiver.isTransfer;
-        };
-        [self.twinmeContext findCallReceiversWithFilter:filter withBlock:^(NSMutableArray<TLCallReceiver *> *callReceivers) {
-            [self onGetTransfertCall:callReceivers];
-        }];
-        return;
-    }
-    
-    if ((self.state & GET_TRANSFER_CALL_DONE) == 0) {
-        return;
-    }
-
-    //
-    // Step 6
-    //
-
     if ((self.state & GET_CONTACTS) == 0) {
         self.state |= GET_CONTACTS;
 
@@ -532,47 +481,6 @@ static const int FIND_SUBJECT = 1 << 16;
         [(id<MainServiceDelegate>)self.delegate onGetProfiles:profiles];
     });
     [self onOperation];
-}
-
-- (void)onGetTransfertCall:(NSArray *)callReceivers {
-    DDLogVerbose(@"%@ onGetTransfertCall: %@", LOG_TAG, callReceivers);
-    
-    self.state |= GET_TRANSFER_CALL_DONE;
-    
-    if (callReceivers.count > 0) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [(id<MainServiceDelegate>)self.delegate onGetTransfertCall:[callReceivers objectAtIndex:0]];
-        });
-    }
-    [self onOperation];
-}
-
-- (void)onCreateCallReceiver:(TLCallReceiver *)callReceiver {
-    DDLogVerbose(@"%@ onCreateCallReceiver: %@", LOG_TAG, callReceiver);
-        
-    if (callReceiver.isTransfer) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [(id<MainServiceDelegate>)self.delegate onCreateTransfertCall:callReceiver];
-        });
-    }
-}
-
-- (void)onUpdateCallReceiver:(TLCallReceiver *)callReceiver {
-    DDLogVerbose(@"%@ onUpdateCallReceiver: %@", LOG_TAG, callReceiver);
-        
-    if (callReceiver.isTransfer) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [(id<MainServiceDelegate>)self.delegate onUpdateTransfertCall:callReceiver];
-        });
-    }
-}
-
-- (void)onDeleteCallReceiver:(NSUUID *)callReceiverId {
-    DDLogVerbose(@"%@ onDeleteCallReceiver: %@", LOG_TAG, callReceiverId);
-
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [(id<MainServiceDelegate>)self.delegate onDeleteTransfertCall:callReceiverId];
-    });
 }
 
 - (void)onUpdatePendingNotifications:(BOOL)hasPendingNotifications {

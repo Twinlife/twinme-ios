@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -10,7 +10,9 @@
 // Interface: PersonalizationCell
 //
 
-@interface PersonalizationCell : UITableViewCell
+#import <TwinmeCommon/AbstractTableViewCell.h>
+
+@interface PersonalizationCell : AbstractTableViewCell
 
 - (void)bindWithTitle:(NSString *)title checked:(BOOL)checked;
 

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2024 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -8,7 +8,6 @@
 
 #import <CocoaLumberjack.h>
 
-#import <Twinlife/TLAccountService.h>
 #import <Twinme/TLProfile.h>
 #import <Twinme/TLContact.h>
 #import <Twinme/TLCallReceiver.h>
@@ -16,6 +15,7 @@
 #import <Utils/NSString+Utils.h>
 
 #import "SideMenuViewController.h"
+#import "UISideMenuItem.h"
 
 #import "EditProfileViewController.h"
 #import "ShowProfileViewController.h"
@@ -27,6 +27,7 @@
 #import "AddProfileViewController.h"
 #import "AccountViewController.h"
 #import "SoundSettingsViewController.h"
+#import "NotificationsSettingsViewController.h"
 #import "PersonalizationViewController.h"
 #import "SettingsAdvancedViewController.h"
 #import "AddContactViewController.h"
@@ -37,11 +38,12 @@
 #import "PrivacyViewController.h"
 #import "DiagnosticsViewController.h"
 #import "CoachMarkViewController.h"
+#import "SubscriptionViewController.h"
 
 #import <TwinmeCommon/ApplicationDelegate.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/MainViewController.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
 #import <TwinmeCommon/UIViewController+Utils.h>
 
@@ -67,26 +69,22 @@ static const int SETTINGS_VIEW_SECTION_COUNT = 3;
 static const int HEADER_VIEW_SECTION = 0;
 static const int SETTINGS_VIEW_SECTION = 1;
 static const int SUPPORT_VIEW_SECTION = 2;
-static const int LOGOUT_VIEW_SECTION = 3;
 
-static CGFloat DESIGN_SECTION_SETTING_HEIGHT = 80;
-static CGFloat DESIGN_SECTION_SUPPORT_HEIGHT = 120;
+static CGFloat DESIGN_SECTION_SETTING_HEIGHT = 100;
 static CGFloat DESIGN_CELL_HEIGHT = 110;
 static CGFloat DESIGN_PROFILES_MENU_WIDTH = 160;
-static CGFloat DESIGN_PROFILE_CELL_HEIGHT = 260;
+static CGFloat DESIGN_PROFILE_CELL_HEIGHT = 160;
 static CGFloat DESIGN_LIST_PROFILE_CELL_HEIGHT = 160;
-
-static NSInteger NUMBER_TAP_HIDDEN_MODE = 8;
 
 static NSString *DEFAULT_PROFILE_CELL_IDENTIFIER = @"DefaultProfileCellIdentifier";
 static NSString *TWINME_SETTINGS_CELL_IDENTIFIER = @"TwinmeSettingsCellIdentifier";
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 
 //
 // Interface: SideMenuViewController ()
 //
 
-@interface SideMenuViewController ()<UITableViewDelegate, UITableViewDataSource, DefaultProfileDelegate, CoachMarkDelegate, BottomSheetViewDelegate, MenuAddContactViewDelegate, TwinmeSettingsItemDeleagte>
+@interface SideMenuViewController ()<UITableViewDelegate, UITableViewDataSource, CoachMarkDelegate, MenuAddContactViewDelegate, TwinmeSettingsItemDeleagte>
 
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *profilesTableViewWidthConstraint;
 @property (weak, nonatomic) IBOutlet UITableView *profilesTableView;
@@ -100,10 +98,10 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
 @property (nonatomic) NSArray *uiProfiles;
 @property (nonatomic) UIProfile *uiProfile;
 
-@property (nonatomic) TLCallReceiver *callReceiver;
-
-@property (nonatomic) BOOL hiddenMode;
 @property (nonatomic) BOOL refreshTableScheduled;
+
+@property (nonatomic, nonnull) NSArray<UISideMenuItem *> *settingsItems;
+@property (nonatomic, nonnull) NSArray<UISideMenuItem *> *supportItems;
 
 @end
 
@@ -127,6 +125,7 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
 - (void)reloadMenu {
     DDLogVerbose(@"%@ reloadMenu", LOG_TAG);
     
+    [self loadMenuItems];
     [self.tableView reloadData];
     [self updateColor];
 }
@@ -138,32 +137,22 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
     [self reloadMenu];
 }
 
-- (void)setUIProfiles:(NSArray *)uiProfiles {
-    DDLogVerbose(@"%@ setUIProfiles: %@", LOG_TAG, uiProfiles);
+- (void)updateUIProfiles:(NSArray<UIProfile *> *)uiProfiles {
+    DDLogVerbose(@"%@ updateUIProfiles: %@", LOG_TAG, uiProfiles);
     
     self.uiProfiles = uiProfiles;
 
     if (self.uiProfiles.count > 1) {
         self.profilesTableViewWidthConstraint.constant = DESIGN_PROFILES_MENU_WIDTH * Design.HEIGHT_RATIO;
+        self.separatorView.hidden = NO;
+        self.separatorViewWidthConstraint.constant = Design.SEPARATOR_HEIGHT;
     } else {
         self.profilesTableViewWidthConstraint.constant = 0;
+        self.separatorView.hidden = YES;
+        self.separatorViewWidthConstraint.constant = 0;
     }
     
     [self.profilesTableView reloadData];
-}
-
-- (void)setTransferCall:(TLCallReceiver *)callReceiver {
-    DDLogVerbose(@"%@ setTransferCall: %@", LOG_TAG, callReceiver);
-    
-    self.callReceiver = callReceiver;
-}
-
-- (void)deleteTransferCall:(NSUUID *)callReceiverId {
-    DDLogVerbose(@"%@ deleteTransferCall: %@", LOG_TAG, callReceiverId);
-    
-    if (self.callReceiver && [self.callReceiver.uuid isEqual:callReceiverId]) {
-        self.callReceiver = nil;
-    }
 }
 
 - (void)openSideMenu {
@@ -200,7 +189,7 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
     DDLogVerbose(@"%@ numberOfSectionsInTableView: %@", LOG_TAG, tableView);
     
     if (tableView == self.tableView) {
-        return self.hiddenMode ? SETTINGS_VIEW_SECTION_COUNT : SETTINGS_VIEW_SECTION_COUNT + 1;
+        return SETTINGS_VIEW_SECTION_COUNT;
     }
     
     return 1;
@@ -209,7 +198,7 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath  {
     
     if (tableView == self.tableView) {
-        if (indexPath.section == HEADER_VIEW_SECTION && indexPath.row == 0) {
+        if (indexPath.section == HEADER_VIEW_SECTION && indexPath.row == 0 && self.uiProfile) {
             return round(DESIGN_PROFILE_CELL_HEIGHT * Design.HEIGHT_RATIO);
         }
         return round(DESIGN_CELL_HEIGHT * Design.HEIGHT_RATIO);
@@ -225,10 +214,7 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
         return CGFLOAT_MIN;
     }
 
-    if (section == SETTINGS_VIEW_SECTION) {
-        return round(DESIGN_SECTION_SETTING_HEIGHT * Design.HEIGHT_RATIO);
-    }
-    return round(DESIGN_SECTION_SUPPORT_HEIGHT * Design.HEIGHT_RATIO);
+    return round(DESIGN_SECTION_SETTING_HEIGHT * Design.HEIGHT_RATIO);
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForFooterInSection:(NSInteger)section {
@@ -241,12 +227,15 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
     DDLogVerbose(@"%@ tableView: %@ viewForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
     
     if (tableView == self.profilesTableView || section == HEADER_VIEW_SECTION) {
-        return [[UITableViewCell alloc]init];
+        return nil;
     }
     
-    SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-    if (!settingsSectionHeaderCell) {
-        settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     }
     
     NSString *sectionName = @"";
@@ -263,19 +252,15 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
         case SUPPORT_VIEW_SECTION:
             sectionName = TwinmeLocalizedString(@"navigation_view_support", nil);
             break;
-            
-        case LOGOUT_VIEW_SECTION:
-            sectionName = TwinmeLocalizedString(@"navigation_view_sign_out", nil);
-            break;
-            
+
         default:
             sectionName = @"";
             break;
     }
     
-    [settingsSectionHeaderCell bindWithTitle:sectionName backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:NO uppercaseString:YES];
+    [settingsSectionHeaderView bindWithTitle:sectionName backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
     
-    return settingsSectionHeaderCell;
+    return settingsSectionHeaderView;
     
 }
 
@@ -293,19 +278,15 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
     NSInteger numberOfRowsInSection;
     switch (section) {
         case HEADER_VIEW_SECTION:
-            numberOfRowsInSection = 1;
+            numberOfRowsInSection = self.uiProfile ? 2 : 1;
             break;
             
         case SETTINGS_VIEW_SECTION:
-            numberOfRowsInSection = 6;
+            numberOfRowsInSection = self.settingsItems.count;
             break;
             
         case SUPPORT_VIEW_SECTION:
-            numberOfRowsInSection = 5;
-            break;
-            
-        case LOGOUT_VIEW_SECTION:
-            numberOfRowsInSection = 1;
+            numberOfRowsInSection = self.supportItems.count;
             break;
             
         default:
@@ -318,89 +299,67 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     DDLogVerbose(@"%@ tableView: %@ cellForRowAtIndexPath: %@", LOG_TAG, tableView, indexPath);
     
-    if (indexPath.section == HEADER_VIEW_SECTION && indexPath.row == 0) {
-        DefaultProfileCell *cell = (DefaultProfileCell *)[tableView dequeueReusableCellWithIdentifier:DEFAULT_PROFILE_CELL_IDENTIFIER];
-        if (!cell) {
-            cell = [[DefaultProfileCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:DEFAULT_PROFILE_CELL_IDENTIFIER];
-        }
-        
-        cell.delegate = self;
-        if (self.uiProfile) {
+    if (indexPath.section == HEADER_VIEW_SECTION) {
+        if (indexPath.row == 0 && self.uiProfile) {
+            DefaultProfileCell *cell = (DefaultProfileCell *)[tableView dequeueReusableCellWithIdentifier:DEFAULT_PROFILE_CELL_IDENTIFIER];
+            if (!cell) {
+                cell = [[DefaultProfileCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:DEFAULT_PROFILE_CELL_IDENTIFIER];
+            }
+            
             [cell bindWithName:self.uiProfile.name avatar:self.uiProfile.avatar];
+            
+            [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeFullWidth];
+            
+            return cell;
         } else {
-            [cell bindWithName:TwinmeLocalizedString(@"profile_view_add_profile", nil) avatar:[TLContact ANONYMOUS_AVATAR]];
+            TwinmeSettingsItemCell *cell = [tableView dequeueReusableCellWithIdentifier:TWINME_SETTINGS_CELL_IDENTIFIER];
+            if (!cell) {
+                cell = [[TwinmeSettingsItemCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:TWINME_SETTINGS_CELL_IDENTIFIER];
+            }
+                        
+            NSString *title = self.uiProfile ? TwinmeLocalizedString(@"main_view_add_contact", nil) : TwinmeLocalizedString(@"profile_view_add_profile", nil);
+            [cell bindWithTitle:title hiddenAccessory:NO disableSetting:NO color:Design.FONT_COLOR_DEFAULT];
+            [cell bindWithIcon:[UIImage imageNamed:@"ActionBarAddContact"]];
+            [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeFullWidth];
+            cell.separatorView.hidden = YES;
+
+            return cell;
         }
         
-        return cell;
     } else {
         TwinmeSettingsItemCell *cell = [tableView dequeueReusableCellWithIdentifier:TWINME_SETTINGS_CELL_IDENTIFIER];
         if (!cell) {
             cell = [[TwinmeSettingsItemCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:TWINME_SETTINGS_CELL_IDENTIFIER];
         }
         
-        NSString *title = @"";
-        BOOL hiddenAccessory = NO;
-        
-        switch (indexPath.section) {
-            case SETTINGS_VIEW_SECTION:
-                if (indexPath.row == 0) {
-                    hiddenAccessory = NO;
-                    title = TwinmeLocalizedString(@"application_appearance", nil);
-                } else if (indexPath.row == 1) {
-                    hiddenAccessory = NO;
-                    title = TwinmeLocalizedString(@"settings_view_chat_category_title", nil);
-                } else if (indexPath.row == 2) {
-                    hiddenAccessory = NO;
-                    title = TwinmeLocalizedString(@"application_notifications", nil);
-                } else if (indexPath.row == 3) {
-                    hiddenAccessory = NO;
-                    title = TwinmeLocalizedString(@"privacy_view_title", nil);
-                } else if (indexPath.row == 4) {
-                    hiddenAccessory = NO;
-                    title = TwinmeLocalizedString(@"premium_services_view_transfert_title", nil);
-                } else if (indexPath.row == 5) {
-                    hiddenAccessory = NO;
-                    title = TwinmeLocalizedString(@"settings_advanced_view_title", nil);
-                }
-                break;
-                
-            case SUPPORT_VIEW_SECTION:
-                if (indexPath.row == 0) {
-                    hiddenAccessory = NO;
-                    title = TwinmeLocalizedString(@"navigation_view_help", nil);
-                } else if (indexPath.row == 1) {
-                    hiddenAccessory = NO;
-                    title = TwinmeLocalizedString(@"account_view_title", nil);
-                } else if (indexPath.row == 2) {
-                    hiddenAccessory = NO;
-                    title = TwinmeLocalizedString(@"diagnostics_view_title", nil);
-                } else if (indexPath.row == 3) {
-                    hiddenAccessory = NO;
-                    title = TwinmeLocalizedString(@"navigation_view_about_twinme", nil);
-                } else if (indexPath.row == 4) {
-                    hiddenAccessory = NO;
-                    title = TwinmeLocalizedString(@"migration_twinme_plus_view_premium_title", nil);
-                }
-                break;
-                
-            case LOGOUT_VIEW_SECTION:
-                hiddenAccessory = YES;
-                title = TwinmeLocalizedString(@"navigation_view_sign_out", nil);
-                break;
-                
-            default:
-                break;
+        UISideMenuItem *item = nil;
+        if (indexPath.section == SETTINGS_VIEW_SECTION) {
+            item = self.settingsItems[indexPath.row];
+        } else if (indexPath.section == SUPPORT_VIEW_SECTION) {
+            item = self.supportItems[indexPath.row];
         }
-        
-       if (indexPath.section == SUPPORT_VIEW_SECTION && indexPath.row == 1) {
+
+        NSString *title = item.title;
+
+        if (item.sideMenuItemType == SideMenuItemTypeAccount && indexPath.section == SUPPORT_VIEW_SECTION) {
             cell.delegate = self;
-            [cell bindWithTitle:title hiddenAccessory:hiddenAccessory disableSetting:NO color:Design.FONT_COLOR_DEFAULT badgeTitle:TwinmeLocalizedString(@"application_new", nil) showNotification:[self.twinmeApplication showBackupWarning]];
-        } else if (indexPath.section == SUPPORT_VIEW_SECTION && indexPath.row == 4) {
-            [cell bindWithTitle:title hiddenAccessory:hiddenAccessory disableSetting:NO updateAvailable:[self.twinmeApplication.lastVersionManager isNewVersionAvailable] color:Design.FONT_COLOR_DEFAULT];
+            [cell bindWithTitle:title hiddenAccessory:NO disableSetting:NO color:Design.FONT_COLOR_DEFAULT badgeTitle:TwinmeLocalizedString(@"application_new", nil) showNotification:[self.twinmeApplication showBackupWarning]];
+        } else if (item.sideMenuItemType == SideMenuItemTypeAbout && indexPath.section == SUPPORT_VIEW_SECTION) {
+            [cell bindWithTitle:title hiddenAccessory:NO disableSetting:NO updateAvailable:[self.twinmeApplication.lastVersionManager isNewVersionAvailable] color:Design.FONT_COLOR_DEFAULT];
         } else {
-            [cell bindWithTitle:title hiddenAccessory:hiddenAccessory disableSetting:NO color:Design.FONT_COLOR_DEFAULT];
+            [cell bindWithTitle:title hiddenAccessory:NO disableSetting:NO color:Design.FONT_COLOR_DEFAULT];
+        }
+
+        if (item.image) {
+            [cell bindWithIcon:item.image];
         }
         
+        [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeFullWidth];
+        cell.separatorView.hidden = indexPath.row == [tableView numberOfRowsInSection:indexPath.section] - 1;
+
         return cell;
     }
 }
@@ -410,56 +369,107 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     DDLogVerbose(@"%@ tableView: %@ didSelectRowAtIndexPath: %@", LOG_TAG, tableView, indexPath);
     
-    [self openSideMenu:NO];
-    
-    ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
-    MainViewController *mainViewController = delegate.mainViewController;
-    TwinmeNavigationController *twinmeNavigationController = [mainViewController selectedViewController];
+    BOOL closeSideMenu = NO;
     
     if (tableView == self.tableView) {
-        if (indexPath.section == SETTINGS_VIEW_SECTION) {
-            if (indexPath.row == 0) {
-                PersonalizationViewController *personalizationViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"PersonalizationViewController"];
-                [twinmeNavigationController pushViewController:personalizationViewController animated:YES];
-            } else if (indexPath.row == 1) {
-                MessageSettingsViewController *messageSettingsViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"MessageSettingsViewController"];
-                [twinmeNavigationController pushViewController:messageSettingsViewController animated:YES];
-            } else if (indexPath.row == 2) {
-                SoundSettingsViewController *soundSettingsViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"SoundSettingsViewController"];
-                [twinmeNavigationController pushViewController:soundSettingsViewController animated:YES];
-            } else if (indexPath.row == 3) {
-                PrivacyViewController *privacyViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"PrivacyViewController"];
-                [twinmeNavigationController pushViewController:privacyViewController animated:YES];
-            } else if (indexPath.row == 4) {
-                [self showOnboarding];
-            } else if (indexPath.row == 5) {
-                SettingsAdvancedViewController *settingsAdvancedViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"SettingsAdvancedViewController"];
-                [twinmeNavigationController pushViewController:settingsAdvancedViewController animated:YES];
+        if (indexPath.section == SETTINGS_VIEW_SECTION || indexPath.section == SUPPORT_VIEW_SECTION) {
+            UISideMenuItem *item = indexPath.section == SETTINGS_VIEW_SECTION ? self.settingsItems[indexPath.row] : self.supportItems[indexPath.row];
+            switch (item.sideMenuItemType) {
+                    
+                case SideMenuItemTypeAppearance: {
+                    PersonalizationViewController *controller = [self.storyboard instantiateViewControllerWithIdentifier:@"PersonalizationViewController"];
+                    [self startSettings:controller];
+                    break;
+                }
+                    
+                case SideMenuItemTypeMessages: {
+                    MessageSettingsViewController *controller = [self.storyboard instantiateViewControllerWithIdentifier:@"MessageSettingsViewController"];
+                    [self startSettings:controller];
+                    break;
+                }
+                    
+                case SideMenuItemTypeSoundsEffects: {
+                    SoundSettingsViewController *controller = [self.storyboard instantiateViewControllerWithIdentifier:@"SoundSettingsViewController"];
+                    [self startSettings:controller];
+                    break;
+                }
+                    
+                case SideMenuItemTypeNotifications: {
+                    NotificationsSettingsViewController *controller = [self.storyboard instantiateViewControllerWithIdentifier:@"NotificationsSettingsViewController"];
+                    [self startSettings:controller];
+                    break;
+                }
+                    
+                case SideMenuItemTypePrivacy: {
+                    PrivacyViewController *controller = [self.storyboard instantiateViewControllerWithIdentifier:@"PrivacyViewController"];
+                    [self startSettings:controller];
+                    break;
+                }
+                    
+                case SideMenuItemTypeAdvanced: {
+                    SettingsAdvancedViewController *controller = [self.storyboard instantiateViewControllerWithIdentifier:@"SettingsAdvancedViewController"];
+                    [self startSettings:controller];
+                    break;
+                }
+                    
+                case SideMenuItemTypeHelp: {
+                    HelpViewController *controller = [self.storyboard instantiateViewControllerWithIdentifier:@"HelpViewController"];
+                    [self startSettings:controller];
+                    break;
+                }
+                    
+                case SideMenuItemTypeAccount: {
+                    AccountViewController *controller = [self.storyboard instantiateViewControllerWithIdentifier:@"AccountViewController"];
+                    [self startSettings:controller];
+                    break;
+                }
+                    
+                case SideMenuItemTypeDiagnostics: {
+                    DiagnosticsViewController *controller = [self.storyboard instantiateViewControllerWithIdentifier:@"DiagnosticsViewController"];
+                    [self startSettings:controller];
+                    break;
+                }
+                    
+                case SideMenuItemTypeAbout: {
+                    AboutViewController *controller = [self.storyboard instantiateViewControllerWithIdentifier:@"AboutViewController"];
+                    [self startSettings:controller];
+                    break;
+                }
+                    
+                case SideMenuItemTypePremium: {
+                    PremiumServicesViewController *controller = [self.storyboard instantiateViewControllerWithIdentifier:@"PremiumServicesViewController"];
+                    controller.hideDoNotShow = YES;
+                    TwinmeNavigationController *navigationController = [[TwinmeNavigationController alloc] initWithRootViewController:controller];
+                    [self presentViewController:navigationController animated:YES completion:nil];
+                    break;
+                }
+                    
+                default:
+                    break;
             }
-        } else if (indexPath.section == SUPPORT_VIEW_SECTION) {
-            if (indexPath.row == 0) {
-                HelpViewController *helpViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"HelpViewController"];
-                [twinmeNavigationController pushViewController:helpViewController animated:YES];
-            } else if (indexPath.row == 1) {
-                AccountViewController *accountViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"AccountViewController"];
-                [twinmeNavigationController pushViewController:accountViewController animated:YES];
-            } else if (indexPath.row == 2) {
-                DiagnosticsViewController *diagnosticsViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"DiagnosticsViewController"];
-                [twinmeNavigationController pushViewController:diagnosticsViewController animated:YES];
-            } else if (indexPath.row == 3) {
-                AboutViewController *aboutViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"AboutViewController"];
-                [twinmeNavigationController pushViewController:aboutViewController animated:YES];
-            } else if (indexPath.row == 4) {
-                PremiumServicesViewController *premiumServicesViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"PremiumServicesViewController"];
-                premiumServicesViewController.hideDoNotShow = YES;
-                TwinmeNavigationController *upgradeNavigationController = [[TwinmeNavigationController alloc]initWithRootViewController:premiumServicesViewController];
-                [self presentViewController:upgradeNavigationController animated:YES completion:nil];
+            
+        } else if (indexPath.section == HEADER_VIEW_SECTION) {
+            if (indexPath.row == 1 || (indexPath.row == 0 && !self.uiProfile)) {
+                closeSideMenu = YES;
+                [self addContact];
+            } else if (indexPath.row == 0 && self.uiProfile) {
+                closeSideMenu = YES;
+                [self showProfile];
             }
-        } else if (indexPath.section == LOGOUT_VIEW_SECTION) {
-            [[self.twinmeContext getAccountService] signOut];
-            [self.twinmeApplication stop];
         }
     }
+    
+    if (closeSideMenu) {
+        [self openSideMenu:NO];
+    }
+}
+
+- (void)startSettings:(AbstractTwinmeViewController *)viewController {
+    DDLogVerbose(@"%@ startSettings: %@", LOG_TAG, viewController);
+    
+    viewController.modalSettings = YES;
+    TwinmeNavigationController *navigationController = [[TwinmeNavigationController alloc] initWithRootViewController:viewController];
+    [self presentViewController:navigationController animated:YES completion:nil];
 }
 
 #pragma mark - TwinmeSettingsItemDeleagte
@@ -469,60 +479,18 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
     
     [self openSideMenu:NO];
     
-    ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
-    MainViewController *mainViewController = delegate.mainViewController;
-    TwinmeNavigationController *twinmeNavigationController = [mainViewController selectedViewController];
+    TwinmeNavigationController *twinmeNavigationController = [self mainNavigationController];
     AccountViewController *accountViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"AccountViewController"];
     [accountViewController startOnboarding];
     [twinmeNavigationController pushViewController:accountViewController animated:YES];
-}
-
-#pragma mark - BottomSheetViewDelegate
-
-- (void)didTapConfirm:(nonnull AbstractBottomSheetView *)abstractBottomSheetView {
-    DDLogVerbose(@"%@ didTapConfirm: %@", LOG_TAG, abstractBottomSheetView);
-    
-    if ([abstractBottomSheetView isKindOfClass:[PremiumFeatureConfirmView class]]) {
-        [[UIApplication sharedApplication] openURL:[NSURL URLWithString:TwinmeLocalizedString(@"twinme_plus_link", nil)] options:@{} completionHandler:nil];
-    } else {
-        [self showPremiumFeatureView];
-    }
-
-    [abstractBottomSheetView closeConfirmView];
-}
-
-- (void)didTapCancel:(nonnull AbstractBottomSheetView *)abstractBottomSheetView {
-    DDLogVerbose(@"%@ didTapCancel: %@", LOG_TAG, abstractBottomSheetView);
-    
-    [abstractBottomSheetView closeConfirmView];
-    
-    if ([abstractBottomSheetView isKindOfClass:[OnboardingDetailView class]]) {
-        [self.twinmeApplication setShowOnboardingType:OnboardingTypeTransferCall state:NO];
-    }
-}
-
-- (void)didClose:(nonnull AbstractBottomSheetView *)abstractBottomSheetView {
-    DDLogVerbose(@"%@ didClose: %@", LOG_TAG, abstractBottomSheetView);
-    
-    [abstractBottomSheetView closeConfirmView];
-}
-
-- (void)didFinishCloseAnimation:(nonnull AbstractBottomSheetView *)abstractBottomSheetView {
-    DDLogVerbose(@"%@ didFinishCloseAnimation: %@", LOG_TAG, abstractBottomSheetView);
-    
-    [abstractBottomSheetView removeFromSuperview];
 }
 
 #pragma mark - DefaultProfileDelegate
 
 - (void)addContact {
     DDLogVerbose(@"%@ addContact", LOG_TAG);
-    
-    [self openSideMenu:NO];
-    
-    ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
-    MainViewController *mainViewController = delegate.mainViewController;
-    TwinmeNavigationController *twinmeNavigationController = [mainViewController selectedViewController];
+        
+    TwinmeNavigationController *twinmeNavigationController = [self mainNavigationController];
     
     if (!self.defaultProfile) {
         AddProfileViewController *addProfileViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"AddProfileViewController"];
@@ -538,12 +506,8 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
 
 - (void)showProfile {
     DDLogVerbose(@"%@ showProfile", LOG_TAG);
-    
-    [self openSideMenu:NO];
-    
-    ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
-    MainViewController *mainViewController = delegate.mainViewController;
-    TwinmeNavigationController *twinmeNavigationController = [mainViewController selectedViewController];
+        
+    TwinmeNavigationController *twinmeNavigationController = [self mainNavigationController];
     
     if (self.defaultProfile) {
         ShowProfileViewController *showProfileViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"ShowProfileViewController"];
@@ -574,9 +538,7 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
     
     [self openSideMenu:NO];
     
-    ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
-    MainViewController *mainViewController = delegate.mainViewController;
-    TwinmeNavigationController *twinmeNavigationController = [mainViewController selectedViewController];
+    TwinmeNavigationController *twinmeNavigationController = [self mainNavigationController];
     PrivacyViewController *privacyViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"PrivacyViewController"];
     [twinmeNavigationController pushViewController:privacyViewController animated:YES];
 }
@@ -593,9 +555,7 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
     
     [menuAddContactView removeFromSuperview];
     
-    ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
-    MainViewController *mainViewController = delegate.mainViewController;
-    TwinmeNavigationController *twinmeNavigationController = [mainViewController selectedViewController];
+    TwinmeNavigationController *twinmeNavigationController = [self mainNavigationController];
     
     AddContactViewController *addContactViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"AddContactViewController"];
     [addContactViewController initWithProfile:self.defaultProfile invitationMode:InvitationModeScan];
@@ -607,9 +567,7 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
     
     [menuAddContactView removeFromSuperview];
     
-    ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
-    MainViewController *mainViewController = delegate.mainViewController;
-    TwinmeNavigationController *twinmeNavigationController = [mainViewController selectedViewController];
+    TwinmeNavigationController *twinmeNavigationController = [self mainNavigationController];
     
     AddContactViewController *addContactViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"AddContactViewController"];
     [addContactViewController initWithProfile:self.defaultProfile invitationMode:InvitationModeInvite];
@@ -629,11 +587,6 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
     
     self.view.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
         
-    self.navigationItem.titleView.userInteractionEnabled = YES;
-    UITapGestureRecognizer *titleLabelGesture = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleHiddenModeTapGesture:)];
-    titleLabelGesture.numberOfTapsRequired = NUMBER_TAP_HIDDEN_MODE;
-    [self.navigationController.navigationBar addGestureRecognizer:titleLabelGesture];
-    
     self.tableView.delegate = self;
     self.tableView.dataSource = self;
     self.tableView.tableHeaderView = [[UIView alloc] initWithFrame:CGRectMake(0, 0, Design.DISPLAY_WIDTH, CGFLOAT_MIN)];
@@ -643,7 +596,7 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
     self.tableView.sectionFooterHeight = 0;
     self.tableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
     [self.tableView registerNib:[UINib nibWithNibName:@"TwinmeSettingsItemCell" bundle:nil] forCellReuseIdentifier:TWINME_SETTINGS_CELL_IDENTIFIER];
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"DefaultProfileCell" bundle:nil] forCellReuseIdentifier:DEFAULT_PROFILE_CELL_IDENTIFIER];
     
     self.profilesTableViewWidthConstraint.constant = DESIGN_PROFILES_MENU_WIDTH * Design.HEIGHT_RATIO;
@@ -658,16 +611,28 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
     self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
     self.separatorViewWidthConstraint.constant = Design.SEPARATOR_HEIGHT;
     
-    self.hiddenMode = YES;
+    [self loadMenuItems];
 }
 
-- (void)handleHiddenModeTapGesture:(UITapGestureRecognizer *)sender {
-    DDLogVerbose(@"%@ handleHiddenModeTapGesture: %@", LOG_TAG, sender);
+- (void)loadMenuItems {
+    DDLogVerbose(@"%@ loadMenuItems", LOG_TAG);
     
-    if (sender.state == UIGestureRecognizerStateEnded) {
-        self.hiddenMode = NO;
-        [self.tableView reloadData];
-    }
+    self.settingsItems = @[
+        [[UISideMenuItem alloc] initWithType:SideMenuItemTypeAppearance],
+        [[UISideMenuItem alloc] initWithType:SideMenuItemTypeMessages],
+        [[UISideMenuItem alloc] initWithType:SideMenuItemTypeNotifications],
+        [[UISideMenuItem alloc] initWithType:SideMenuItemTypeSoundsEffects],
+        [[UISideMenuItem alloc] initWithType:SideMenuItemTypePrivacy],
+        [[UISideMenuItem alloc] initWithType:SideMenuItemTypeAdvanced]
+    ];
+    
+    self.supportItems = @[
+        [[UISideMenuItem alloc] initWithType:SideMenuItemTypeHelp],
+        [[UISideMenuItem alloc] initWithType:SideMenuItemTypeAccount],
+        [[UISideMenuItem alloc] initWithType:SideMenuItemTypeDiagnostics],
+        [[UISideMenuItem alloc] initWithType:SideMenuItemTypeAbout],
+        [[UISideMenuItem alloc] initWithType:SideMenuItemTypePremium]
+    ];
 }
 
 - (void)showCoachMark {
@@ -676,7 +641,13 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
     if ([self.twinmeApplication showCoachMark:TAG_COACH_MARK_PRIVACY]) {
         dispatch_time_t popTime = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(DELAY_COACH_MARK * NSEC_PER_SEC));
         dispatch_after(popTime, dispatch_get_main_queue(), ^(void){
-            CGRect rectCell = [self.tableView rectForRowAtIndexPath:[NSIndexPath indexPathForRow:3 inSection:SETTINGS_VIEW_SECTION]];
+            NSUInteger row = [self.settingsItems indexOfObjectPassingTest:^BOOL(UISideMenuItem *item, NSUInteger idx, BOOL *stop) {
+                return item.sideMenuItemType == SideMenuItemTypePrivacy;
+            }];
+            if (row == NSNotFound) {
+                return;
+            }
+            CGRect rectCell = [self.tableView rectForRowAtIndexPath:[NSIndexPath indexPathForRow:row inSection:SETTINGS_VIEW_SECTION]];
             self.coachMarkViewController = (CoachMarkViewController *)[self.storyboard instantiateViewControllerWithIdentifier:@"CoachMarkViewController"];
             
             UIWindow *window = [self currentWindow];
@@ -696,36 +667,11 @@ static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifie
     }
 }
 
-- (void)showOnboarding {
-    DDLogVerbose(@"%@ showOnboarding", LOG_TAG);
+- (nullable TwinmeNavigationController *)mainNavigationController {
+    DDLogVerbose(@"%@ mainNavigationController", LOG_TAG);
     
     ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
-    MainViewController *mainViewController = delegate.mainViewController;
-    TwinmeNavigationController *twinmeNavigationController = [mainViewController selectedViewController];
-    
-    if ([self.twinmeApplication startOnboarding:OnboardingTypeTransferCall]) {
-        OnboardingDetailView *onboardingDetailView = [[OnboardingDetailView alloc] init];
-        onboardingDetailView.bottomSheetViewDelegate = self;
-        [onboardingDetailView initWithPremiumFeature:[[UIPremiumFeature alloc]initWithFeatureType:FeatureTypeTransfertCall spaceSettings:[[delegate twinmeContext] defaultSpaceSettings]]];
-        [twinmeNavigationController.tabBarController.view addSubview:onboardingDetailView];
-        [onboardingDetailView showConfirmView];
-    } else {
-        [self showPremiumFeatureView];
-    }
-}
-
-- (void)showPremiumFeatureView {
-    DDLogVerbose(@"%@ showPremiumFeatureView", LOG_TAG);
-    
-    ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
-    MainViewController *mainViewController = delegate.mainViewController;
-    TwinmeNavigationController *twinmeNavigationController = [mainViewController selectedViewController];
-    
-    PremiumFeatureConfirmView *premiumFeatureConfirmView = [[PremiumFeatureConfirmView alloc] init];
-    premiumFeatureConfirmView.bottomSheetViewDelegate = self;
-    [premiumFeatureConfirmView initWithPremiumFeature:[[UIPremiumFeature alloc]initWithFeatureType:FeatureTypeTransfertCall spaceSettings:[[delegate twinmeContext] defaultSpaceSettings]] parentViewController:twinmeNavigationController.tabBarController];
-    [twinmeNavigationController.tabBarController.view addSubview:premiumFeatureConfirmView];
-    [premiumFeatureConfirmView showConfirmView];
+    return [delegate.mainViewController selectedViewController];
 }
 
 - (void)updateColor {

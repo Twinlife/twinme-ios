@@ -50,7 +50,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     [super awakeFromNib];
 
-    self.contentView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
+    self.contentView.backgroundColor = Design.WHITE_COLOR;
     
     self.activityIndicatorViewTopConstraint.constant *= Design.HEIGHT_RATIO;
     self.activityIndicatorView.hidesWhenStopped = YES;

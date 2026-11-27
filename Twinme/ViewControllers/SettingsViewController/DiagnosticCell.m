@@ -34,8 +34,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *stateImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *stateImageViewTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *stateImageView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @end
 
@@ -54,7 +52,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     [super awakeFromNib];
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     self.titleLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.titleLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
     self.titleLabel.font = Design.FONT_REGULAR32;
@@ -66,8 +63,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.stateImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.stateImageViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
     
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 
 - (void)bind:(nonnull UIDiagnosticItem *)diagnosticItem {

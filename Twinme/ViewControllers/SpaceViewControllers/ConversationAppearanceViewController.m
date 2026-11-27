@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2021 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -23,10 +23,10 @@
 #import "DeviceAuthorization.h"
 
 #import <Utils/NSString+Utils.h>
-#import "UIColor+Hex.h"
+#import <TwinmeCommon/UIColor+Hex.h>
 #import "UIPremiumFeature.h"
 
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 
 
 #if 0
@@ -53,10 +53,10 @@ static const int PEER_ITEM_BORDER_COLOR_ROW = 10;
 static const int ITEM_TEXT_COLOR_ROW = 11;
 static const int PEER_ITEM_TEXT_COLOR_ROW = 12;
 
-static NSString *SUB_SECTION_CELL_IDENTIFIER = @"SubSectionCellIdentifier";
+static NSString *SUBSECTION_CELL_IDENTIFIER = @"SubSectionCellIdentifier";
 static NSString *PREVIEW_APPEARANCE_CELL_IDENTIFIER = @"PreviewAppearanceCellIdentifier";
 static NSString *APPEARANCE_COLOR_CELL_IDENTIFIER = @"AppearanceColorCellIdentifier";
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *RESET_SETTINGS_CELL_IDENTIFIER = @"ResetSettingsCellIdentifier";
 static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCellIdentifier";
 
@@ -171,13 +171,12 @@ static CGFloat DESIGN_RESET_HEIGHT = 160;
     
     if (indexPath.section == CONVERSATIONS_SECTION) {
         if (indexPath.row == PREVIEW_APPEARANCE_TITLE_ROW || indexPath.row == BACKGROUND_APPEARANCE_TITLE_ROW || indexPath.row == ITEM_APPEARANCE_TITLE_ROW) {
-            SubSectionCell *cell = [tableView dequeueReusableCellWithIdentifier:SUB_SECTION_CELL_IDENTIFIER];
+            SubSectionCell *cell = [tableView dequeueReusableCellWithIdentifier:SUBSECTION_CELL_IDENTIFIER];
             if (!cell) {
-                cell = [[SubSectionCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:APPEARANCE_COLOR_CELL_IDENTIFIER];
+                cell = [[SubSectionCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:SUBSECTION_CELL_IDENTIFIER];
             }
             
-            BOOL hideSeparator = indexPath.row == BACKGROUND_APPEARANCE_TITLE_ROW;            
-            [cell bindWithTitle:[self getTitle:indexPath.row].uppercaseString hideSeparator:hideSeparator];
+            [cell bindWithTitle:[self getTitle:indexPath.row].uppercaseString hideSeparator:YES];
             
             return cell;
         } else if (indexPath.row == PREVIEW_APPEARANCE_ROW) {
@@ -205,6 +204,13 @@ static CGFloat DESIGN_RESET_HEIGHT = 160;
             }
             
             [cell bindWithColor:[self getColor:indexPath.row] nameColor:[self getTitle:indexPath.row] image:nil];
+            [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            if (indexPath.row <= BACKGROUND_TEXT_ROW) {
+                [cell applyContainerPositionForRow:indexPath.row firstRow:BACKGROUND_COLOR_ROW lastRow:BACKGROUND_TEXT_ROW];
+            } else {
+                [cell applyContainerPositionForRow:indexPath.row firstRow:ITEM_BACKGROUND_COLOR_ROW lastRow:PEER_ITEM_TEXT_COLOR_ROW];
+            }
             
             return cell;
         }
@@ -269,10 +275,10 @@ static CGFloat DESIGN_RESET_HEIGHT = 160;
     
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     self.tableView.estimatedRowHeight = round(DESIGN_PREVIEW_HEIGHT * Design.HEIGHT_RATIO);
-    [self.tableView registerNib:[UINib nibWithNibName:@"SubSectionCell" bundle:nil] forCellReuseIdentifier:SUB_SECTION_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SubSectionCell" bundle:nil] forCellReuseIdentifier:SUBSECTION_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"PreviewAppearanceCell" bundle:nil] forCellReuseIdentifier:PREVIEW_APPEARANCE_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"AppearanceColorCell" bundle:nil] forCellReuseIdentifier:APPEARANCE_COLOR_CELL_IDENTIFIER];
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"ResetSettingsCell" bundle:nil] forCellReuseIdentifier:RESET_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsInformationCell" bundle:nil] forCellReuseIdentifier:SETTINGS_INFORMATION_CELL_IDENTIFIER];
 

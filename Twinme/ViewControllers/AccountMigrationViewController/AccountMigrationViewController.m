@@ -20,9 +20,9 @@
 #import <Twinlife/TLAccountMigrationService.h>
 #import <Twinlife/TLFileInfo.h>
 
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertMessageView.h>
 #import "InfoFloatingView.h"
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/DefaultConfirmView.h>
 #import "ApplicationAssertion.h"
 #import "MigrationStateCell.h"
 #import "MigrationHeaderCell.h"
@@ -79,6 +79,10 @@ static UIColor *DEVICE_COLOR_SECONDARY;
 @property (weak, nonatomic) IBOutlet UIView *cancelView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *cancelLabelWidthConstraint;
 @property (weak, nonatomic) IBOutlet UILabel *cancelLabel;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *footerLabelLeading;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *footerLabelTrailing;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *footerLabelBottomConstraint;
+@property (weak, nonatomic) IBOutlet UILabel *footerLabel;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *tableViewWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *tableViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *tableViewTopConstraint;
@@ -289,6 +293,7 @@ static UIColor *DEVICE_COLOR_SECONDARY;
         if (self.state == TLAccountMigrationStateStopped || self.state == TLAccountMigrationStateTerminated || self.state == TLAccountMigrationStateCanceled || self.state == TLAccountMigrationStateError) {
             self.needRestart = self.state == TLAccountMigrationStateStopped;
             [self updateViews:status];
+            [self updateItems:state status:status];
             return;
         }
         
@@ -337,7 +342,7 @@ static UIColor *DEVICE_COLOR_SECONDARY;
             AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
             alertMessageView.alertMessageViewDelegate = self;
             [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:message];
-            [self.tabBarController.view addSubview:alertMessageView];
+            [self.navigationController.view addSubview:alertMessageView];
             [alertMessageView showAlertView];
         }
     }
@@ -576,6 +581,14 @@ static UIColor *DEVICE_COLOR_SECONDARY;
     self.cancelLabel.textColor = Design.WHITE_COLOR;
     self.cancelLabel.text = TwinmeLocalizedString(@"account_migration_view_stop", nil);
     
+    self.footerLabelLeading.constant *= Design.WIDTH_RATIO;
+    self.footerLabelTrailing.constant *= Design.WIDTH_RATIO;
+    self.footerLabelBottomConstraint.constant *= Design.HEIGHT_RATIO;
+    
+    self.footerLabel.textColor = Design.FONT_COLOR_DEFAULT;
+    self.footerLabel.text = @"";
+    self.footerLabel.hidden = YES;
+    
     [self initItems];
     [self updateTableViewBottom];
 }
@@ -638,6 +651,9 @@ static UIColor *DEVICE_COLOR_SECONDARY;
     if (!self.startView.hidden) {
         view = self.startView;
         attribute = NSLayoutAttributeTop;
+    } else if (!self.footerLabel.hidden) {
+        view = self.footerLabel;
+        attribute = NSLayoutAttributeTop;
     } else if (self.cancelView.hidden) {
         view = self.cancelView;
         attribute = NSLayoutAttributeBottom;
@@ -693,7 +709,7 @@ static UIColor *DEVICE_COLOR_SECONDARY;
     if (self.state == TLAccountMigrationStateNone || self.state == TLAccountMigrationStateCanceled) {
         self.startView.hidden = YES;
         self.declineView.hidden = YES;
-        
+        self.footerLabel.hidden = YES;
         if (self.state == TLAccountMigrationStateCanceled) {
             self.cancelView.hidden = NO;
             [self finish];
@@ -705,10 +721,17 @@ static UIColor *DEVICE_COLOR_SECONDARY;
         self.declineView.hidden = YES;
         self.cancelView.hidden = NO;
         self.cancelLabel.text = TwinmeLocalizedString(@"application_cancel", nil);
+        self.footerLabel.hidden = YES;
     } else if (self.state == TLAccountMigrationStateStopped || self.state == TLAccountMigrationStateTerminated) {
         self.startView.hidden = YES;
         self.declineView.hidden = YES;
         self.cancelView.hidden = YES;
+        self.footerLabel.hidden = NO;
+        
+        if (self.migrationsItems.count > 0) {
+            NSIndexPath *indexPath = [NSIndexPath indexPathForRow:self.migrationsItems.count - 1 inSection:0];
+            [self.tableView scrollToRowAtIndexPath:indexPath atScrollPosition:UITableViewScrollPositionBottom animated:YES];
+        }
     }
     
     [self updateTableViewBottom];
@@ -820,18 +843,25 @@ static UIColor *DEVICE_COLOR_SECONDARY;
     DDLogVerbose(@"%@ reloadData", LOG_TAG);
     
     if (self.headerMigrationStateItem) {
-        if ([self.headerMigrationStateItem getInfo] && [[self.headerMigrationStateItem getInfo] length] > 0) {
-            NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] initWithString:@""];
-            [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:[self.headerMigrationStateItem  getTitle] attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_MEDIUM32, NSFontAttributeName, Design.FONT_COLOR_DEFAULT, NSForegroundColorAttributeName, nil]]];
-            if ([self.headerMigrationStateItem  getInfo]) {
-                [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:@"\n"]];
-                [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:[self.headerMigrationStateItem  getInfo] attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_REGULAR30, NSFontAttributeName, Design.FONT_COLOR_GREY, NSForegroundColorAttributeName, nil]]];
-            }
-            self.infoLabel.attributedText = attributedString;
+        if (!self.footerLabel.hidden) {
+            self.infoLabel.text = [self.headerMigrationStateItem getTitle];
+            self.footerLabel.text = [self.headerMigrationStateItem getInfo];
+            self.infoLabel.font = Design.FONT_MEDIUM40;
+            self.footerLabel.font = Design.FONT_MEDIUM36;
         } else {
-            self.infoLabel.font = Design.FONT_MEDIUM36;
-            self.infoLabel.textColor = Design.FONT_COLOR_DEFAULT;
-            self.infoLabel.text = [self.headerMigrationStateItem  getTitle];
+            if ([self.headerMigrationStateItem getInfo] && [[self.headerMigrationStateItem getInfo] length] > 0) {
+                NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] initWithString:@""];
+                [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:[self.headerMigrationStateItem getTitle] attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_MEDIUM32, NSFontAttributeName, Design.FONT_COLOR_DEFAULT, NSForegroundColorAttributeName, nil]]];
+                if ([self.headerMigrationStateItem  getInfo]) {
+                    [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:@"\n"]];
+                    [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:[self.headerMigrationStateItem getInfo] attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_REGULAR30, NSFontAttributeName, Design.FONT_COLOR_GREY, NSForegroundColorAttributeName, nil]]];
+                }
+                self.infoLabel.attributedText = attributedString;
+            } else {
+                self.infoLabel.font = Design.FONT_MEDIUM40;
+                self.infoLabel.textColor = Design.FONT_COLOR_DEFAULT;
+                self.infoLabel.text = [self.headerMigrationStateItem  getTitle];
+            }
         }
     }
     

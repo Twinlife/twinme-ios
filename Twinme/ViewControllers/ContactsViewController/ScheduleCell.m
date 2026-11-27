@@ -67,9 +67,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     [super awakeFromNib];
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
-    
+        
     self.titleLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.titleLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
     

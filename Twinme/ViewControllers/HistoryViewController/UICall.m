@@ -10,7 +10,7 @@
 
 #import <Twinlife/TLConversationService.h>
 
-#import "UIContact.h"
+#import <TwinmeCommon/UIContact.h>
 
 //
 // Implementation: UICall

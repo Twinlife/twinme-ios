@@ -10,7 +10,7 @@
 
 #import "CallNameCell.h"
 
-#import "Item.h"
+#import <TwinmeCommon/Item.h>
 
 
 #import <TwinmeCommon/Design.h>

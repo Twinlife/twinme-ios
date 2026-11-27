@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2021-2025 twinlife SA.
+ *  Copyright (c) 2021-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -23,7 +23,7 @@
 
 - (void)onUpdateContact:(nonnull TLContact *)contact avatar:(nonnull UIImage *)avatar;
 
-- (void)onGetGroups:(nonnull NSArray *)groups;
+- (void)onGetGroups:(nonnull NSArray<TLGroup *> *)groups;
 
 - (void)onUpdateGroup:(nonnull TLGroup *)group avatar:(nonnull UIImage *)avatar;
 
@@ -53,8 +53,6 @@
 - (void)getConversationWithGroup:(nonnull TLGroup *)group;
 
 - (void)pushMessage:(nonnull NSString *)message copyAllowed:(BOOL)copyAllowed;
-
-- (void)pushFileWithPath:(nonnull NSString *)path type:(TLDescriptorType)type toBeDeleted:(BOOL)toBeDeleted copyAllowed:(BOOL)copyAllowed;
 
 - (void)findContactsAndGroupsByName:(nonnull NSString *)name;
 

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2022 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -25,7 +25,7 @@
 #import "EditContactViewController.h"
 #import "RoomMembersViewController.h"
 #import "EditIdentityViewController.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 #import "ConversationFilesViewController.h"
 #import <TwinmeCommon/CallViewController.h>
 #import "LastCallsViewController.h"
@@ -648,7 +648,7 @@ static int MAX_ROOM_MEMBER = 5;
     DDLogVerbose(@"%@ handleVideoTapGesture: %@", LOG_TAG, sender);
     
     if (self.room && sender.state == UIGestureRecognizerStateEnded && !self.twinmeApplication.inCall && self.room.capabilities.hasVideo) {
-        [self startVideoCallWithPermissionCheck:NO];
+        [self startVideoCallWithPermissionCheck];
     } else if (!self.room.capabilities.hasVideo) {
         dispatch_async(dispatch_get_main_queue(), ^{
             UIWindow *window = [self currentWindow];
@@ -659,8 +659,8 @@ static int MAX_ROOM_MEMBER = 5;
     }
 }
 
-- (void)startVideoCallWithPermissionCheck:(BOOL)videoBell {
-    DDLogVerbose(@"%@ startVideoCallWithPermissionCheck: %d", LOG_TAG, videoBell);
+- (void)startVideoCallWithPermissionCheck {
+    DDLogVerbose(@"%@ startVideoCallWithPermissionCheck", LOG_TAG);
     
     AVAuthorizationStatus cameraAuthorizationStatus = [DeviceAuthorization deviceCameraAuthorizationStatus];
     switch (cameraAuthorizationStatus) {
@@ -673,7 +673,7 @@ static int MAX_ROOM_MEMBER = 5;
                             [[AVAudioSession sharedInstance] requestRecordPermission:^(BOOL granted) {
                                 if (granted) {
                                     dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                        [self startVideoCallViewController:videoBell];
+                                        [self startVideoCallViewController];
                                     });
                                 }
                             }];
@@ -686,7 +686,7 @@ static int MAX_ROOM_MEMBER = 5;
                             
                         case AVAudioSessionRecordPermissionGranted: {
                             dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                [self startVideoCallViewController:videoBell];
+                                [self startVideoCallViewController];
                             });
                             break;
                         }
@@ -708,7 +708,7 @@ static int MAX_ROOM_MEMBER = 5;
                     [[AVAudioSession sharedInstance] requestRecordPermission:^(BOOL granted) {
                         if (granted) {
                             dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                [self startVideoCallViewController:videoBell];
+                                [self startVideoCallViewController];
                             });
                         }
                     }];
@@ -721,7 +721,7 @@ static int MAX_ROOM_MEMBER = 5;
                     
                 case AVAudioSessionRecordPermissionGranted: {
                     dispatch_async(dispatch_get_main_queue(), ^(void) {
-                        [self startVideoCallViewController:videoBell];
+                        [self startVideoCallViewController];
                     });
                     break;
                 }
@@ -731,12 +731,12 @@ static int MAX_ROOM_MEMBER = 5;
     }
 }
 
-- (void)startVideoCallViewController:(BOOL)videoBell {
-    DDLogVerbose(@"%@ startVideoCallViewController: %d", LOG_TAG, videoBell);
+- (void)startVideoCallViewController {
+    DDLogVerbose(@"%@ startVideoCallViewController", LOG_TAG);
     
     if (self.room) {
         CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-        [callViewController startCallWithOriginator:self.room videoBell:videoBell isVideoCall:YES isCertifyCall:NO];
+        [callViewController startCallWithOriginator:self.room isVideoCall:YES isCertifyCall:NO];
         [self.navigationController pushViewController:callViewController animated:YES];
     }
 }
@@ -784,7 +784,7 @@ static int MAX_ROOM_MEMBER = 5;
     
     if (self.room) {
         CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-        [callViewController startCallWithOriginator:self.room videoBell:NO isVideoCall:NO isCertifyCall:NO];
+        [callViewController startCallWithOriginator:self.room isVideoCall:NO isCertifyCall:NO];
         [self.navigationController pushViewController:callViewController animated:YES];
     }
 }

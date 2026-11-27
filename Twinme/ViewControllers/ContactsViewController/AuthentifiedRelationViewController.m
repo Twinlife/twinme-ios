@@ -19,7 +19,7 @@
 #import "AuthentifiedRelationViewController.h"
 #import "SuccessAuthentifiedRelationView.h"
 
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertMessageView.h>
 #import <TwinmeCommon/OnboardingConfirmView.h>
 
 #import <TwinmeCommon/Design.h>
@@ -353,11 +353,11 @@ static const CGFloat DESIGN_HIGHLIGHT_VIEW_CORNER_RADIUS = 4;
     self.certifiedViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.certifiedViewTopConstraint.constant *= Design.HEIGHT_RATIO;
     
-    self.certifiedView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.certifiedView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.certifiedView.layer.cornerRadius = Design.CONTAINER_RADIUS;
     self.certifiedView.clipsToBounds = YES;
     
-    self.fingerPrintView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.fingerPrintView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.fingerPrintView.layer.cornerRadius = Design.POPUP_RADIUS;
     self.fingerPrintView.clipsToBounds = YES;
     
@@ -491,7 +491,7 @@ static const CGFloat DESIGN_HIGHLIGHT_VIEW_CORNER_RADIUS = 4;
     AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
     alertMessageView.alertMessageViewDelegate = self;
     [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:message];
-    [self.tabBarController.view addSubview:alertMessageView];
+    [self.navigationController.view addSubview:alertMessageView];
     [alertMessageView showAlertView];
 }
 

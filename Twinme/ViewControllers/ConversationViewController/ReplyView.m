@@ -10,12 +10,12 @@
 
 #import "ReplyView.h"
 
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 #import <TwinmeCommon/Cache.h>
 #import <Utils/NSString+Utils.h>
 
-#import "Item.h"
+#import <TwinmeCommon/Item.h>
 #import "MessageItem.h"
 #import "PeerMessageItem.h"
 #import "LinkItem.h"

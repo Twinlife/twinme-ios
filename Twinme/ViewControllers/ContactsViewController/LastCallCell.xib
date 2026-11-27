@@ -45,6 +45,15 @@
                         <nil key="textColor"/>
                         <nil key="highlightedColor"/>
                     </label>
+                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="252" verticalHuggingPriority="251" horizontalCompressionResistancePriority="752" text=".label" textAlignment="right" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="TME-LAC-001">
+                        <rect key="frame" x="652.33333333333337" y="62.5" width="63.666666666666629" height="33.666666666666657"/>
+                        <constraints>
+                            <constraint firstAttribute="width" relation="lessThanOrEqual" constant="170" id="TME-LAC-002"/>
+                        </constraints>
+                        <fontDescription key="fontDescription" type="system" pointSize="28"/>
+                        <nil key="textColor"/>
+                        <nil key="highlightedColor"/>
+                    </label>
                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WRU-ga-dgc">
                         <rect key="frame" x="32" y="119" width="718" height="1"/>
                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
@@ -58,14 +67,16 @@
                     <constraint firstItem="jwM-YV-zTX" firstAttribute="leading" secondItem="JeE-Es-2DK" secondAttribute="trailing" constant="14" id="Aoj-4f-XTV"/>
                     <constraint firstAttribute="bottom" secondItem="yPo-A9-R0l" secondAttribute="bottom" constant="20" id="Ckw-fX-v5H"/>
                     <constraint firstItem="q31-wf-j2V" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="jwM-YV-zTX" secondAttribute="trailing" constant="32" id="FAs-sG-n5f"/>
-                    <constraint firstItem="q31-wf-j2V" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="yPo-A9-R0l" secondAttribute="trailing" constant="12" id="GBP-I4-Kkh"/>
+                    <constraint firstItem="TME-LAC-001" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="yPo-A9-R0l" secondAttribute="trailing" constant="12" id="GBP-I4-Kkh"/>
                     <constraint firstItem="q31-wf-j2V" firstAttribute="top" secondItem="jwM-YV-zTX" secondAttribute="top" id="GcY-wd-Phz"/>
+                    <constraint firstItem="TME-LAC-001" firstAttribute="centerY" secondItem="yPo-A9-R0l" secondAttribute="centerY" id="TME-LAC-003"/>
                     <constraint firstItem="yPo-A9-R0l" firstAttribute="leading" secondItem="JeE-Es-2DK" secondAttribute="leading" id="HWT-MX-hdO"/>
                     <constraint firstItem="WRU-ga-dgc" firstAttribute="leading" secondItem="JeE-Es-2DK" secondAttribute="leading" id="V9E-LK-E1O"/>
                     <constraint firstAttribute="bottom" secondItem="WRU-ga-dgc" secondAttribute="bottom" id="VEh-Ec-k1X"/>
                     <constraint firstAttribute="trailing" secondItem="WRU-ga-dgc" secondAttribute="trailing" id="hCn-wc-hnd"/>
                     <constraint firstItem="JeE-Es-2DK" firstAttribute="centerY" secondItem="jwM-YV-zTX" secondAttribute="centerY" id="tCM-SQ-ldF"/>
                     <constraint firstAttribute="trailing" secondItem="q31-wf-j2V" secondAttribute="trailing" constant="34" id="tHq-wk-LW4"/>
+                    <constraint firstAttribute="trailing" secondItem="TME-LAC-001" secondAttribute="trailing" constant="34" id="TME-LAC-004"/>
                     <constraint firstItem="JeE-Es-2DK" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="32" id="xFx-Fl-Zoa"/>
                 </constraints>
             </tableViewCellContentView>
@@ -74,6 +85,9 @@
                 <outlet property="dateLabel" destination="q31-wf-j2V" id="ZZI-L5-Drb"/>
                 <outlet property="dateLabelTrailingConstraint" destination="tHq-wk-LW4" id="KCA-nw-o6T"/>
                 <outlet property="dateLabelWidthConstraint" destination="bbH-R4-J15" id="DrW-oT-xXy"/>
+                <outlet property="timeLabel" destination="TME-LAC-001" id="TME-LAC-005"/>
+                <outlet property="timeLabelTrailingConstraint" destination="TME-LAC-004" id="TME-LAC-006"/>
+                <outlet property="timeLabelWidthConstraint" destination="TME-LAC-002" id="TME-LAC-007"/>
                 <outlet property="durationLabel" destination="yPo-A9-R0l" id="XRq-xN-nu0"/>
                 <outlet property="durationLabelTopConstraint" destination="Ckw-fX-v5H" id="ce5-fn-MFJ"/>
                 <outlet property="durationLabelTrailingConstraint" destination="GBP-I4-Kkh" id="n46-ka-oMu"/>

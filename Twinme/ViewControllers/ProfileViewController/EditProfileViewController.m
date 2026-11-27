@@ -23,7 +23,7 @@
 #import "EditProfileViewController.h"
 #import "NotificationViewController.h"
 
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertMessageView.h>
 #import "DeviceAuthorization.h"
 #import "MenuSelectValueView.h"
 #import "MenuPhotoView.h"
@@ -726,7 +726,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
             AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
             alertMessageView.alertMessageViewDelegate = self;
             [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"application_profile_name_not_defined", nil)];
-            [self.tabBarController.view addSubview:alertMessageView];
+            [self.navigationController.view addSubview:alertMessageView];
             [alertMessageView showAlertView];
             return;
         } else if (!self.updatedIdentityAvatar) {
@@ -743,7 +743,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
         [self dismissKeyboard];
         MenuPropagatingProfileView *menuPropagatingProfileView = [[MenuPropagatingProfileView alloc] init];
         menuPropagatingProfileView.menuPropagatingProfileDelegate = self;
-        [self.tabBarController.view addSubview:menuPropagatingProfileView];
+        [self.navigationController.view addSubview:menuPropagatingProfileView];
         [menuPropagatingProfileView openMenu];
     } else {
         [self saveProfile];
@@ -838,7 +838,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     MenuSelectValueView *menuSelectValueView = [[MenuSelectValueView alloc]init];
     menuSelectValueView.menuSelectValueDelegate = self;
-    [self.tabBarController.view addSubview:menuSelectValueView];
+    [self.navigationController.view addSubview:menuSelectValueView];
     [menuSelectValueView setMenuSelectValueTypeWithType:MenuSelectValueTypeProfileUpdateMode defaultValue:self.twinmeApplication.profileUpdateMode];
     [menuSelectValueView openMenu];
 }
@@ -850,7 +850,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     MenuPhotoView *menuPhotoView = [[MenuPhotoView alloc]init];
     menuPhotoView.menuPhotoViewDelegate = self;
-    [self.tabBarController.view addSubview:menuPhotoView];
+    [self.navigationController.view addSubview:menuPhotoView];
     [menuPhotoView openMenu:NO];
 }
 

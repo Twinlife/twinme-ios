@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2015-2025 twinlife SA.
+ *  Copyright (c) 2015-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -28,11 +28,12 @@
 #import <Twinme/TLGroup.h>
 #import <Twinme/TLGroupMember.h>
 #import <Twinme/TLMessage.h>
+#import <Twinme/TLSchedule.h>
 #import <Twinme/TLTyping.h>
 
 #import <Utils/NSString+Utils.h>
 
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 #import "AcceptGroupInvitationViewController.h"
 #import "CoachMarkViewController.h"
@@ -66,6 +67,8 @@
 #import "PeerShareContactItem.h"
 #import "ClearItem.h"
 #import "PeerClearItem.h"
+#import "MediasItem.h"
+#import "PeerMediasItem.h"
 
 #import "TimeItemCell.h"
 #import "MessageItemCell.h"
@@ -93,17 +96,20 @@
 #import "PeerInvitationContactItemCell.h"
 #import "ClearItemCell.h"
 #import "PeerClearItemCell.h"
+#import "MediasItemCell.h"
+#import "PeerMediasItemCell.h"
 #import "SendButtonView.h"
 #import "MenuConversationButtonView.h"
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertMessageView.h>
 #import "TypingView.h"
 #import "MenuItemView.h"
 #import "MenuSendOptionsView.h"
 #import "MenuReactionView.h"
 #import "SwitchView.h"
-#import "DecoratedLabel.h"
+#import <TwinmeCommon/DecoratedLabel.h>
 #import "ReplyView.h"
 #import "MenuActionConversationView.h"
+#import "ConversationTextView.h"
 #import "VoiceMessageRecorderView.h"
 #import "ItemSelectedActionView.h"
 #import "AnnotationsView.h"
@@ -129,8 +135,8 @@
 
 #import "UIAnnotation.h"
 #import "UIActionConversation.h"
-#import "UIContact.h"
-#import "UIReaction.h"
+#import <TwinmeCommon/UIContact.h>
+#import <TwinmeCommon/UIReaction.h>
 #import "UIView+Toast.h"
 #import "UIImage+Animated.h"
 #import "DeviceAuthorization.h"
@@ -138,10 +144,9 @@
 #import "DeleteConfirmView.h"
 #import "CallAgainConfirmView.h"
 #import "ShareContactConfirmView.h"
-#import "TextViewRightView.h"
 #import "UIPreviewMedia.h"
 #import "EditMessageView.h"
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/DefaultConfirmView.h>
 #import "PollResultView.h"
 #import "UIPollResult.h"
 #import "UIPollResultVoter.h"
@@ -197,6 +202,8 @@ static NSString *CLEAR_ITEM_CELL_IDENTIFIER = @"ClearItemCellIdentifier";
 static NSString *PEER_CLEAR_ITEM_CELL_IDENTIFIER = @"PeerClearItemCellIdentifier";
 static NSString *SHARE_CONTACT_ITEM_CELL_IDENTIFIER = @"ShareContactItemCellIdentifier";
 static NSString *PEER_SHARE_CONTACT_ITEM_CELL_IDENTIFIER = @"PeerShareContactItemCellIdentifier";
+static NSString *MEDIAS_ITEM_CELL_IDENTIFIER = @"MediasItemCellIdentifier";
+static NSString *PEER_MEDIAS_ITEM_CELL_IDENTIFIER = @"PeerMediasItemCellIdentifier";
 
 static UIColor *DESIGN_HEADER_COLOR;
 static UIColor *DESIGN_FOOTER_COLOR;
@@ -216,12 +223,15 @@ static const CGFloat DESIGN_SCROLL_INDICATOR_WIDTH = 146;
 static const CGFloat DESIGN_SCROLL_INDICATOR_BOTTOM = 46;
 static const CGFloat DESIGN_MEDIA_LABEL_VERTICAL_MARGIN = 40;
 static const CGFloat DESIGN_MEDIA_LABEL_HORIZONTAL_MARGIN = 34;
+static const CGFloat DESIGN_TEXT_VIEW_MAX_LINES = 6;
 
 static const CGFloat DESIGN_MIN_FONT = 10.0;
 static const CGFloat DESIGN_MAX_FONT = 80.0;
 
 static const int64_t DESIGN_MAX_DELTA_TIMESTAMP1 = 2 * 60 * 1000; // Between message groups
 static const int64_t DESIGN_MAX_DELTA_TIMESTAMP2 = 60 * 60 * 1000; // Time indicator
+static const int64_t DESIGN_MAX_DELTA_MEDIA_TIMESTAMP = 60 * 1000;
+static const BOOL ENABLE_MEDIA_GROUPING = NO;
 
 static const CGFloat DESIGN_TYPING_VIEW_HEIGHT = 70;
 static const CGFloat DESIGN_REPLY_VIEW_HEIGHT = 120;
@@ -253,10 +263,11 @@ typedef enum {
     ModeAudioRecorder
 } Mode;
 
-@interface ConversationViewController () <ConversationServiceDelegate, UITextViewDelegate, AlertMessageViewDelegate, AVAudioRecorderDelegate, AudioActionDelegate, ImageActionDelegate, VideoActionDelegate, FileActionDelegate, DeleteActionDelegate, MenuActionDelegate, GroupActionDelegate, CallActionDelegate, TwincodeActionDelegate, LinkActionDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate, UIDocumentPickerDelegate, UIDocumentInteractionControllerDelegate, GroupInvitationServiceDelegate, GroupServiceDelegate, SwitchViewDelegate, ReplyViewDelegate, SelectItemDelegate, MenuItemDelegate, ReplyItemDelegate, AsyncLoaderDelegate, PreviewViewDelegate, CoachMarkDelegate, MenuReactionDelegate, ItemSelectedActionViewDelegate, ReactionViewDelegate, AnnotationsViewDelegate, BottomSheetViewDelegate, MenuActionConversationDelegate, MenuSendOptionsDelegate, MenuManageConversationViewDelegate, UITableViewDataSourcePrefetching, PHPickerViewControllerDelegate, CreatePollViewControllerDelegate, PollActionDelegate, PollResultViewDelegate, InfoItemDelegate, ShareContactActionDelegate>
+@interface ConversationViewController () <ConversationServiceDelegate, ConversationTextViewPasteDelegate, UITableViewDataSource, UITableViewDelegate, UITextViewDelegate, UIGestureRecognizerDelegate, AlertMessageViewDelegate, AVAudioRecorderDelegate, AudioActionDelegate, ImageActionDelegate, VideoActionDelegate, FileActionDelegate, DeleteActionDelegate, MenuActionDelegate, GroupActionDelegate, CallActionDelegate, TwincodeActionDelegate, LinkActionDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate, UIDocumentPickerDelegate, UIDocumentInteractionControllerDelegate, GroupInvitationServiceDelegate, GroupServiceDelegate, SwitchViewDelegate, ReplyViewDelegate, SelectItemDelegate, MenuItemDelegate, ReplyItemDelegate, AsyncLoaderDelegate, PreviewViewDelegate, CoachMarkDelegate, MenuReactionDelegate, ItemSelectedActionViewDelegate, ReactionViewDelegate, AnnotationsViewDelegate, BottomSheetViewDelegate, MenuActionConversationDelegate, MenuSendOptionsDelegate, MenuManageConversationViewDelegate, UITableViewDataSourcePrefetching, PHPickerViewControllerDelegate, CreatePollViewControllerDelegate, PollActionDelegate, PollResultViewDelegate, InfoItemDelegate, ShareContactActionDelegate>
 
 @property (weak, nonatomic) IBOutlet UIView *safeAreaView;
 @property (weak, nonatomic) IBOutlet UIView *headerView;
+@property (weak, nonatomic) IBOutlet UITableView *tableView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *emptyConversationLabelTopConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *emptyConversationLabelWidthConstraint;
 @property (weak, nonatomic) IBOutlet UILabel *emptyConversationLabel;
@@ -276,6 +287,30 @@ typedef enum {
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *zoomLevelViewBottomConstraint;
 @property (weak, nonatomic) IBOutlet UIView *zoomLevelView;
 @property (weak, nonatomic) IBOutlet UILabel *zoomLevelLabel;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *textInputbarBottomConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *textInputbarHeightConstraint;
+@property (weak, nonatomic) IBOutlet UIView *textInputbar;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *textViewContainerHeightConstraint;
+@property (weak, nonatomic) IBOutlet UIView *textViewContainer;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *textViewBottomConstraint;
+@property (weak, nonatomic) IBOutlet ConversationTextView *textView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *rightActionViewWidthConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *rightActionViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet UIView *rightActionView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *cameraImageViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet UIImageView *cameraImageView;
+@property (weak, nonatomic) IBOutlet UIView *cameraView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *microImageViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet UIImageView *microImageView;
+@property (weak, nonatomic) IBOutlet UIView *microView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *sendButtonViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *sendButtonViewLeadingConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *sendButtonViewTrailingConstraint;
+@property (weak, nonatomic) IBOutlet SendButtonView *sendButtonView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *menuButtonViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *menuButtonViewLeadingConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *menuButtonViewTrailingConstraint;
+@property (weak, nonatomic) IBOutlet MenuConversationButtonView *menuButtonView;
 
 @property (nonatomic) UILabel *titleLabel;
 @property (nonatomic) UILabel *subTitleLabel;
@@ -289,11 +324,8 @@ typedef enum {
 @property (nonatomic) UIBarButtonItem *audioCallBarButtonItem;
 @property (nonatomic) UIBarButtonItem *videoCallBarButtonItem;
 @property (nonatomic) UIBarButtonItem *cancelBarButtonItem;
-@property (nonatomic) TextViewRightView *textViewRightView;
 
 @property (nonatomic) MenuActionConversationView *menuActionConversationView;
-@property (nonatomic) SendButtonView *sendButtonView;
-@property (nonatomic) MenuConversationButtonView *menuButtonView;
 @property (nonatomic) VoiceMessageRecorderView *voiceMessageRecorderView;
 @property (nonatomic) TypingView *typingView;
 @property (nonatomic) MenuItemView *menuItemView;
@@ -350,8 +382,6 @@ typedef enum {
 
 @property TLCallDescriptor *callAgainDescriptor;
 
-@property (nonatomic) TwinmeApplication *twinmeApplication;
-@property (nonatomic) TLTwinmeContext *twinmeContext;
 @property (nonatomic) ConversationService *conversationService;
 @property (nonatomic) GroupInvitationService *groupInvitationService;
 @property (nonatomic) GroupService *groupService;
@@ -390,8 +420,8 @@ typedef enum {
 @property (nonatomic) BOOL editingMessage;
 @property (nonatomic) BOOL sendAllowed;
 @property (nonatomic) BOOL defferedStartPreview;
-
-@property (nonatomic) CGFloat textInputBarHeight;
+@property (nonatomic) CGFloat textViewContainerMaxHeightConstant;
+@property (nonatomic) CGFloat textInputbarHeightOffset;
 
 @end
 
@@ -424,12 +454,9 @@ typedef enum {
     self = [super initWithCoder:coder];
     
     if (self) {
-        ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
-        _twinmeApplication = [delegate twinmeApplication];
-        _twinmeContext = [delegate twinmeContext];
-        _conversationService = [[ConversationService alloc] initWithTwinmeContext:_twinmeContext delegate:self];
-        _groupInvitationService = [[GroupInvitationService alloc] initWithTwinmeContext:_twinmeContext delegate:self];
-        _groupService = [[GroupService alloc] initWithTwinmeContext:_twinmeContext delegate:self];
+        _conversationService = [[ConversationService alloc] initWithTwinmeContext:self.twinmeContext delegate:self];
+        _groupInvitationService = [[GroupInvitationService alloc] initWithTwinmeContext:self.twinmeContext delegate:self];
+        _groupService = [[GroupService alloc] initWithTwinmeContext:self.twinmeContext delegate:self];
         _openGroupFromInvitation = NO;
         _errorMediaPicking = NO;
         _menuOpen = NO;
@@ -445,7 +472,6 @@ typedef enum {
         _endMediaPicking = NO;
         _pickerImportFile = NO;
         _countMediaPicking = 0;
-        _textInputBarHeight = 0;
         _previewMediaPicking = [[NSMutableArray alloc]init];
         _copiedFileURLs = [[NSMutableArray alloc] init];
         
@@ -465,7 +491,7 @@ typedef enum {
         _typingOriginators = [[NSMutableArray alloc] init];
         _typingOriginatorImages = [[NSMutableArray alloc] init];
         
-        _asyncLoaderManager = [[AsyncManager alloc] initWithTwinmeContext:_twinmeContext delegate:self];
+        _asyncLoaderManager = [[AsyncManager alloc] initWithTwinmeContext:self.twinmeContext delegate:self];
         _selectedMode = ModeDefault;
         
         _loadingDescriptors = NO;
@@ -492,12 +518,7 @@ typedef enum {
 - (void)viewDidLoad {
     DDLogVerbose(@"%@ viewDidLoad", LOG_TAG);
     
-    [self registerClassForToolbarView:[BottomConversationView class]];
-    [self registerClassForSendButtonView:[SendButtonView class]];
-    [self registerClassForRecordButtonView:[MenuConversationButtonView class]];
-    
     [super viewDidLoad];
-    
     [self initViews];
 }
 
@@ -516,11 +537,11 @@ typedef enum {
     self.viewAppearing = YES;
     [super viewWillAppear:animated];
     
-    [self.view bringSubviewToFront:self.headerView];
+    //[self.view bringSubviewToFront:self.headerView];
     [self.view bringSubviewToFront:self.safeAreaView];
     [self.view bringSubviewToFront:self.headerOverlayView];
     [self.view bringSubviewToFront:self.footerOverlayView];
-    
+        
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(keyboardDidChangeLanguage:) name:UITextInputCurrentInputModeDidChangeNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(keyboardWillChangeFrame:) name:UIKeyboardWillChangeFrameNotification object:nil];
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(reloadData) name:UIApplicationDidBecomeActiveNotification object:nil];
@@ -529,7 +550,6 @@ typedef enum {
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(onAudioPlayerDidFinishPlaying:) name:@"audioPlayerDidFinishPlaying" object:nil];
     
     [self setupTitleView];
-    [self setupTextRightView];
     
     [self updateSendButton:YES];
     
@@ -661,6 +681,8 @@ typedef enum {
     if (!self.itemSelectedActionView) {
         [self setupSelectedView];
     }
+
+    [self updateTextInputbarHeight];
 }
 
 - (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
@@ -685,16 +707,6 @@ typedef enum {
     }
     
     _selectedMode = mode;
-    
-    BOOL hideKeyboard = NO;
-    if (self.selectedMode == ModeDefault || self.selectedMode == ModeAudioRecorder) {
-        hideKeyboard = YES;
-    }
-    
-    if (self.textInputbar.toolbarView && [self.textInputbar.toolbarView isKindOfClass:[BottomConversationView class]]) {
-        BottomConversationView *bottomConversationView = (BottomConversationView *)self.textInputbar.toolbarView;
-        [bottomConversationView updateToolbarHeight:hideKeyboard];
-    }
     
     switch (_selectedMode) {
         case ModeDefault: {
@@ -977,7 +989,7 @@ typedef enum {
     
     self.replyItem = nil;
     
-    if (![self isSilentModeEnable]) {
+    if ([self shouldPlaySound]) {
         [SoundEffect playSoundWithType:SoundEffectTypeSendMessage];
     }
     
@@ -1394,7 +1406,7 @@ typedef enum {
             break;
     }
     
-    if (playSound && ![self isSilentModeEnable]) {
+    if (playSound && [self shouldPlaySound]) {
         [SoundEffect playSoundWithType:SoundEffectTypeNewMessage];
     }
     
@@ -1480,7 +1492,7 @@ typedef enum {
                 case TLDescriptorTypeAudioDescriptor: {
                     TLAudioDescriptor *audioDescriptor = (TLAudioDescriptor *)descriptor;
                     if (audioDescriptor.isAvailable) {
-                        if (![self isSilentModeEnable]) {
+                        if ([self shouldPlaySound]) {
                             [SoundEffect playSoundWithType:SoundEffectTypeNewMessage];
                         }
                         [self addAudioDescriptor:audioDescriptor];
@@ -1808,7 +1820,7 @@ typedef enum {
             }
             
             if (updateType == TLConversationServiceUpdateTypePeerAnnotations && ![updatedItem isPeerItem]) {
-                if (![self isSilentModeEnable]) {
+                if ([self shouldPlaySound]) {
                     [SoundEffect playSoundWithType:SoundEffectTypeEmoji];
                 }
             }
@@ -2087,6 +2099,18 @@ typedef enum {
     return self.items.count;
 }
 
+- (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
+    DDLogVerbose(@"%@ tableView: %@ heightForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
+    
+    return CGFLOAT_MIN;
+}
+
+- (CGFloat)tableView:(UITableView *)tableView heightForFooterInSection:(NSInteger)section {
+    DDLogVerbose(@"%@ tableView: %@ heightForFooterInSection: %ld", LOG_TAG, tableView, (long)section);
+    
+    return CGFLOAT_MIN;
+}
+
 - (void)tableView:(UITableView *)tableView prefetchRowsAtIndexPaths:(NSArray<NSIndexPath *> *) indexPaths {
     DDLogVerbose(@"%@ tableView: %@ prefetchRowsAtIndexPaths: %@", LOG_TAG, tableView, indexPaths);
     
@@ -2290,6 +2314,37 @@ typedef enum {
             peerVideoItemCell.selectItemDelegate = self;
             peerVideoItemCell.reactionViewDelegate = self;
             return peerVideoItemCell;
+        }
+            
+        case ItemTypeMedias: {
+            MediasItem *mediasItem = (MediasItem *)item;
+            MediasItemCell *mediasItemCell = (MediasItemCell *)[self.tableView dequeueReusableCellWithIdentifier:MEDIAS_ITEM_CELL_IDENTIFIER forIndexPath:indexPath];
+            [mediasItemCell bindWithItem:mediasItem conversationViewController:self asyncManager:self.asyncLoaderManager];
+            mediasItemCell.transform = self.tableView.transform;
+            mediasItemCell.imageActionDelegate = self;
+            mediasItemCell.videoActionDelegate = self;
+            mediasItemCell.deleteActionDelegate = self;
+            mediasItemCell.menuActionDelegate = self;
+            mediasItemCell.replyItemDelegate = self;
+            mediasItemCell.selectItemDelegate = self;
+            mediasItemCell.reactionViewDelegate = self;
+            mediasItemCell.infoItemDelegate = self;
+            return mediasItemCell;
+        }
+            
+        case ItemTypePeerMedias: {
+            PeerMediasItem *peerMediasItem = (PeerMediasItem *)item;
+            PeerMediasItemCell *peerMediasItemCell = (PeerMediasItemCell *)[self.tableView dequeueReusableCellWithIdentifier:PEER_MEDIAS_ITEM_CELL_IDENTIFIER forIndexPath:indexPath];
+            [peerMediasItemCell bindWithItem:peerMediasItem conversationViewController:self asyncManager:self.asyncLoaderManager];
+            peerMediasItemCell.transform = self.tableView.transform;
+            peerMediasItemCell.imageActionDelegate = self;
+            peerMediasItemCell.videoActionDelegate = self;
+            peerMediasItemCell.deleteActionDelegate = self;
+            peerMediasItemCell.menuActionDelegate = self;
+            peerMediasItemCell.replyItemDelegate = self;
+            peerMediasItemCell.selectItemDelegate = self;
+            peerMediasItemCell.reactionViewDelegate = self;
+            return peerMediasItemCell;
         }
             
         case ItemTypeFile: {
@@ -2520,8 +2575,6 @@ typedef enum {
 - (void)scrollViewDidScroll:(UIScrollView *)scrollView {
     DDLogVerbose(@"%@ scrollViewDidScroll: %@", LOG_TAG, scrollView);
     
-    [super scrollViewDidScroll:scrollView];
-    
     if (self.selectItemMode || ![scrollView isEqual:self.tableView]) {
         return;
     }
@@ -2538,7 +2591,7 @@ typedef enum {
     }
 }
 
-#pragma mark - SLKTextViewController
+#pragma mark - Text input
 
 - (BOOL)forceTextInputbarAdjustmentForResponder:(UIResponder *)responder {
     DDLogVerbose(@"%@ forceTextInputbarAdjustmentForResponder: %@", LOG_TAG, responder);
@@ -2547,8 +2600,7 @@ typedef enum {
         return YES;
     }
     
-    // On iOS 9, returning YES helps keeping the input view visible when the keyboard if presented from another app when using multi-tasking on iPad.
-    return SLK_IS_IPAD;
+    return UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad;
 }
 
 - (void)didPressLeftButton:(UITapGestureRecognizer *)recognizer {
@@ -2584,7 +2636,7 @@ typedef enum {
         self.editMessageView.hidden = YES;
         [self.menuButtonView editMode:self.editingMessage];
         [self.sendButtonView editMode:self.editingMessage];
-        [self.textView slk_clearText:YES];
+        [self.textView clearTextAndUndo:YES];
         
         [self updateSendButton:NO];
     }
@@ -2661,14 +2713,12 @@ typedef enum {
         [self.menuButtonView editMode:self.editingMessage];
         [self.sendButtonView editMode:self.editingMessage];
         
-        if (self.shouldClearTextAtRightButtonPress) {
-            // Clears the text and the undo manager
-            [self.textView slk_clearText:YES];
-            
-            // Text is cleared, send a typing stop event.
-            if (self.typingTimer) {
-                [self typingFire:self.typingTimer];
-            }
+        // Clears the text and the undo manager
+        [self.textView clearTextAndUndo:YES];
+        
+        // Text is cleared, send a typing stop event.
+        if (self.typingTimer) {
+            [self typingFire:self.typingTimer];
         }
         
         [self saveDraft:@""];
@@ -2729,34 +2779,25 @@ typedef enum {
         if (window) {
             [window makeToast:message];
         }
-        
-        
-        // SCz 2018-06-22: we should display as title the message "Cannot send messages immediately:"
-        // but the current toast is looks weird with several lines.  For now, use a single line (which is also truncated).
-        // [self.view makeToast:message duration:5 position:[CSToastManager defaultPosition] title:TwinmeLocalizedString(@"conversation_view_cannot_send", nil) image:nil style:nil completion:nil];
     }
     
-    if (self.shouldClearTextAtRightButtonPress) {
-        // Clears the text and the undo manager
-        [self.textView slk_clearText:YES];
-        
-        // Text is cleared, send a typing stop event.
-        if (self.typingTimer) {
-            [self typingFire:self.typingTimer];
-        }
+    // Clears the text and the undo manager
+    [self.textView clearTextAndUndo:YES];
+    
+    // Text is cleared, send a typing stop event.
+    if (self.typingTimer) {
+        [self typingFire:self.typingTimer];
     }
     
     [self saveDraft:@""];
     [self.selectedMedias removeAllObjects];
     
     [self.selectedFiles removeAllObjects];
-    
-    [self.collectionView reloadData];
-    
+        
     [self updateSendButton:NO];
     [self closeMenu];
     
-    if (![self isSilentModeEnable]) {
+    if ([self shouldPlaySound]) {
         [SoundEffect playSoundWithType:SoundEffectTypeSendMessage];
     }
     
@@ -2768,25 +2809,19 @@ typedef enum {
     }
 }
 
-- (NSString *)keyForTextCaching {
-    NSString *key = [[NSBundle mainBundle] bundleIdentifier];
-    
-    if (self.contact) {
-        key = [key stringByAppendingString:self.contact.uuid.UUIDString];
-    }
-    
-    return key;
-}
+- (void)updateForKeyboardNotification:(NSNotification *)notification {
+    DDLogVerbose(@"%@ updateForKeyboardNotification: %@", LOG_TAG, notification);
 
-- (void)slk_willShowOrHideKeyboard:(NSNotification *)notification {
-    DDLogVerbose(@"%@ slk_willShowOrHideKeyboard: %@", LOG_TAG, notification);
-    
-    [super slk_willShowOrHideKeyboard:notification];
-    
     NSDictionary *info = [notification userInfo];
-    CGSize keyboardSize = [[info objectForKey:UIKeyboardFrameEndUserInfoKey] CGRectValue].size;
-    if (self.keyboardHeight != keyboardSize.height) {
-        self.keyboardHeight = keyboardSize.height;
+    CGRect keyboardFrame = [[info objectForKey:UIKeyboardFrameEndUserInfoKey] CGRectValue];
+    CGRect keyboardFrameInView = [self.view convertRect:keyboardFrame fromView:nil];
+    CGFloat keyboardOverlap = 0;
+    if (CGRectGetMaxY(keyboardFrameInView) >= CGRectGetMaxY(self.view.bounds)) {
+        keyboardOverlap = MAX(0, CGRectGetMaxY(self.view.bounds) - CGRectGetMinY(keyboardFrameInView));
+    }
+
+    if (self.keyboardHeight != keyboardOverlap) {
+        self.keyboardHeight = keyboardOverlap;
         dispatch_async(dispatch_get_main_queue(), ^{
             if (self.selectedMode == ModeAudioRecorder) {
                 [self setupRecordSoundView];
@@ -2794,51 +2829,51 @@ typedef enum {
         });
         [self.twinmeApplication setDefaultKeyboardHeight:self.keyboardHeight];
     }
-        
-    BOOL hideKeyboard = NO;
-    if (self.selectedMode == ModeDefault || self.selectedMode == ModeAudioRecorder) {
-        hideKeyboard = YES;
+
+    if (keyboardOverlap > 0) {
+        UIWindow *window = [self currentWindow];
+        self.textInputbarBottomConstraint.constant = keyboardOverlap - window.safeAreaInsets.bottom;
+    } else {
+        self.textInputbarBottomConstraint.constant = keyboardOverlap;
     }
-        
-    if (self.textInputbar.toolbarView && [self.textInputbar.toolbarView isKindOfClass:[BottomConversationView class]]) {
-        BottomConversationView *bottomConversationView = (BottomConversationView *)self.textInputbar.toolbarView;
-        [bottomConversationView updateToolbarHeight:hideKeyboard];
-    }
-    
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 0.01 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-        [self textDidUpdate:NO];
-        
+
+    NSTimeInterval duration = [[info objectForKey:UIKeyboardAnimationDurationUserInfoKey] doubleValue];
+
+    void (^animations)(void) = ^{
+        [self.view layoutIfNeeded];
+
         if (self.replyView) {
             CGRect replyViewFrame = self.replyView.frame;
             replyViewFrame.origin.y = self.textInputbar.frame.origin.y - self.replyView.frame.size.height;
             self.replyView.frame = replyViewFrame;
         }
-        
+
         if (self.voiceMessageRecorderView) {
             CGRect replyViewFrame = self.voiceMessageRecorderView.frame;
             replyViewFrame.origin.y = self.textInputbar.frame.origin.y;
             self.voiceMessageRecorderView.frame = replyViewFrame;
         }
-        
+
         if (!self.scrollIndicatorView.hidden) {
             [self updateScrollIndicator];
         }
-        
+
         self.zoomLevelViewBottomConstraint.constant = self.view.frame.size.height - self.textInputbar.frame.origin.y;
-        
+
         [self updateSendButton:YES];
-    });
+    };
+
+    if (duration > 0) {
+        [UIView animateWithDuration:duration delay:0 options:UIViewAnimationOptionBeginFromCurrentState animations:animations completion:nil];
+    } else {
+        animations();
+    }
 }
 
 - (void)keyboardWillChangeFrame:(NSNotification *)notification {
     DDLogVerbose(@"%@ keyboardWillChangeFrame: %@", LOG_TAG, notification);
-    
-    NSDictionary *info = [notification userInfo];
-    CGSize keyboardSize = [[info objectForKey:UIKeyboardFrameEndUserInfoKey] CGRectValue].size;
-    if (self.keyboardHeight != keyboardSize.height) {
-        self.keyboardHeight = keyboardSize.height;
-        [self.twinmeApplication setDefaultKeyboardHeight:self.keyboardHeight];
-    }
+
+    [self updateForKeyboardNotification:notification];
 }
 
 - (void)applicationDidEnterBackground:(NSNotification *)notification {
@@ -2855,11 +2890,12 @@ typedef enum {
 
 - (void)didPasteMediaContent:(NSDictionary *)userInfo {
     DDLogVerbose(@"%@ didPasteMediaContent: %@", LOG_TAG, userInfo);
-    
-    NSMutableArray *pasteMedia = [[NSMutableArray alloc]init];
-    if ([[UIPasteboard generalPasteboard]hasImages] && [[UIPasteboard generalPasteboard]images].count > 1) {
-        NSArray *images = [[UIPasteboard generalPasteboard]images];
         
+    NSMutableArray *pasteMedia = [[NSMutableArray alloc]init];
+    if (![userInfo objectForKey:ConversationTextViewPastedItemData] &&
+        [[UIPasteboard generalPasteboard] hasImages] && [[UIPasteboard generalPasteboard] images].count > 1) {
+        NSArray *images = [[UIPasteboard generalPasteboard]images];
+
         for (UIImage *image in images) {
             
             NSData *data = UIImageJPEGRepresentation(image, 1.0);
@@ -2873,33 +2909,51 @@ typedef enum {
             [pasteMedia addObject:previewMedia];
         }
     } else {
-        NSData *data = [userInfo objectForKey:SLKTextViewPastedItemData];
-        SLKPastableMediaType type = [[userInfo objectForKey:SLKTextViewPastedItemMediaType] intValue];
+        NSData *data = [userInfo objectForKey:ConversationTextViewPastedItemData];
+        ConversationPastableMediaType type = [[userInfo objectForKey:ConversationTextViewPastedItemMediaType] unsignedIntegerValue];
         
         NSString *extension = @".jpg";
         BOOL isVideo = NO;
-        if (type == SLKPastableMediaTypePNG) {
+        if (type == ConversationPastableMediaTypePNG) {
             extension = @".png";
-        } else if (type == SLKPastableMediaTypeTIFF) {
+        } else if (type == ConversationPastableMediaTypeTIFF) {
             extension = @".tiff";
-        } else if (type == SLKPastableMediaTypeGIF) {
+        } else if (type == ConversationPastableMediaTypeGIF) {
             extension = @".gif";
-        } else if (type == SLKPastableMediaTypeMOV) {
+        } else if (type == ConversationPastableMediaTypeMOV) {
             extension = @".mov";
             isVideo = YES;
         }
         
         NSString *fileName = [NSString stringWithFormat:@"%@_%@", [[NSProcessInfo processInfo] globallyUniqueString], extension];
         NSURL *url = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:fileName]];
-        [data writeToURL:url options:NSDataWritingAtomic error:nil];
+        BOOL success = [data writeToURL:url options:NSDataWritingAtomic error:nil];
         
-        UIPreviewMedia *previewMedia = [[UIPreviewMedia alloc]initWithUrl:url path:url.path size:CGSizeZero isVideo:isVideo];
-        [pasteMedia addObject:previewMedia];
+        if (!success) {
+            return;
+        }
+        
+        BOOL sendMediaAutomatically = NO;
+        if ([userInfo objectForKey:ConversationTextViewPastedItemSendAutomatically]) {
+            sendMediaAutomatically = [[userInfo objectForKey:ConversationTextViewPastedItemSendAutomatically] boolValue];
+        }
+        
+        if (sendMediaAutomatically) {
+            if (isVideo) {
+                [self sendVideo:url.path allowCopyFile:[self.twinmeApplication allowCopyFile]];
+            } else {
+                [self sendImage:url.path allowCopyFile:[self.twinmeApplication allowCopyFile]];
+            }
+            return;
+        } else {
+            UIPreviewMedia *previewMedia = [[UIPreviewMedia alloc]initWithUrl:url path:url.path size:CGSizeZero isVideo:isVideo];
+            [pasteMedia addObject:previewMedia];
+        }
     }
     
     [self dismissKeyboard:NO];
     [self setSelectedMode:ModeDefault];
-        
+    
     PreviewFilesViewController *previewFilesViewController = (PreviewFilesViewController *)[self.storyboard instantiateViewControllerWithIdentifier:@"PreviewFilesViewController"];
     previewFilesViewController.previewViewDelegate = self;
 
@@ -2928,11 +2982,65 @@ typedef enum {
 
 - (void)textViewDidChange:(UITextView *)textView {
     DDLogVerbose(@"%@ textViewDidChange", LOG_TAG);
-    
-    [self updateSendButton:NO];
+
+    if (@available(iOS 18.0, *)) {
+        // search imageGlyph in textView
+        NSAttributedString *attributedText = textView.attributedText;
+        __block NSRange glyphRange = NSMakeRange(0, 0);
+        __block NSAdaptiveImageGlyph *glyph = nil;
+        [attributedText enumerateAttribute:NSAdaptiveImageGlyphAttributeName
+                                   inRange:NSMakeRange(0, attributedText.length)
+                                   options:0
+                                usingBlock:^(id value, NSRange range, BOOL *stop) {
+            
+            if ([value isKindOfClass:[NSAdaptiveImageGlyph class]]) {
+                glyph = value;
+                glyphRange = range;
+                *stop = YES;
+            }
+        }];
+
+        if (glyph) {
+            UIImage *image = [UIImage imageWithData:glyph.imageContent];
+            NSData *imageData = image ? UIImagePNGRepresentation(image) : nil;
+            if (imageData) {
+                // remove glyph in textView
+                NSMutableAttributedString *remainingText = [attributedText mutableCopy];
+                [remainingText deleteCharactersInRange:glyphRange];
+                NSRange selectedRange = textView.selectedRange;
+                textView.attributedText = remainingText;
+                if (selectedRange.location >= NSMaxRange(glyphRange)) {
+                    selectedRange.location -= glyphRange.length;
+                } else if (selectedRange.location >= glyphRange.location) {
+                    selectedRange.location = glyphRange.location;
+                }
+                textView.selectedRange = selectedRange;
+                [self updateSendButton:NO];
+
+                // send image
+                [self didPasteMediaContent:@{
+                    ConversationTextViewPastedItemMediaType: @(ConversationPastableMediaTypePNG),
+                    ConversationTextViewPastedItemData: imageData,
+                    ConversationTextViewPastedItemSendAutomatically: @(YES)
+                }];
+            }
+            return;
+        }
+    }
     
     int64_t now = [[NSDate date] timeIntervalSince1970];
     NSString *text = self.textView.text;
+    
+    // To the Emoji conversion but change the textView only if some conversion was made
+    // otherwise it breaks entering text with pinyin keyboards.
+    NSString *convertedText = [NSString convertEmoji:text];
+    if (![text isEqual:convertedText]) {
+        self.textView.text = convertedText;
+        text = convertedText;
+    }
+    
+    [self updateSendButton:NO];
+    
     if (![text isEqualToString:@""] && (!self.isTyping || self.typingSendTime + TYPING_RESEND_DELAY < now)) {
         self.isTyping = YES;
         self.typingSendTime = now;
@@ -2947,14 +3055,7 @@ typedef enum {
             self.typingTimer = nil;
         }
     }
-    
-    // To the Emoji conversion but change the textView only if some conversion was made
-    // otherwise it breaks entering text with pinyin keyboards.
-    NSString *convertedText = [NSString convertEmoji:text];
-    if (![text isEqual:convertedText]) {
-        self.textView.text = convertedText;
-    }
-    
+
     if (![text isEqualToString:@""] && self.isTyping) {
         if (self.typingTimer) {
             [self.typingTimer invalidate];
@@ -2982,7 +3083,7 @@ typedef enum {
             [self.sendButtonView setEnabled:NO];
         } else {
             [self.sendButtonView setEnabled:YES];
-            self.textViewRightView.hidden = YES;
+            self.rightActionView.hidden = YES;
         }
     }
     
@@ -2994,7 +3095,7 @@ typedef enum {
         }
     });
     
-    return [super textView:textView shouldChangeTextInRange:range replacementText:text];
+    return YES;
 }
 
 #pragma mark - Keyboard notifications
@@ -3016,10 +3117,23 @@ typedef enum {
     DDLogVerbose(@"%@ didSelectLinkWithInvitationURL: %@", LOG_TAG, notification);
     
     NSURL *url = (NSURL *)notification.object;
+   
+    [self.conversationService parseUriWithUri:url withBlock:^(TLBaseServiceErrorCode errorCode, TLTwincodeURI *uri) {
+        if (errorCode != TLBaseServiceErrorCodeSuccess) {
+            return;
+        }
+        [self didCaptureUrl:url twincodeUri:uri];
+    }];
+}
+
+- (void)didCaptureUrl:(nonnull NSURL *)url twincodeUri:(nonnull TLTwincodeURI *)twincodeUri {
+    DDLogVerbose(@"%@ didCaptureUrl: %@ twincodeUri: %@", LOG_TAG, url, twincodeUri);
     
-    AcceptInvitationViewController *acceptInvitationViewController = (AcceptInvitationViewController *)[self.storyboard instantiateViewControllerWithIdentifier:@"AcceptInvitationViewController"];
-    [acceptInvitationViewController initWithProfile:nil url:url descriptorId:nil originatorId:nil isGroup:NO notification:nil popToRootViewController:NO];
-    [acceptInvitationViewController showInView:self.navigationController.view];
+    if (twincodeUri.kind == TLTwincodeURIKindInvitation) {
+        AcceptInvitationViewController *acceptInvitationViewController = (AcceptInvitationViewController *)[self.storyboard instantiateViewControllerWithIdentifier:@"AcceptInvitationViewController"];
+        [acceptInvitationViewController initWithProfile:nil url:url descriptorId:nil originatorId:nil isGroup:NO notification:nil popToRootViewController:NO];
+        [acceptInvitationViewController showInView:self.navigationController.view];
+    }
 }
 
 #pragma mark - Toolbar
@@ -3039,7 +3153,7 @@ typedef enum {
         }
     }
     
-    return [super gestureRecognizerShouldBegin:gestureRecognizer];
+    return YES;
 }
 
 #pragma mark - Async Loader
@@ -3071,7 +3185,9 @@ typedef enum {
                     case ItemTypeImage:
                     case ItemTypePeerImage:
                     case ItemTypeVideo:
-                    case ItemTypePeerVideo: {
+                    case ItemTypePeerVideo:
+                    case ItemTypeMedias:
+                    case ItemTypePeerMedias: {
                         [itemCell bindWithItem:item conversationViewController:self asyncManager:self.asyncLoaderManager];
                         break;
                     }
@@ -3279,7 +3395,7 @@ typedef enum {
     DDLogVerbose(@"%@ setupRecordSoundView", LOG_TAG);
     
     if (!self.voiceMessageRecorderView) {
-        self.voiceMessageRecorderView = [[VoiceMessageRecorderView alloc] initWithFrame:CGRectMake(0, self.textInputbar.frame.origin.y, self.view.bounds.size.width, self.textInputbar.toolbarView.frame.size.height) conversationViewController:self];
+        self.voiceMessageRecorderView = [[VoiceMessageRecorderView alloc] initWithFrame:CGRectMake(0, self.textInputbar.frame.origin.y, self.view.bounds.size.width, self.sendButtonView.frame.size.height) conversationViewController:self];
         [self.view addSubview:self.voiceMessageRecorderView];
         
         CGFloat height = Design.FONT_REGULAR32.lineHeight + (DESIGN_HEIGHT_INSET * Design.HEIGHT_RATIO * 2);
@@ -3289,7 +3405,6 @@ typedef enum {
     
     CGRect voiceRecorderViewFrame = self.voiceMessageRecorderView.frame;
     voiceRecorderViewFrame.origin.y = self.textInputbar.frame.origin.y;
-    voiceRecorderViewFrame.size.height = self.textInputbar.toolbarView.frame.origin.y;
     self.voiceMessageRecorderView.frame = voiceRecorderViewFrame;
     
     [self.view bringSubviewToFront:self.voiceMessageRecorderView];
@@ -3341,27 +3456,6 @@ typedef enum {
     }
 }
 
-- (void)setupTextRightView {
-    DDLogVerbose(@"%@ setupTextRightView", LOG_TAG);
-    
-    if (!self.textViewRightView) {
-        CGFloat minHeight = (Design.FONT_REGULAR32.lineHeight + (DESIGN_HEIGHT_INSET * Design.HEIGHT_RATIO * 2));
-        
-        self.textViewRightView = [[TextViewRightView alloc]initWithFrame:CGRectMake(0, 0, minHeight * 2, minHeight)];
-        [self.textView addSubview:self.textViewRightView];
-        
-        UITapGestureRecognizer *cameraTapGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(didPressCameraButton:)];
-        [self.textViewRightView.cameraView addGestureRecognizer:cameraTapGestureRecognizer];
-        self.textViewRightView.cameraView.accessibilityLabel = TwinmeLocalizedString(@"application_camera", nil);
-        
-        UITapGestureRecognizer *microTapGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(didPressRecordButton:)];
-        [self.textViewRightView.microView addGestureRecognizer:microTapGestureRecognizer];
-        self.textViewRightView.microView.accessibilityLabel = TwinmeLocalizedString(@"conversation_view_audio_message", nil);
-        
-        [self updateSendButton:NO];
-    }
-}
-
 - (void)setupTitleView {
     DDLogVerbose(@"%@ setupTitleView", LOG_TAG);
     
@@ -3382,7 +3476,6 @@ typedef enum {
         
         self.titleLabel.textAlignment = NSTextAlignmentNatural;
         self.titleLabel.font = Design.FONT_BOLD34;
-        self.titleLabel.textColor = [UIColor whiteColor];
         self.titleLabel.text = self.contactName;
         self.titleLabel.clipsToBounds = YES;
         self.titleLabel.numberOfLines = 1;
@@ -3392,9 +3485,16 @@ typedef enum {
         self.subTitleLabel.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
         self.subTitleLabel.textAlignment = NSTextAlignmentNatural;
         self.subTitleLabel.font = Design.FONT_REGULAR24;
-        self.subTitleLabel.textColor = [UIColor whiteColor];
         self.subTitleLabel.clipsToBounds = YES;
         self.subTitleLabel.numberOfLines = 1;
+        
+        if (@available(iOS 26.0, *)) {
+            self.titleLabel.textColor = Design.BLACK_COLOR;
+            self.subTitleLabel.textColor = Design.BLACK_COLOR;
+        } else {
+            self.titleLabel.textColor = [UIColor whiteColor];
+            self.subTitleLabel.textColor = [UIColor whiteColor];
+        }
         
         self.avatarView = [[UIImageView alloc] initWithImage:self.contactAvatar];
         self.avatarView.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
@@ -3439,8 +3539,6 @@ typedef enum {
         }
         
         self.cancelBarButtonItem = [[UIBarButtonItem alloc]initWithTitle:TwinmeLocalizedString(@"application_cancel", nil) style:UIBarButtonItemStylePlain target:self action:@selector(handleCancelSelectModeTapGesture:)];
-        [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
-        [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor colorWithWhite:1.0 alpha:0.5]} forState:UIControlStateDisabled];
         
         self.audioCallBarButtonItem = [[UIBarButtonItem alloc]initWithImage:[UIImage imageNamed:@"AudioCallIcon"] style:UIBarButtonItemStylePlain target:self action:@selector(handleAudioTapGesture:)];
         self.audioCallBarButtonItem.accessibilityLabel = TwinmeLocalizedString(@"conversation_view_audio_call", nil);
@@ -3505,7 +3603,7 @@ typedef enum {
             });
         }
         
-        if (![self isSilentModeEnable]) {
+        if ([self shouldPlaySound]) {
             [SoundEffect playSoundWithType:SoundEffectTypeDeleteMessage];
         }
         
@@ -3885,9 +3983,12 @@ typedef enum {
     }
     
     if (itemIndex != -1) {
-        [self setSelectedMode:ModeDefault];
+        if (self.selectedMode == ModeAudioRecorder) {
+            [self.voiceMessageRecorderView pauseRecording];
+        } else {
+            [self setSelectedMode:ModeDefault];
+        }
         
-        self.scrollView.scrollEnabled = NO;
         self.tableView.scrollEnabled = NO;
         self.tableView.backgroundColor = Design.BACKGROUND_COLOR_WHITE_OPACITY85;
         
@@ -3919,6 +4020,11 @@ typedef enum {
             case ItemTypePeerVideo:
                 menuType = MenuTypeVideo;
                 addReaction = YES;
+                break;
+            case ItemTypeMedias:
+            case ItemTypePeerMedias:
+                menuType = MenuTypeMedias;
+                addReaction = NO;
                 break;
             case ItemTypeFile:
             case ItemTypePeerFile:
@@ -3963,9 +4069,39 @@ typedef enum {
         [self.view bringSubviewToFront:self.menuItemView];
         
         if (addReaction) {
-            [self.menuReactionView openMenu:self.selectedItem.isPeerItem displayAvatar:[self displayPeerItemAvatar]];
-            self.menuReactionView.hidden = NO;
-            [self.view bringSubviewToFront:self.menuReactionView];
+            if (self.selectedItem.likeDescriptorAnnotations.count > 0) {
+                TLDescriptorId *descriptorId = self.selectedItem.descriptorId;
+                NSUUID *twincodeOutboundId = self.contact.twincodeOutboundId;
+                if (twincodeOutboundId) {
+                    [self.conversationService listAnnotationsWithDescriptorId:descriptorId
+                                                                    withBlock:^(NSDictionary<NSUUID *, NSArray<TLDescriptorAnnotationPair *> *> *annotations) {
+                        
+                        NSInteger reactionType = -1;
+                        for (TLDescriptorAnnotationPair *pair in annotations[twincodeOutboundId]) {
+                            if (pair.annotation.type == TLDescriptorAnnotationTypeLike) {
+                                reactionType = (NSInteger)pair.annotation.value;
+                                break;
+                            }
+                        }
+                        
+                        dispatch_async(dispatch_get_main_queue(), ^{
+                            if (self.menuOpen && [self.selectedItem.descriptorId isEqual:descriptorId]) {
+                                [self.menuReactionView openMenu:self.selectedItem.isPeerItem displayAvatar:[self displayPeerItemAvatar] reactionType:reactionType];
+                                self.menuReactionView.hidden = NO;
+                                [self.view bringSubviewToFront:self.menuReactionView ];
+                            }
+                        });
+                    }];
+                } else {
+                    [self.menuReactionView openMenu:self.selectedItem.isPeerItem displayAvatar:[self displayPeerItemAvatar] reactionType:-1];
+                    self.menuReactionView.hidden = NO;
+                    [self.view bringSubviewToFront:self.menuReactionView];
+                }
+            } else {
+                [self.menuReactionView openMenu:self.selectedItem.isPeerItem displayAvatar:[self displayPeerItemAvatar] reactionType:-1];
+                self.menuReactionView.hidden = NO;
+                [self.view bringSubviewToFront:self.menuReactionView];
+            }
         }
         
         self.navigationBarOverlayView.hidden = NO;
@@ -4037,7 +4173,9 @@ typedef enum {
                     case ItemTypeImage:
                     case ItemTypePeerImage:
                     case ItemTypeVideo:
-                    case ItemTypePeerVideo: {
+                    case ItemTypePeerVideo:
+                    case ItemTypeMedias:
+                    case ItemTypePeerMedias:{
                         [itemCell bindWithItem:itemCell.item conversationViewController:self asyncManager:self.asyncLoaderManager];
                         break;
                     }
@@ -4087,7 +4225,9 @@ typedef enum {
                     case ItemTypeImage:
                     case ItemTypePeerImage:
                     case ItemTypeVideo:
-                    case ItemTypePeerVideo: {
+                    case ItemTypePeerVideo:
+                    case ItemTypeMedias:
+                    case ItemTypePeerMedias: {
                         [itemCell bindWithItem:itemCell.item conversationViewController:self asyncManager:self.asyncLoaderManager];
                         break;
                     }
@@ -4099,7 +4239,6 @@ typedef enum {
             }
         }
         
-        self.scrollView.scrollEnabled = YES;
         self.tableView.scrollEnabled = YES;
     }
 }
@@ -4292,9 +4431,26 @@ typedef enum {
     
     if (self.selectedItem) {
         if (self.selectedItem.isPeerItem) {
-            [self.conversationService deleteDescriptorWithDescriptorId:self.selectedItem.descriptorId];
+            if (self.selectedItem.type == ItemTypePeerMedias) {
+                PeerMediasItem *peerMediasItems = (PeerMediasItem *)self.selectedItem;
+                NSArray *itemsToDelete = peerMediasItems.items;
+                
+                for (Item *item in itemsToDelete) {
+                    [self.conversationService deleteDescriptorWithDescriptorId:item.descriptorId];
+                }
+            } else {
+                [self.conversationService deleteDescriptorWithDescriptorId:self.selectedItem.descriptorId];
+            }
         } else {
-            [self.conversationService markDescriptorDeletedWithDescriptorId:self.selectedItem.descriptorId];
+            if (self.selectedItem.type == ItemTypeMedias) {
+                MediasItem *mediasItems = (MediasItem *)self.selectedItem;
+                NSArray *itemsToDelete = mediasItems.items;
+                for (Item *item in itemsToDelete) {
+                    [self.conversationService markDescriptorDeletedWithDescriptorId:item.descriptorId];
+                }
+            } else {
+                [self.conversationService markDescriptorDeletedWithDescriptorId:self.selectedItem.descriptorId];
+            }
         }
         [self closeMenu];
     }
@@ -4304,9 +4460,25 @@ typedef enum {
     DDLogVerbose(@"%@ infoItemClick", LOG_TAG);
     
     if (self.selectedItem) {
+        
+        Item *infoItem;
+        if (self.selectedItem.type == ItemTypeMedias) {
+            MediasItem *mediasItem = (MediasItem *)self.selectedItem;
+            infoItem = [mediasItem.items firstObject];
+        } else if (self.selectedItem.type == ItemTypePeerMedias) {
+            PeerMediasItem *peerMediasItem = (PeerMediasItem *)self.selectedItem;
+            infoItem = [peerMediasItem.items firstObject];
+        } else {
+            infoItem = self.selectedItem;
+        }
+        
+        if (!infoItem) {
+            return;
+        }
+        
         InfoItemViewController *infoItemViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"InfoItemViewController"];
         infoItemViewController.conversationViewController = self;
-        [infoItemViewController initWithContact:self.contact andItem:self.selectedItem groupMembers:self.groupMembers];
+        [infoItemViewController initWithContact:self.contact andItem:infoItem groupMembers:self.groupMembers];
         [self.navigationController pushViewController:infoItemViewController animated:YES];
     }
 }
@@ -4388,7 +4560,7 @@ typedef enum {
             self.editMessageView.hidden = YES;
             [self.menuButtonView editMode:self.editingMessage];
             [self.sendButtonView editMode:self.editingMessage];
-            [self.textView slk_clearText:YES];
+            [self.textView clearTextAndUndo:YES];
             [self updateSendButton:NO];
         }
         
@@ -4452,7 +4624,9 @@ typedef enum {
             case ItemTypeImage:
             case ItemTypePeerImage:
             case ItemTypeVideo:
-            case ItemTypePeerVideo: {
+            case ItemTypePeerVideo:
+            case ItemTypeMedias:
+            case ItemTypePeerMedias: {
                 [self saveMediaInGalleryWithPermissionCheck];
                 break;
             }
@@ -4588,8 +4762,6 @@ typedef enum {
     }
     
     [self setSelectedMode:ModeDefault];
-    self.textInputBarHeight = self.textInputbar.frame.size.height;
-    [self setTextInputbarHidden:YES animated:NO height:self.itemSelectedActionViewHeightConstraint.constant];
     self.sendButtonView.hidden = YES;
     self.menuButtonView.hidden = YES;
     self.scrollIndicatorView.hidden = YES;
@@ -4658,7 +4830,8 @@ typedef enum {
     DDLogVerbose(@"%@ selectReaction: %@", LOG_TAG, uiReaction);
     
     if (self.selectedItem) {
-        [self.conversationService toggleAnnotationWithDescriptorId:self.selectedItem.descriptorId type:TLDescriptorAnnotationTypeLike value:uiReaction.reactionType];
+        [self.conversationService toggleAnnotationWithDescriptorId:self.selectedItem.descriptorId type:TLDescriptorAnnotationTypeLike value:(int)uiReaction.reactionType];
+        [self.twinmeApplication updateReactionOrder:uiReaction.reactionType];
     }
     
     [self closeMenu];
@@ -4670,6 +4843,7 @@ typedef enum {
     DDLogVerbose(@"%@ sendMediaCaption:%@ allowCopyText: %@", LOG_TAG, text, allowCopyText ? @"YES":@"NO");
     
     if (text && ![text isEqualToString:@""]) {
+        [self.textView clearTextAndUndo:YES];
         [self saveDraft:@""];
         [self.conversationService pushMessage:text copyAllowed:allowCopyText expiredTimeout:0 sendTo:nil replyTo:nil];
     }
@@ -5246,8 +5420,21 @@ typedef enum {
 - (void)initViews {
     DDLogVerbose(@"%@ initViews", LOG_TAG);
     
-    self.navigationItem.title = @"";
-    self.view.backgroundColor = Design.WHITE_COLOR;
+    self.view.backgroundColor = Design.CONVERSATION_BACKGROUND_COLOR;
+    
+    [self setNavigationTitle:@""];
+
+    UITapGestureRecognizer *tapGesture = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleViewTapGesture:)];
+    tapGesture.cancelsTouchesInView = NO;
+    tapGesture.delegate = self;
+    [self.tableView addGestureRecognizer:tapGesture];
+    
+    self.safeAreaView.backgroundColor =  Design.WHITE_COLOR;
+    self.headerView.backgroundColor = Design.WHITE_COLOR;
+
+    if (!self.headerView) {
+        self.headerView = self.safeAreaView;
+    }
     
     self.smallRadius = DESIGN_SMALL_ROUND_CORNER_RADIUS * Design.HEIGHT_RATIO;
     self.largeRadius = DESIGN_LARGE_ROUND_CORNER_RADIUS * Design.HEIGHT_RATIO;
@@ -5308,56 +5495,76 @@ typedef enum {
         self.itemSelectedActionViewHeightConstraint.constant += self.view.safeAreaInsets.bottom;
     }
     
-    
     self.itemSelectedActionContainerView.backgroundColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
     self.itemSelectedActionContainerView.hidden = YES;
     
     [self.view bringSubviewToFront:self.itemSelectedActionContainerView];
+
+    self.sendButtonViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.sendButtonViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
+    self.sendButtonViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
     
-    [self.textView setDynamicTypeEnabled:NO];
-    
-    if (@available(iOS 18.0, *)) {
-        self.textView.supportsAdaptiveImageGlyph = NO;
-    }
-    
+    self.menuButtonViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.menuButtonViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
+
+    self.rightActionViewWidthConstraint.constant *= Design.WIDTH_RATIO;
+    self.rightActionViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.cameraImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.microImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+
+    self.textViewContainerMaxHeightConstant = self.textViewContainerHeightConstraint.constant;
+    self.textInputbarHeightOffset = self.textViewContainerHeightConstraint.constant - self.textInputbarHeightConstraint.constant;
+
     self.textView.font = Design.FONT_REGULAR32;
-    self.textView.placeholder = TwinmeLocalizedString(@"conversation_view_message", nil);
     [self.textView setText:[self getDraft]];
     self.textView.backgroundColor = Design.TEXTFIELD_CONVERSATION_BACKGROUND_COLOR;
     self.textView.textContainerInset = UIEdgeInsetsMake(DESIGN_HEIGHT_INSET * Design.HEIGHT_RATIO, DESIGN_WIDTH_INSET * Design.WIDTH_RATIO, DESIGN_HEIGHT_INSET * Design.HEIGHT_RATIO, DESIGN_WIDTH_INSET * Design.WIDTH_RATIO);
     
     self.textView.layer.borderColor = [UIColor clearColor].CGColor;
     self.textView.keyboardType = UIKeyboardTypeDefault;
-    self.textView.pastableMediaTypes = SLKPastableMediaTypeAll;
-    [self.textView registerMarkdownFormattingSymbol:@"*" withTitle:TwinmeLocalizedString(@"conversation_view_format_menu_bold", nil)];
-    [self.textView registerMarkdownFormattingSymbol:@"_" withTitle:TwinmeLocalizedString(@"conversation_view_format_menu_italic", nil)];
-    [self.textView registerMarkdownFormattingSymbol:@"~" withTitle:TwinmeLocalizedString(@"conversation_view_format_menu_strikethrough", nil)];
-    
+    self.textView.pastableMediaTypes = ConversationPastableMediaTypeAll;
     self.textView.layer.cornerRadius = (Design.FONT_REGULAR32.lineHeight + (DESIGN_HEIGHT_INSET * Design.HEIGHT_RATIO * 2)) * 0.5;
     self.textView.clipsToBounds = YES;
-        
-    self.bounces = YES;
-    self.keyboardPanningEnabled = YES;
-    self.shouldScrollToBottomAfterKeyboardShows = NO;
-    self.inverted = YES;
+    self.textView.delegate = self;
+    self.textView.conversationPasteDelegate = self;
+    
+    if (@available(iOS 18.0, *)) {
+        self.textView.supportsAdaptiveImageGlyph = YES;
+    }
+    
+    [self updateTextInputbarHeight];
+    
     UIView * headerSpace = [[UIView alloc] initWithFrame:self.headerView.frame];
     self.tableView.tableFooterView = headerSpace;
-    self.typingIndicatorView.canResignByTouch = YES;
     self.tableView.tableFooterView.backgroundColor = Design.WHITE_COLOR;
     self.tableView.tableHeaderView.backgroundColor = Design.WHITE_COLOR;
     
     self.tableView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
-    
-    self.tableView.backgroundColor = Design.WHITE_COLOR;
+
+    if (@available(iOS 26.0, *)) {
+        //FT : Hide this view, because otherwise it causes blurring across the entire tableView.
+        // This bug is due to the transform call to reverse the elements of the tableView.
+        self.tableView.topEdgeEffect.hidden = YES;
+    }
+
+    self.tableView.backgroundColor = Design.CONVERSATION_BACKGROUND_COLOR;
     self.tableView.rowHeight = UITableViewAutomaticDimension;
     self.tableView.estimatedRowHeight = 48;
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
+    self.tableView.translatesAutoresizingMaskIntoConstraints = NO;
+    self.tableView.dataSource = self;
+    self.tableView.delegate = self;
+    self.tableView.transform = CGAffineTransformMakeScale(1, -1);
+    self.tableView.alwaysBounceVertical = YES;
+    
     [self.tableView registerNib:[UINib nibWithNibName:@"MessageItemCell" bundle:nil] forCellReuseIdentifier:MESSAGE_ITEM_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"PeerMessageItemCell" bundle:nil] forCellReuseIdentifier:PEER_MESSAGE_ITEM_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"LinkItemCell" bundle:nil] forCellReuseIdentifier:LINK_ITEM_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"PeerLinkItemCell" bundle:nil] forCellReuseIdentifier:PEER_LINK_ITEM_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"ImageItemCell" bundle:nil] forCellReuseIdentifier:IMAGE_ITEM_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"PeerImageItemCell" bundle:nil] forCellReuseIdentifier:PEER_IMAGE_ITEM_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"MediasItemCell" bundle:nil] forCellReuseIdentifier:MEDIAS_ITEM_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"PeerMediasItemCell" bundle:nil] forCellReuseIdentifier:PEER_MEDIAS_ITEM_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"AudioItemCell" bundle:nil] forCellReuseIdentifier:AUDIO_ITEM_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"PeerAudioItemCell" bundle:nil] forCellReuseIdentifier:PEER_AUDIO_ITEM_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"TimeItemCell" bundle:nil] forCellReuseIdentifier:TIME_ITEM_CELL_IDENTIFIER];
@@ -5379,12 +5586,16 @@ typedef enum {
     [self.tableView registerNib:[UINib nibWithNibName:@"ClearItemCell" bundle:nil] forCellReuseIdentifier:CLEAR_ITEM_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"PeerClearItemCell" bundle:nil] forCellReuseIdentifier:PEER_CLEAR_ITEM_CELL_IDENTIFIER];
     
-    UITapGestureRecognizer *tapTableViewGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(closeMenu)];
-    [self.tableView addGestureRecognizer:tapTableViewGestureRecognizer];
-    
     self.tableView.prefetchDataSource = self;
     
-    self.sendButtonView = (SendButtonView *)self.textInputbar.sendButtonView;
+    UITapGestureRecognizer *cameraTapGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(didPressCameraButton:)];
+    [self.cameraView addGestureRecognizer:cameraTapGestureRecognizer];
+    self.cameraView.accessibilityLabel = TwinmeLocalizedString(@"application_camera", nil);
+    
+    UITapGestureRecognizer *microTapGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(didPressRecordButton:)];
+    [self.microView addGestureRecognizer:microTapGestureRecognizer];
+    self.microView.accessibilityLabel = TwinmeLocalizedString(@"conversation_view_record_title", nil);
+    
     self.sendButtonView.isAccessibilityElement = YES;
     UITapGestureRecognizer *sendTapGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(didPressRightButton)];
     [self.sendButtonView.sendView addGestureRecognizer:sendTapGestureRecognizer];
@@ -5398,7 +5609,6 @@ typedef enum {
     UILongPressGestureRecognizer *longPressSendButtonViewGestureRecognizer = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(handleSendButtonViewLongPress:)];
     [self.sendButtonView.sendView addGestureRecognizer:longPressSendButtonViewGestureRecognizer];
     
-    self.menuButtonView = (MenuConversationButtonView *)self.textInputbar.recordButtonView;
     self.menuButtonView.isAccessibilityElement = YES;
     UITapGestureRecognizer *menuTapGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(didPressLeftButton:)];
     [self.menuButtonView.menuView addGestureRecognizer:menuTapGestureRecognizer];
@@ -5437,9 +5647,8 @@ typedef enum {
     self.minScaleFont = self.minSizeFont / initialFont.pointSize;
     self.maxScaleFont = self.maxSizeFont / initialFont.pointSize;
     
-    [self.textInputbar setBackgroundColor:Design.WHITE_COLOR];
-    [self.textInputbar setContentInset:UIEdgeInsetsMake(5, 8, 5, 0)];
-        
+    [self.textInputbar setBackgroundColor:Design.CONVERSATION_BACKGROUND_COLOR];
+
     self.overlayView = [[UIView alloc]initWithFrame:CGRectMake(0, 0, Design.DISPLAY_WIDTH, Design.DISPLAY_HEIGHT)];
     self.overlayView.backgroundColor = Design.OVERLAY_COLOR;
     self.overlayView.hidden = YES;
@@ -5542,11 +5751,31 @@ typedef enum {
     }
 }
 
+- (void)dismissKeyboard:(BOOL)animated {
+    DDLogVerbose(@"%@ dismissKeyboard: %@", LOG_TAG, animated ? @"YES" : @"NO");
+
+    [self.textView resignFirstResponder];
+}
+
 - (void)handleBackTapGesture:(UITapGestureRecognizer *)sender {
     DDLogVerbose(@"%@ handleBackTapGesture: %@", LOG_TAG, sender);
     
     if (sender.state == UIGestureRecognizerStateEnded) {
         [self finish];
+    }
+}
+
+- (void)handleViewTapGesture:(UITapGestureRecognizer *)sender {
+    DDLogVerbose(@"%@ handleViewTapGesture: %@", LOG_TAG, sender);
+    
+    if (sender.state == UIGestureRecognizerStateEnded) {
+        [self closeMenu];
+        if (self.selectedMode == ModeAudioRecorder) {
+            [self.voiceMessageRecorderView pauseRecording];
+        } else {
+            [self setSelectedMode:ModeDefault];
+        }
+        [self dismissKeyboard:YES];
     }
 }
 
@@ -5577,7 +5806,6 @@ typedef enum {
     self.selectItemMode = NO;
     self.itemSelectedActionContainerView.hidden = YES;
     self.navigationItem.rightBarButtonItems = [NSArray arrayWithObjects:self.videoCallBarButtonItem, self.audioCallBarButtonItem, nil];
-    [self setTextInputbarHidden:NO animated:NO height:self.textInputBarHeight];
     [self updateSendButton:YES];
     self.sendButtonView.hidden = NO;
     self.menuButtonView.hidden = NO;
@@ -5616,7 +5844,7 @@ typedef enum {
 - (void)handleAudioTapGesture:(UIButton *)sender {
     DDLogVerbose(@"%@ handleAudioTapGesture: %@", LOG_TAG, sender);
     
-    if (!self.twinmeApplication.inCall) {
+    if (!self.twinmeApplication.inCall && ![self hasSchedule]) {
         AVAudioSessionRecordPermission audioSessionRecordPermission = [DeviceAuthorization deviceMicrophonePermissionStatus];
         switch (audioSessionRecordPermission) {
             case AVAudioSessionRecordPermissionUndetermined: {
@@ -5641,6 +5869,8 @@ typedef enum {
                 break;
             }
         }
+    } else if ([self hasSchedule]) {
+        [self showSchedule];
     }
 }
 
@@ -5659,7 +5889,7 @@ typedef enum {
     }
     
     CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-    [callViewController startCallWithOriginator:self.contact videoBell:NO isVideoCall:NO isCertifyCall:NO];
+    [callViewController startCallWithOriginator:self.contact isVideoCall:NO isCertifyCall:NO];
     
     [self.navigationController pushViewController:callViewController animated:YES];
 }
@@ -5667,13 +5897,15 @@ typedef enum {
 - (void)handleVideoTapGesture:(UIButton *)sender {
     DDLogVerbose(@"%@ handleVideoTapGesture: %@", LOG_TAG, sender);
     
-    if (!self.twinmeApplication.inCall) {
-        [self startVideoCallWithPermissionCheck:NO];
+    if (!self.twinmeApplication.inCall && ![self hasSchedule]) {
+        [self startVideoCallWithPermissionCheck];
+    } else if ([self hasSchedule]) {
+        [self showSchedule];
     }
 }
 
-- (void)startVideoCallWithPermissionCheck:(BOOL)videoBell {
-    DDLogVerbose(@"%@ startVideoCallWithPermissionCheck: %d", LOG_TAG, videoBell);
+- (void)startVideoCallWithPermissionCheck {
+    DDLogVerbose(@"%@ startVideoCallWithPermissionCheck", LOG_TAG);
     
     AVAuthorizationStatus cameraAuthorizationStatus = [DeviceAuthorization deviceCameraAuthorizationStatus];
     switch (cameraAuthorizationStatus) {
@@ -5686,7 +5918,7 @@ typedef enum {
                             [[AVAudioSession sharedInstance] requestRecordPermission:^(BOOL granted) {
                                 if (granted) {
                                     dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                        [self startVideoCallViewController:videoBell];
+                                        [self startVideoCallViewController];
                                     });
                                 }
                             }];
@@ -5699,7 +5931,7 @@ typedef enum {
                             
                         case AVAudioSessionRecordPermissionGranted: {
                             dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                [self startVideoCallViewController:videoBell];
+                                [self startVideoCallViewController];
                             });
                             break;
                         }
@@ -5721,7 +5953,7 @@ typedef enum {
                     [[AVAudioSession sharedInstance] requestRecordPermission:^(BOOL granted) {
                         if (granted) {
                             dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                [self startVideoCallViewController:videoBell];
+                                [self startVideoCallViewController];
                             });
                         }
                     }];
@@ -5734,7 +5966,7 @@ typedef enum {
                     
                 case AVAudioSessionRecordPermissionGranted: {
                     dispatch_async(dispatch_get_main_queue(), ^(void) {
-                        [self startVideoCallViewController:videoBell];
+                        [self startVideoCallViewController];
                     });
                     break;
                 }
@@ -5744,8 +5976,8 @@ typedef enum {
     }
 }
 
-- (void)startVideoCallViewController:(BOOL)videoBell {
-    DDLogVerbose(@"%@ startVideoCallViewController: %d", LOG_TAG, videoBell);
+- (void)startVideoCallViewController {
+    DDLogVerbose(@"%@ startVideoCallViewController", LOG_TAG);
     
     if (self.group) {
         [self dismissKeyboard:NO];
@@ -5758,7 +5990,7 @@ typedef enum {
     }
     
     CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-    [callViewController startCallWithOriginator:self.contact videoBell:videoBell isVideoCall:YES isCertifyCall:NO];
+    [callViewController startCallWithOriginator:self.contact isVideoCall:YES isCertifyCall:NO];
     [self.navigationController pushViewController:callViewController animated:YES];
 }
 
@@ -6048,7 +6280,7 @@ typedef enum {
     
     if (item.descriptorId.sequenceId != ITEM_DEFAULT_SEQUENCE_ID) {
         for (Item *lItem in self.items) {
-            if ([lItem.descriptorId isEqual:item.descriptorId]) {
+            if ([self item:lItem containsDescriptorId:item.descriptorId]) {
                 return;
             }
         }
@@ -6078,6 +6310,8 @@ typedef enum {
     if (itemIndex == -1) {
         itemIndex = 0;
     }
+    
+    item = [self itemByGroupingMediaItem:item atIndex:&itemIndex];
     
     NSInteger previousItemIndex = -1;
     Item *previousItem = nil;
@@ -6156,6 +6390,7 @@ typedef enum {
         case ItemTypeImage:
         case ItemTypeAudio:
         case ItemTypeVideo:
+        case ItemTypeMedias:
         case ItemTypeFile:
         case ItemTypePoll:
         case ItemTypeInvitation:
@@ -6169,6 +6404,7 @@ typedef enum {
                     case ItemTypeImage:
                     case ItemTypeAudio:
                     case ItemTypeVideo:
+                    case ItemTypeMedias:
                     case ItemTypeFile:
                     case ItemTypePoll:
                     case ItemTypeInvitation:
@@ -6189,6 +6425,7 @@ typedef enum {
                     case ItemTypePeerImage:
                     case ItemTypePeerAudio:
                     case ItemTypePeerVideo:
+                    case ItemTypePeerMedias:
                     case ItemTypePeerFile:
                     case ItemTypePeerPoll:
                     case ItemTypePeerInvitation:
@@ -6213,6 +6450,7 @@ typedef enum {
                     case ItemTypeImage:
                     case ItemTypeAudio:
                     case ItemTypeVideo:
+                    case ItemTypeMedias:
                     case ItemTypeFile:
                     case ItemTypePoll:
                     case ItemTypeInvitation:
@@ -6232,6 +6470,7 @@ typedef enum {
                     case ItemTypePeerImage:
                     case ItemTypePeerAudio:
                     case ItemTypePeerVideo:
+                    case ItemTypePeerMedias:
                     case ItemTypePeerFile:
                     case ItemTypePeerPoll:
                     case ItemTypePeerInvitation:
@@ -6255,6 +6494,7 @@ typedef enum {
         case ItemTypePeerImage:
         case ItemTypePeerAudio:
         case ItemTypePeerVideo:
+        case ItemTypePeerMedias:
         case ItemTypePeerFile:
         case ItemTypePeerPoll:
         case ItemTypePeerInvitation:
@@ -6269,6 +6509,7 @@ typedef enum {
                     case ItemTypeImage:
                     case ItemTypeAudio:
                     case ItemTypeVideo:
+                    case ItemTypeMedias:
                     case ItemTypeFile:
                     case ItemTypePoll:
                     case ItemTypeInvitation:
@@ -6285,6 +6526,7 @@ typedef enum {
                     case ItemTypePeerImage:
                     case ItemTypePeerAudio:
                     case ItemTypePeerVideo:
+                    case ItemTypePeerMedias:
                     case ItemTypePeerFile:
                     case ItemTypePeerPoll:
                     case ItemTypePeerInvitation:
@@ -6312,6 +6554,7 @@ typedef enum {
                     case ItemTypeImage:
                     case ItemTypeAudio:
                     case ItemTypeVideo:
+                    case ItemTypeMedias:
                     case ItemTypeFile:
                     case ItemTypePoll:
                     case ItemTypeInvitation:
@@ -6328,6 +6571,7 @@ typedef enum {
                     case ItemTypePeerImage:
                     case ItemTypePeerAudio:
                     case ItemTypePeerVideo:
+                    case ItemTypePeerMedias:
                     case ItemTypePeerFile:
                     case ItemTypePeerPoll:
                     case ItemTypePeerInvitation:
@@ -6397,7 +6641,7 @@ typedef enum {
     
     BOOL addName = NO;
     if ([item isPeerItem] && item.type != ItemTypePeerClear) {
-        if (addTime || !previousItem || (previousItem && (![previousItem isPeerItem] || ![previousItem isSamePeer:item]))) {
+        if (addTime || !previousItem || (previousItem && previousItem.type != ItemTypeName && (![previousItem isPeerItem] || ![previousItem isSamePeer:item]))) {
             if (self.groupMembers && [self.groupMembers objectForKey:item.peerTwincodeOutboundId]) {
                 addName = YES;
                 if (!self.batchUpdate) {
@@ -6459,7 +6703,7 @@ typedef enum {
         [self.tableView insertRowsAtIndexPaths:@[indexPath] withRowAnimation:UITableViewRowAnimationNone];
         [self.tableView endUpdates];
         [self.tableView reloadRowsAtIndexPaths:@[indexPath] withRowAnimation:UITableViewRowAnimationNone];
-        if (self.items.count > 1) {
+        if (itemIndex > 0) {
             NSIndexPath *indexPathPrev = [self itemIndexToIndexPath:itemIndex-1];
             [self.tableView reloadRowsAtIndexPaths:@[indexPathPrev] withRowAnimation:UITableViewRowAnimationNone];
         }
@@ -6478,17 +6722,193 @@ typedef enum {
     }
 }
 
+- (BOOL)isSingleMediaItem:(Item *)item {
+    DDLogVerbose(@"%@ isSingleMediaItem: %@", LOG_TAG, item);
+    
+    return item.type == ItemTypeImage || item.type == ItemTypePeerImage || item.type == ItemTypeVideo || item.type == ItemTypePeerVideo;
+}
+
+- (BOOL)isMediaContainerItem:(Item *)item {
+    DDLogVerbose(@"%@ isMediaContainerItem: %@", LOG_TAG, item);
+    
+    return item.type == ItemTypeMedias || item.type == ItemTypePeerMedias;
+}
+
+- (BOOL)isMediaGroupingSeparatorItem:(Item *)item {
+    DDLogVerbose(@"%@ isMediaGroupingSeparatorItem: %@", LOG_TAG, item);
+    
+    return item.type == ItemTypeTime || item.type == ItemTypeName;
+}
+
+- (NSArray *)mediaItemsFromItem:(Item *)item {
+    DDLogVerbose(@"%@ mediaItemsFromItem: %@", LOG_TAG, item);
+    
+    if ([self isSingleMediaItem:item]) {
+        return @[item];
+    } else if (item.type == ItemTypeMedias) {
+        MediasItem *mediasItem = (MediasItem *)item;
+        return mediasItem.items ? mediasItem.items : @[];
+    } else if (item.type == ItemTypePeerMedias) {
+        PeerMediasItem *peerMediasItem = (PeerMediasItem *)item;
+        return peerMediasItem.items ? peerMediasItem.items : @[];
+    }
+    
+    return @[];
+}
+
+- (BOOL)mediaItems:(NSArray *)firstItems canGroupWithMediaItems:(NSArray *)secondItems {
+    DDLogVerbose(@"%@ mediaItems: %@ canGroupWithMediaItems: %@", LOG_TAG, firstItems, secondItems);
+    
+    NSMutableArray *items = [NSMutableArray arrayWithArray:firstItems];
+    [items addObjectsFromArray:secondItems];
+    
+    Item *firstItem = [items firstObject];
+    if (!firstItem || ![self isSingleMediaItem:firstItem]) {
+        return NO;
+    }
+    
+    BOOL isPeerItem = [firstItem isPeerItem];
+    NSUUID *peerTwincodeOutboundId = firstItem.peerTwincodeOutboundId;
+    int64_t minTimestamp = firstItem.createdTimestamp;
+    int64_t maxTimestamp = firstItem.createdTimestamp;
+    
+    for (Item *mediaItem in items) {
+        if (![self isSingleMediaItem:mediaItem] || [mediaItem isPeerItem] != isPeerItem) {
+            return NO;
+        }
+        if (isPeerItem && ![peerTwincodeOutboundId isEqual:mediaItem.peerTwincodeOutboundId]) {
+            return NO;
+        }
+        minTimestamp = MIN(minTimestamp, mediaItem.createdTimestamp);
+        maxTimestamp = MAX(maxTimestamp, mediaItem.createdTimestamp);
+    }
+    
+    return maxTimestamp - minTimestamp <= DESIGN_MAX_DELTA_MEDIA_TIMESTAMP;
+}
+
+- (BOOL)item:(Item *)item containsDescriptorId:(TLDescriptorId *)descriptorId {
+    DDLogVerbose(@"%@ item: %@ containsDescriptorId: %@", LOG_TAG, item, descriptorId);
+    
+    if ([item.descriptorId isEqual:descriptorId]) {
+        return YES;
+    }
+    
+    for (Item *mediaItem in [self mediaItemsFromItem:item]) {
+        if ([mediaItem.descriptorId isEqual:descriptorId]) {
+            return YES;
+        }
+    }
+    
+    return NO;
+}
+
+- (void)removeItemsInRange:(NSRange)range {
+    DDLogVerbose(@"%@ removeItemsInRange: %@", LOG_TAG, NSStringFromRange(range));
+    
+    if (range.length == 0) {
+        return;
+    }
+    
+    if (self.batchUpdate) {
+        [self.items removeObjectsInRange:range];
+    } else {
+        NSMutableArray *indexPaths = [NSMutableArray arrayWithCapacity:range.length];
+        for (NSUInteger index = range.location; index < NSMaxRange(range); index++) {
+            [indexPaths addObject:[self itemIndexToIndexPath:index]];
+        }
+        
+        [self.tableView beginUpdates];
+        [self.items removeObjectsInRange:range];
+        [self.tableView deleteRowsAtIndexPaths:indexPaths withRowAnimation:UITableViewRowAnimationNone];
+        [self.tableView endUpdates];
+    }
+}
+
+- (Item *)itemByGroupingMediaItem:(Item *)item atIndex:(NSInteger *)itemIndex {
+    DDLogVerbose(@"%@ itemByGroupingMediaItem: %@ atIndex: %ld", LOG_TAG, item, (long)*itemIndex);
+
+    if (!ENABLE_MEDIA_GROUPING) {
+        return item;
+    }
+    
+    if (![self isSingleMediaItem:item]) {
+        return item;
+    }
+    
+    NSMutableArray *mediaItems = [[self mediaItemsFromItem:item] mutableCopy];
+    NSInteger firstItemIndex = *itemIndex;
+    NSInteger nextItemIndex = *itemIndex;
+    
+    while (firstItemIndex - 1 >= 0) {
+        NSInteger previousItemIndex = firstItemIndex - 1;
+        NSArray *previousMediaItems = @[];
+        while (previousItemIndex >= 0) {
+            Item *previousItem = [self.items objectAtIndex:previousItemIndex];
+            previousMediaItems = [self mediaItemsFromItem:previousItem];
+            if (previousMediaItems.count > 0 || ![self isMediaGroupingSeparatorItem:previousItem]) {
+                break;
+            }
+            previousItemIndex--;
+        }
+        
+        if (previousItemIndex < 0 || previousMediaItems.count == 0 || ![self mediaItems:previousMediaItems canGroupWithMediaItems:mediaItems]) {
+            break;
+        }
+        
+        NSIndexSet *indexes = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(0, previousMediaItems.count)];
+        [mediaItems insertObjects:previousMediaItems atIndexes:indexes];
+        firstItemIndex = previousItemIndex;
+    }
+    
+    while (nextItemIndex < self.items.count) {
+        NSInteger nextMediaItemIndex = nextItemIndex;
+        NSArray *nextMediaItems = @[];
+        while (nextMediaItemIndex < self.items.count) {
+            Item *nextItem = [self.items objectAtIndex:nextMediaItemIndex];
+            nextMediaItems = [self mediaItemsFromItem:nextItem];
+            if (nextMediaItems.count > 0 || ![self isMediaGroupingSeparatorItem:nextItem]) {
+                break;
+            }
+            nextMediaItemIndex++;
+        }
+        
+        if (nextMediaItemIndex >= self.items.count || nextMediaItems.count == 0 || ![self mediaItems:mediaItems canGroupWithMediaItems:nextMediaItems]) {
+            break;
+        }
+        
+        [mediaItems addObjectsFromArray:nextMediaItems];
+        nextItemIndex = nextMediaItemIndex + 1;
+    }
+    
+    if (mediaItems.count <= 1) {
+        return item;
+    }
+    
+    [self removeItemsInRange:NSMakeRange(firstItemIndex, nextItemIndex - firstItemIndex)];
+    *itemIndex = firstItemIndex;
+    
+    Item *firstMediaItem = [mediaItems firstObject];
+    if ([firstMediaItem isPeerItem]) {
+        return [[PeerMediasItem alloc] initWithMediasItems:mediaItems];
+    }
+    
+    return [[MediasItem alloc] initWithMediasItems:mediaItems];
+}
+
+
 - (void)deleteItemInternal:(Item *)item {
     DDLogVerbose(@"%@ deleteItemInternal: %@", LOG_TAG, item);
     
     NSInteger itemIndex = -1;
+    BOOL itemFound = NO;
     for (Item *lItem in self.items) {
         itemIndex ++;
-        if ([item.descriptorId isEqual:lItem.descriptorId]) {
+        if ([self item:lItem containsDescriptorId:item.descriptorId]) {
+            itemFound = YES;
             break;
         }
     }
-    if (itemIndex < 0) {
+    if (!itemFound) {
         return;
     }
     
@@ -6520,6 +6940,7 @@ typedef enum {
             case ItemTypeImage:
             case ItemTypeAudio:
             case ItemTypeVideo:
+            case ItemTypeMedias:
             case ItemTypeFile:
             case ItemTypePoll:
             case ItemTypeInvitation:
@@ -6546,6 +6967,7 @@ typedef enum {
             case ItemTypePeerImage:
             case ItemTypePeerAudio:
             case ItemTypePeerVideo:
+            case ItemTypePeerMedias:
             case ItemTypePeerFile:
             case ItemTypePeerPoll:
             case ItemTypePeerInvitation:
@@ -6583,6 +7005,7 @@ typedef enum {
             case ItemTypeImage:
             case ItemTypeAudio:
             case ItemTypeVideo:
+            case ItemTypeMedias:
             case ItemTypeFile:
             case ItemTypePoll:
             case ItemTypeInvitation:
@@ -6607,6 +7030,7 @@ typedef enum {
             case ItemTypePeerImage:
             case ItemTypePeerAudio:
             case ItemTypePeerVideo:
+            case ItemTypePeerMedias:
             case ItemTypePeerFile:
             case ItemTypePeerPoll:
             case ItemTypePeerInvitation:
@@ -7139,7 +7563,7 @@ typedef enum {
     
     if (!self.editingMessage && [self.textView.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]].length == 0) {
         [self.sendButtonView setEnabled:NO];
-        self.textViewRightView.hidden = NO;
+        self.rightActionView.hidden = NO;
         
         if ([[UIApplication sharedApplication] userInterfaceLayoutDirection] == UIUserInterfaceLayoutDirectionLeftToRight) {
             self.textView.textContainerInset = UIEdgeInsetsMake(textViewTopInset, DESIGN_WIDTH_INSET * Design.WIDTH_RATIO, DESIGN_HEIGHT_INSET * Design.HEIGHT_RATIO, minHeight * 2);
@@ -7149,10 +7573,12 @@ typedef enum {
         
     } else {
         [self.sendButtonView setEnabled:YES];
-        self.textViewRightView.hidden = YES;
+        self.rightActionView.hidden = YES;
         
         self.textView.textContainerInset = UIEdgeInsetsMake(textViewTopInset, DESIGN_WIDTH_INSET * Design.WIDTH_RATIO, DESIGN_HEIGHT_INSET * Design.HEIGHT_RATIO, DESIGN_WIDTH_INSET * Design.WIDTH_RATIO);
     }
+
+    [self updateTextInputbarHeight];
     
     ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
     TwinmeApplication *twinmeApplication = [delegate twinmeApplication];
@@ -7165,15 +7591,71 @@ typedef enum {
     
     self.editMessageView.frame = CGRectMake(0, 0, DESIGN_EDIT_MESSAGE_VIEW_WIDTH * Design.WIDTH_RATIO + self.menuButtonView.frame.size.width, DESIGN_EDIT_MESSAGE_VIEW_HEIGHT * Design.HEIGHT_RATIO + topEdit);
     [self.editMessageView updateLeading:self.menuButtonView.frame.size.width + (DESIGN_WIDTH_INSET * Design.WIDTH_RATIO) top:topEdit width:self.textView.frame.size.width - (DESIGN_WIDTH_INSET * Design.WIDTH_RATIO * 2)];
-    
-    CGRect rect = self.textViewRightView.frame;
-    if ([[UIApplication sharedApplication] userInterfaceLayoutDirection] == UIUserInterfaceLayoutDirectionLeftToRight) {
-        rect.origin.x = self.textView.frame.size.width - minHeight * 2;
-    }
-    rect.origin.y = self.textView.frame.size.height - minHeight;
-    self.textViewRightView.frame = rect;
-    
+        
     [self.textInputbar layoutIfNeeded];
+}
+
+- (CGFloat)textViewBottomOffset {
+    DDLogVerbose(@"%@ textViewBottomOffset", LOG_TAG);
+    
+    if (!self.sendButtonView.sendView) {
+        return self.textViewBottomConstraint.constant;
+    }
+
+    [self.textInputbar layoutIfNeeded];
+    
+    CGRect sendViewFrame = [self.textInputbar convertRect:self.sendButtonView.sendView.bounds fromView:self.sendButtonView.sendView];
+    if (CGRectIsEmpty(sendViewFrame)) {
+        return self.textViewBottomConstraint.constant;
+    }
+
+    return MAX(.0f, CGRectGetMaxY(self.textInputbar.bounds) - CGRectGetMaxY(sendViewFrame));
+}
+
+- (void)updateTextInputbarHeight {
+    DDLogVerbose(@"%@ updateTextInputbarHeight", LOG_TAG);
+
+    CGFloat width = CGRectGetWidth(self.textView.bounds);
+    if (width <= 0) {
+        return;
+    }
+
+    CGSize fittingSize = [self.textView sizeThatFits:CGSizeMake(width, CGFLOAT_MAX)];
+    UIEdgeInsets textContainerInset = self.textView.textContainerInset;
+    CGFloat textViewBottomOffset = [self textViewBottomOffset];
+    BOOL offsetChanged = fabs(self.textViewBottomConstraint.constant - textViewBottomOffset) > FLT_EPSILON;
+    if (offsetChanged) {
+        self.textViewBottomConstraint.constant = textViewBottomOffset;
+    }
+
+    CGFloat lineHeight = self.textView.font.lineHeight;
+    CGFloat minTextViewHeight = self.sendButtonView.sendView.frame.size.height;
+    CGFloat maxInitialTextViewHeight = self.textViewContainerMaxHeightConstant - textViewBottomOffset;
+    CGFloat maxTextViewHeightFromMaxLines = (lineHeight * DESIGN_TEXT_VIEW_MAX_LINES) + textContainerInset.top + textContainerInset.bottom;
+    maxInitialTextViewHeight = MAX(minTextViewHeight, MIN(maxInitialTextViewHeight, maxTextViewHeightFromMaxLines));
+
+    CGFloat adaptedTextViewHeight = self.textView.text.length == 0 && !self.editingMessage
+        ? minTextViewHeight
+        : MIN(MAX(ceil(fittingSize.height), minTextViewHeight), maxInitialTextViewHeight);
+    CGFloat adaptedContainerHeight = adaptedTextViewHeight + textViewBottomOffset;
+
+    if (offsetChanged || fabs(self.textViewContainerHeightConstraint.constant - adaptedContainerHeight) > FLT_EPSILON) {
+        self.textViewContainerHeightConstraint.constant = adaptedContainerHeight;
+        CGFloat minInputbarHeight = self.sendButtonViewHeightConstraint.constant - self.textInputbarHeightOffset;
+        self.textInputbarHeightConstraint.constant = MAX(adaptedContainerHeight - self.textInputbarHeightOffset, minInputbarHeight);
+
+        if (self.replyView) {
+            CGRect replyViewFrame = self.replyView.frame;
+            replyViewFrame.origin.y = self.textInputbar.frame.origin.y - self.replyView.frame.size.height;
+            self.replyView.frame = replyViewFrame;
+        }
+
+        if (!self.scrollIndicatorView.hidden) {
+            [self updateScrollIndicator];
+        }
+    }
+
+    self.textView.scrollEnabled = fittingSize.height > maxInitialTextViewHeight;
 }
 
 - (void)setupTableHeaderView {
@@ -7228,8 +7710,10 @@ typedef enum {
     
     NSMutableArray *medias = [[NSMutableArray alloc]init];
     for (Item *item in self.items) {
-        if (item.type == ItemTypeImage || item.type == ItemTypePeerImage || item.type == ItemTypeVideo || item.type == ItemTypePeerVideo) {
+        if ([self isSingleMediaItem:item]) {
             [medias addObject:item];
+        } else if ([self isMediaContainerItem:item]) {
+            [medias addObjectsFromArray:[self mediaItemsFromItem:item]];
         }
     }
     
@@ -7252,7 +7736,7 @@ typedef enum {
     }
     
     FullScreenMediaViewController *fullscreenMediaViewController = (FullScreenMediaViewController *)[self.storyboard instantiateViewControllerWithIdentifier:@"FullScreenMediaViewController"];
-    [fullscreenMediaViewController initWithItems:medias atIndex:itemIndex conversationId:self.conversationId originator:[self getOriginator]];
+    [fullscreenMediaViewController initWithItems:medias descriptorId:descriptorId conversationId:self.conversationId originator:[self getOriginator]];
     [self presentViewController:fullscreenMediaViewController animated:YES completion:nil];
 }
 
@@ -7284,19 +7768,15 @@ typedef enum {
         self.textView.editable = NO;
         self.textView.placeholder = TwinmeLocalizedString(@"conversation_view_group_not_allowed_post_message", nil);
         
-        if (self.textViewRightView) {
-            self.textViewRightView.cameraView.alpha = 0.5f;
-            self.textViewRightView.microView.alpha = 0.5f;
-        }
+        self.cameraView.alpha = 0.5f;
+        self.microView.alpha = 0.5f;
     } else {
         self.textView.editable = YES;
         self.sendButtonView.alpha = 1.0f;
         self.textView.placeholder = TwinmeLocalizedString(@"conversation_view_message", nil);
         
-        if (self.textViewRightView) {
-            self.textViewRightView.cameraView.alpha = 1.0f;
-            self.textViewRightView.microView.alpha = 1.0f;
-        }
+        self.cameraView.alpha = 1.0f;
+        self.microView.alpha = 1.0f;
     }
 }
 
@@ -7391,8 +7871,12 @@ typedef enum {
    return window;
 }
 
-- (BOOL)isSilentModeEnable {
-    DDLogVerbose(@"%@ isSilentModeEnable", LOG_TAG);
+- (BOOL)shouldPlaySound {
+    DDLogVerbose(@"%@ shouldPlaySound", LOG_TAG);
+    
+    if (!self.viewAppearing || [UIApplication sharedApplication].applicationState != UIApplicationStateActive) {
+        return NO;
+    }
     
     BOOL silentMode = NO;
     int64_t silentExpiration;
@@ -7411,7 +7895,7 @@ typedef enum {
         silentMode = NO;
     }
     
-    return silentMode;
+    return !silentMode;
 }
 
 - (void)updateNavigationBarAvatar {
@@ -7424,6 +7908,98 @@ typedef enum {
     }
 }
 
+- (BOOL)hasSchedule {
+    DDLogVerbose(@"%@ hasSchedule", LOG_TAG);
+    
+    if (self.contact && self.contact.capabilities.schedule && self.contact.capabilities.schedule.enabled) {
+        return ![self.contact.capabilities.schedule isNowInRange];
+    }
+    
+    return NO;
+}
+
+- (void)showSchedule {
+    DDLogVerbose(@"%@ showSchedule", LOG_TAG);
+    
+    NSString *message = @"";
+    
+    TLSchedule *schedule = self.contact.capabilities.schedule;
+    
+    if (schedule && schedule.timeRanges.count > 0) {
+        if ([schedule.timeRanges[0] isKindOfClass:[TLWeeklyTimeRange class]]) {
+            TLWeeklyTimeRange *weeklyTimeRange = (TLWeeklyTimeRange *)[schedule.timeRanges objectAtIndex:0];
+                     
+            TLTime *scheduleStartTime = weeklyTimeRange.start;
+            TLTime *scheduleEndTime = weeklyTimeRange.end;
+            
+            NSDateFormatter *dateFormatter = [[NSDateFormatter alloc]init];
+            NSMutableString *validityMessage = [[NSMutableString alloc] initWithString:@""];
+            [validityMessage appendString:TwinmeLocalizedString(@"show_call_view_settings_start", nil)];
+            [validityMessage appendString:@" : "];
+            [validityMessage appendString:[scheduleStartTime formatTime]];
+            [validityMessage appendString:@"\n"];
+            [validityMessage appendString:TwinmeLocalizedString(@"show_call_view_settings_end", nil)];
+            [validityMessage appendString:@" : "];
+            [validityMessage appendString:[scheduleEndTime formatTime]];
+            [validityMessage appendString:@"\n\n"];
+            
+            NSArray<NSString *> *symbols = dateFormatter.weekdaySymbols;
+            
+            for (NSNumber *dayOfWeek in weeklyTimeRange.days) {
+                NSString *dayString = @"";
+                switch ([dayOfWeek intValue]) {
+                    case MONDAY:
+                        dayString = symbols[1];
+                        break;
+                    case TUESDAY:
+                        dayString = symbols[2];
+                        break;
+                    case WEDNESDAY:
+                        dayString = symbols[3];
+                        break;
+                    case THURSDAY:
+                        dayString = symbols[4];
+                        break;
+                    case FRIDAY:
+                        dayString = symbols[5];
+                        break;
+                    case SATURDAY:
+                        dayString = symbols[6];
+                        break;
+                    case SUNDAY:
+                        dayString = symbols[0];
+                        break;
+                }
+                
+                if (![dayString isEqualToString:@""]) {
+                    [validityMessage appendString:dayString];
+                    [validityMessage appendString:@"\n"];
+                }
+                
+                message = [validityMessage description];
+            }
+        } else {
+            TLDateTimeRange *dateTimeRange = (TLDateTimeRange *)[schedule.timeRanges objectAtIndex:0];
+                    
+            TLDateTime *start = dateTimeRange.start;
+            TLDateTime *end = dateTimeRange.end;
+            if ([start.date isEqual:end.date]) {
+                message = [NSString stringWithFormat:TwinmeLocalizedString(@"show_call_view_schedule_from_to", nil), [start.date formatDate], [start.time formatTime], [end.time formatTime]];
+            } else {
+                message = [NSString stringWithFormat:@"%@ %@", [start formatDateTime], [end formatDateTime]];
+            }
+        }
+    } else {
+        message = TwinmeLocalizedString(@"show_call_view_schedule_message", nil);
+    }
+                
+    AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
+    alertMessageView.alertMessageViewDelegate = self;
+    [alertMessageView initWithTitle:TwinmeLocalizedString(@"show_call_view_schedule_call", nil) message:message];
+    [self.tabBarController.view addSubview:alertMessageView];
+    [alertMessageView showAlertView];
+}
+
 - (void)updateFont {
     DDLogVerbose(@"%@ updateFont", LOG_TAG);
     
@@ -7432,6 +8008,7 @@ typedef enum {
     self.scrollIndicatorCountLabel.font = Design.FONT_MEDIUM42;
     self.zoomLevelLabel.font = Design.FONT_BOLD44;
     self.textView.font = Design.FONT_REGULAR32;
+    [self updateTextInputbarHeight];
     
     [self.voiceMessageRecorderView updateFont];
 }
@@ -7439,15 +8016,33 @@ typedef enum {
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.view.backgroundColor = Design.WHITE_COLOR;
+    self.view.backgroundColor = Design.CONVERSATION_BACKGROUND_COLOR;
+    self.safeAreaView.backgroundColor =  Design.WHITE_COLOR;
+    self.headerView.backgroundColor = Design.WHITE_COLOR;
+    
+    if (@available(iOS 26.0, *)) {
+        self.titleLabel.textColor = Design.BLACK_COLOR;
+        self.subTitleLabel.textColor = Design.BLACK_COLOR;
+        self.audioCallBarButtonItem.tintColor = Design.BLACK_COLOR;
+        self.videoCallBarButtonItem.tintColor = Design.BLACK_COLOR;
+    } else {
+        self.titleLabel.textColor = [UIColor whiteColor];
+        self.subTitleLabel.textColor = [UIColor whiteColor];
+        self.audioCallBarButtonItem.tintColor = [UIColor whiteColor];
+        self.videoCallBarButtonItem.tintColor = [UIColor whiteColor];
+    }
+    
     self.scrollIndicatorView.backgroundColor = Design.MAIN_COLOR;
     self.textView.textColor = Design.FONT_COLOR_DEFAULT;
     self.textView.backgroundColor = Design.TEXTFIELD_CONVERSATION_BACKGROUND_COLOR;
     
+    self.cameraImageView.tintColor = Design.MAIN_COLOR;
+    self.microImageView.tintColor = Design.MAIN_COLOR;
+    
     self.tableView.tableFooterView.backgroundColor = Design.WHITE_COLOR;
     self.tableView.tableHeaderView.backgroundColor = Design.WHITE_COLOR;
-    self.tableView.backgroundColor = Design.WHITE_COLOR;
-    [self.textInputbar setBackgroundColor:Design.WHITE_COLOR];
+    self.tableView.backgroundColor = Design.CONVERSATION_BACKGROUND_COLOR;
+    [self.textInputbar setBackgroundColor:Design.CONVERSATION_BACKGROUND_COLOR];
     
     if ([self.twinmeApplication darkModeEnable:[self.twinmeContext defaultSpaceSettings]]) {
         self.textView.layer.borderColor = DESIGN_BORDER_COLOR.CGColor;
@@ -7468,10 +8063,6 @@ typedef enum {
     self.emptyConversationLabel.textColor = Design.FONT_COLOR_DEFAULT;
     
     [self.voiceMessageRecorderView updateColor];
-    
-    if (self.textViewRightView) {
-        [self.textViewRightView updateColor];
-    }
     
     if (self.editMessageView) {
         [self.editMessageView updateColor];
@@ -7504,7 +8095,11 @@ typedef enum {
     
     if (hasAudio) {
         self.audioCallBarButtonItem.enabled = YES;
-        self.audioCallBarButtonItem.tintColor = [UIColor whiteColor];
+        if (@available(iOS 26.0, *)) {
+            self.audioCallBarButtonItem.tintColor = Design.BLACK_COLOR;
+        } else {
+            self.audioCallBarButtonItem.tintColor = [UIColor whiteColor];
+        }
     } else {
         self.audioCallBarButtonItem.enabled = NO;
         self.audioCallBarButtonItem.tintColor = [UIColor clearColor];
@@ -7512,7 +8107,11 @@ typedef enum {
     
     if (hasVideo) {
         self.videoCallBarButtonItem.enabled = YES;
-        self.videoCallBarButtonItem.tintColor = [UIColor whiteColor];
+        if (@available(iOS 26.0, *)) {
+            self.videoCallBarButtonItem.tintColor = Design.BLACK_COLOR;
+        } else {
+            self.videoCallBarButtonItem.tintColor = [UIColor whiteColor];
+        }
     } else {
         self.videoCallBarButtonItem.enabled = NO;
         self.videoCallBarButtonItem.tintColor = [UIColor clearColor];

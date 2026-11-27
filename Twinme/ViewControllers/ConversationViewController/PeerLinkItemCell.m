@@ -12,11 +12,11 @@
 
 #import "PeerLinkItemCell.h"
 
-#import "AnnotationCell.h"
-#import "AnnotationCountCell.h"
+#import <TwinmeCommon/AnnotationCell.h>
+#import <TwinmeCommon/AnnotationCountCell.h>
 
 #import "PeerLinkItem.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 #import <Utils/NSString+Utils.h>
 
@@ -24,8 +24,8 @@
 #import <TwinmeCommon/AsyncVideoLoader.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/Utils.h>
-#import "EphemeralView.h"
-#import "DecoratedLabel.h"
+#import <TwinmeCommon/EphemeralView.h>
+#import <TwinmeCommon/DecoratedLabel.h>
 #import <TwinmeCommon/AsyncLinkLoader.h>
 
 #if 0
@@ -111,6 +111,7 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
 @property (nonatomic) CGFloat topRightRadius;
 @property (nonatomic) CGFloat bottomRightRadius;
 @property (nonatomic) CGFloat bottomLeftRadius;
+@property (nonatomic) CGFloat annotationCollectionViewHeightValue;
 @property (weak, nonatomic) UIFont *messageFont;
 @property (nonatomic) CGFloat avatarHeightConstraintValue;
 
@@ -288,6 +289,8 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
     self.annotationCollectionViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.annotationCollectionViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     
+    self.annotationCollectionViewHeightValue = self.annotationCollectionViewHeightConstraint.constant;
+    
     UICollectionViewFlowLayout* viewFlowLayout = [[UICollectionViewFlowLayout alloc] init];
     [viewFlowLayout setScrollDirection:UICollectionViewScrollDirectionHorizontal];
     [viewFlowLayout setMinimumInteritemSpacing:0];
@@ -377,11 +380,13 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
     if (item.likeDescriptorAnnotations.count > 0 || item.forwarded) {
         self.annotationCollectionView.hidden = NO;
         self.annotationCollectionViewWidthConstraint.constant = [self annotationCollectionWidth];
-        [self.annotationCollectionView reloadData];
+        self.annotationCollectionViewHeightConstraint.constant = self.annotationCollectionViewHeightValue;
     } else {
         self.annotationCollectionView.hidden = YES;
+        self.annotationCollectionViewHeightConstraint.constant = 0;
     }
-    
+    [self.annotationCollectionView reloadData];
+
     self.contentLabel.font = self.messageFont;
         
     @try {
@@ -698,7 +703,7 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
         AnnotationCell *annotationCell = [collectionView dequeueReusableCellWithReuseIdentifier:ANNOTATION_CELL_IDENTIFIER forIndexPath:indexPath];
         [annotationCell bindWithForwardedAnnotation:YES];
         return annotationCell;
-    } else {
+    } else if (indexPath.row < self.item.likeDescriptorAnnotations.count) {
         AnnotationWithCount *descriptorAnnotation = [self.item.likeDescriptorAnnotations objectAtIndex:indexPath.row];
         if (descriptorAnnotation.count == 1) {
             AnnotationCell *annotationCell = [collectionView dequeueReusableCellWithReuseIdentifier:ANNOTATION_CELL_IDENTIFIER forIndexPath:indexPath];
@@ -711,6 +716,8 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
             [annotationCountCell bindWithAnnotation:descriptorAnnotation.annotation count:descriptorAnnotation.count descriptorId:self.item.descriptorId isPeerItem:YES];
             return annotationCountCell;
         }
+    } else {
+        return [collectionView dequeueReusableCellWithReuseIdentifier:ANNOTATION_CELL_IDENTIFIER forIndexPath:indexPath];
     }
 }
 

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2016-2024 twinlife SA.
+ *  Copyright (c) 2016-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -30,7 +30,7 @@
 
 #import "EditContactViewController.h"
 #import "EditIdentityViewController.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 #import "LastCallsViewController.h"
 #import "ContactCapabilitiesViewController.h"
@@ -42,7 +42,7 @@
 #import "AuthentifiedRelationViewController.h"
 #import "ShareContactViewController.h"
 
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertMessageView.h>
 #import "InsideBorderView.h"
 #import "DeviceAuthorization.h"
 #import "SlideContactView.h"
@@ -503,7 +503,7 @@ static CGFloat DESIGN_NAME_DEFAULT_WIDTH = 420;
     
     if (self.contact && !self.twinmeApplication.inCall && self.contact.capabilities.hasVideo && ![self hasSchedule]) {
         self.startCertifyCall = YES;
-        [self startVideoCallWithPermissionCheck:NO];
+        [self startVideoCallWithPermissionCheck];
     } else if (!self.contact.capabilities.hasVideo) {
         dispatch_async(dispatch_get_main_queue(), ^{
             UIWindow *window = [self currentWindow];
@@ -946,7 +946,7 @@ static CGFloat DESIGN_NAME_DEFAULT_WIDTH = 420;
     DDLogVerbose(@"%@ handleVideoTapGesture: %@", LOG_TAG, sender);
     
     if (self.contact && sender.state == UIGestureRecognizerStateEnded && !self.twinmeApplication.inCall && self.contact.capabilities.hasVideo && ![self hasSchedule]) {
-        [self startVideoCallWithPermissionCheck:NO];
+        [self startVideoCallWithPermissionCheck];
     } else if (!self.contact.capabilities.hasVideo) {
         dispatch_async(dispatch_get_main_queue(), ^{
             UIWindow *window = [self currentWindow];
@@ -959,8 +959,8 @@ static CGFloat DESIGN_NAME_DEFAULT_WIDTH = 420;
     }
 }
 
-- (void)startVideoCallWithPermissionCheck:(BOOL)videoBell {
-    DDLogVerbose(@"%@ startVideoCallWithPermissionCheck: %d", LOG_TAG, videoBell);
+- (void)startVideoCallWithPermissionCheck {
+    DDLogVerbose(@"%@ startVideoCallWithPermissionCheck", LOG_TAG);
         
     AVAuthorizationStatus cameraAuthorizationStatus = [DeviceAuthorization deviceCameraAuthorizationStatus];
     switch (cameraAuthorizationStatus) {
@@ -973,7 +973,7 @@ static CGFloat DESIGN_NAME_DEFAULT_WIDTH = 420;
                             [[AVAudioSession sharedInstance] requestRecordPermission:^(BOOL granted) {
                                 if (granted) {
                                     dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                        [self startVideoCallViewController:videoBell];
+                                        [self startVideoCallViewController];
                                     });
                                 }
                             }];
@@ -986,7 +986,7 @@ static CGFloat DESIGN_NAME_DEFAULT_WIDTH = 420;
                             
                         case AVAudioSessionRecordPermissionGranted: {
                             dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                [self startVideoCallViewController:videoBell];
+                                [self startVideoCallViewController];
                             });
                             break;
                         }
@@ -1008,7 +1008,7 @@ static CGFloat DESIGN_NAME_DEFAULT_WIDTH = 420;
                     [[AVAudioSession sharedInstance] requestRecordPermission:^(BOOL granted) {
                         if (granted) {
                             dispatch_async(dispatch_get_main_queue(), ^(void) {
-                                [self startVideoCallViewController:videoBell];
+                                [self startVideoCallViewController];
                             });
                         }
                     }];
@@ -1021,7 +1021,7 @@ static CGFloat DESIGN_NAME_DEFAULT_WIDTH = 420;
                     
                 case AVAudioSessionRecordPermissionGranted: {
                     dispatch_async(dispatch_get_main_queue(), ^(void) {
-                        [self startVideoCallViewController:videoBell];
+                        [self startVideoCallViewController];
                     });
                     break;
                 }
@@ -1031,8 +1031,8 @@ static CGFloat DESIGN_NAME_DEFAULT_WIDTH = 420;
     }
 }
 
-- (void)startVideoCallViewController:(BOOL)videoBell {
-    DDLogVerbose(@"%@ startVideoCallViewController: %d", LOG_TAG, videoBell);
+- (void)startVideoCallViewController {
+    DDLogVerbose(@"%@ startVideoCallViewController", LOG_TAG);
     
     if (self.contact) {
         if (![self.contact hasPrivatePeer]) {
@@ -1046,7 +1046,7 @@ static CGFloat DESIGN_NAME_DEFAULT_WIDTH = 420;
         }
         
         CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-        [callViewController startCallWithOriginator:self.contact videoBell:videoBell isVideoCall:YES isCertifyCall:self.startCertifyCall];
+        [callViewController startCallWithOriginator:self.contact isVideoCall:YES isCertifyCall:self.startCertifyCall];
         [self.navigationController pushViewController:callViewController animated:YES];
     }
 }
@@ -1105,7 +1105,7 @@ static CGFloat DESIGN_NAME_DEFAULT_WIDTH = 420;
             return;
         }
         CallViewController *callViewController = (CallViewController *)[[UIStoryboard storyboardWithName:@"Call" bundle:nil] instantiateViewControllerWithIdentifier:@"CallViewController"];
-        [callViewController startCallWithOriginator:self.contact videoBell:NO isVideoCall:NO isCertifyCall:NO];
+        [callViewController startCallWithOriginator:self.contact isVideoCall:NO isCertifyCall:NO];
         [self.navigationController pushViewController:callViewController animated:YES];
     }
 }
@@ -1396,7 +1396,7 @@ static CGFloat DESIGN_NAME_DEFAULT_WIDTH = 420;
     AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
     alertMessageView.alertMessageViewDelegate = self;
     [alertMessageView initWithTitle:TwinmeLocalizedString(@"show_call_view_schedule_call", nil) message:message];
-    [self.tabBarController.view addSubview:alertMessageView];
+    [self.navigationController.view addSubview:alertMessageView];
     [alertMessageView showAlertView];
 }
 

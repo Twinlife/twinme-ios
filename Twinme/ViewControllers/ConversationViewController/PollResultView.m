@@ -18,9 +18,9 @@
 #import "UIPollResult.h"
 #import "UIPollResultVoter.h"
 #import "AnnotationInfoCell.h"
+#import "SectionHeaderCell.h"
 
 #import <TwinmeCommon/Design.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
 #import <TwinmeCommon/UIViewController+Utils.h>
 
 #if 0
@@ -29,8 +29,8 @@ static const int ddLogLevel = DDLogLevelVerbose;
 static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
 static NSString *ANNOTATION_INFO_CELL_IDENTIFIER = @"AnnotationInfoCellIdentifier";
+static NSString *SECTION_HEADER_CELL_IDENTIFIER = @"SectionHeaderCellIdentifier";
 
 //
 // Interface: PollResultView ()
@@ -111,14 +111,12 @@ static NSString *ANNOTATION_INFO_CELL_IDENTIFIER = @"AnnotationInfoCellIdentifie
     PollResultItem *item = [self.results objectAtIndex:indexPath.row];
     
     if (item.pollResultItemType == PollResultItemTypeChoice) {
-        SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-        if (!settingsSectionHeaderCell) {
-            settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+        SectionHeaderCell *cell = [tableView dequeueReusableCellWithIdentifier:SECTION_HEADER_CELL_IDENTIFIER];
+        if (!cell) {
+            cell = [[SectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:SECTION_HEADER_CELL_IDENTIFIER];
         }
-        
-        [settingsSectionHeaderCell bindWithTitle:item.title backgroundColor:Design.POPUP_BACKGROUND_COLOR hideSeparator:YES uppercaseString:NO];
-        
-        return settingsSectionHeaderCell;
+        [cell bindWithTitle:item.title backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR uppercaseString:NO];
+        return cell;
     } else {
         AnnotationInfoCell *cell = [tableView dequeueReusableCellWithIdentifier:ANNOTATION_INFO_CELL_IDENTIFIER];
         if (!cell) {
@@ -127,7 +125,7 @@ static NSString *ANNOTATION_INFO_CELL_IDENTIFIER = @"AnnotationInfoCellIdentifie
         
         UIAnnotation *uiAnnotation = [[UIAnnotation alloc]initWithType:TLDescriptorAnnotationTypePoll reaction:nil name:item.title avatar:item.avatar value:-1];
         BOOL hideSeparator = indexPath.row + 1 == self.results.count ? YES : NO;
-        [cell bindWithAnnotation:uiAnnotation hideSeparator:hideSeparator backgroundColor:Design.POPUP_BACKGROUND_COLOR];
+        [cell bindWithAnnotation:uiAnnotation hideSeparator:hideSeparator backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
                 
         return cell;
     }
@@ -156,19 +154,19 @@ static NSString *ANNOTATION_INFO_CELL_IDENTIFIER = @"AnnotationInfoCellIdentifie
     self.tableViewTopConstraint.constant *= Design.HEIGHT_RATIO;
     self.tableViewBottomConstraint.constant = safeAreaInset;
     
-    self.tableView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.tableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     self.tableView.delegate = self;
     self.tableView.dataSource = self;
     [self.tableView registerNib:[UINib nibWithNibName:@"AnnotationInfoCell" bundle:nil] forCellReuseIdentifier:ANNOTATION_INFO_CELL_IDENTIFIER];
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SectionHeaderCell" bundle:nil] forCellReuseIdentifier:SECTION_HEADER_CELL_IDENTIFIER];
 }
 
 - (void)reloadData {
     DDLogVerbose(@"%@ reloadData", LOG_TAG);
     
     [self.tableView reloadData];
-    self.tableView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.tableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
 }
 
 #pragma mark - Private methods

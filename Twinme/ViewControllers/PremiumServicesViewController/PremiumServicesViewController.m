@@ -80,6 +80,7 @@ static CGFloat FEATURE_CELL_HEIGHT;
     
     if (self) {
         _hideDoNotShow = NO;
+        _hideUpdate = NO;
     }
     return self;
 }
@@ -261,6 +262,18 @@ static CGFloat FEATURE_CELL_HEIGHT;
     self.bottomViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     
     self.doNotShowLabelTopConstraint.constant *= Design.HEIGHT_RATIO;
+
+    if (self.hideUpdate) {
+        self.updateView.hidden = YES;
+        self.bottomViewHeightConstraint.constant -= self.updateViewTopConstraint.constant + self.updateViewHeightConstraint.constant;
+        self.updateViewTopConstraint.constant = 0;
+        self.updateViewHeightConstraint.constant = 0;
+    }
+    
+    if (self.hideDoNotShow) {
+        self.doNotShowLabelTopConstraint.constant = 0;
+        self.bottomViewHeightConstraint.constant = 0;
+    }
     
     self.doNotShowLabel.font = Design.FONT_MEDIUM24;
     self.doNotShowLabel.textColor = [UIColor whiteColor];
@@ -311,7 +324,7 @@ static CGFloat FEATURE_CELL_HEIGHT;
 }
 
 - (void)handleDoNotShowAgainTapGesture:(UITapGestureRecognizer *)sender {
-    DDLogVerbose(@"%@ handleCloseTapGesture: %@", LOG_TAG, sender);
+    DDLogVerbose(@"%@ handleDoNotShowAgainTapGesture: %@", LOG_TAG, sender);
     
     if (sender.state == UIGestureRecognizerStateEnded) {
         [self dismissViewControllerAnimated:YES completion:nil];

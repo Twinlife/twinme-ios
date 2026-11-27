@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -22,9 +22,9 @@
 #import <TwinmeCommon/Design.h>
 
 #import "UIView+Toast.h"
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/DefaultConfirmView.h>
 #import <TwinmeCommon/OnboardingConfirmView.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -33,7 +33,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
 static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCellIdentifier";
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *BACKUP_WORDS_CELL_IDENTIFIER = @"BackupWordsCellIdentifier";
 static NSString *BACKUP_INFO_CELL_IDENTIFIER = @"BackupInfoCellIdentifier";
 static NSString *BACKUP_ACTION_CELL_IDENTIFIER = @"BackupActionCellIdentifier";
@@ -161,15 +161,18 @@ typedef enum {
         return [[UIView alloc]init];
     }
     
-    SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-    if (!settingsSectionHeaderCell) {
-        settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     }
     
     NSString *sectionTitle = TwinmeLocalizedStringFromTable(@"backup_view_security", @"LocalizableBackup", nil);
-    [settingsSectionHeaderCell bindWithTitle:sectionTitle backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
+    [settingsSectionHeaderView bindWithTitle:sectionTitle backgroundColor:Design.WHITE_COLOR hideSeparator:YES uppercaseString:YES];
     
-    return settingsSectionHeaderCell;
+    return settingsSectionHeaderView;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
@@ -309,8 +312,12 @@ typedef enum {
     
     [self setNavigationTitle:TwinmeLocalizedStringFromTable(@"backup_view_title", @"LocalizableBackup", nil)];
     
-    UIBarButtonItem *infoBarButtonItem =  [[UIBarButtonItem alloc]initWithImage:[UIImage imageNamed:@"OnboardingInfoIcon"] style:UIBarButtonItemStylePlain target:self action:@selector(infoAction:)];
-    infoBarButtonItem.tintColor = [UIColor whiteColor];
+    UIBarButtonItem *infoBarButtonItem = [[UIBarButtonItem alloc]initWithImage:[UIImage imageNamed:@"OnboardingInfoIcon"] style:UIBarButtonItemStylePlain target:self action:@selector(infoAction:)];
+    if (@available(iOS 26.0, *)) {
+        infoBarButtonItem.tintColor = Design.BLACK_COLOR;
+    } else {
+        infoBarButtonItem.tintColor = [UIColor whiteColor];
+    }
     infoBarButtonItem.accessibilityLabel = TwinmeLocalizedString(@"conversation_view_menu_item_view_info_title", nil);
     self.navigationItem.rightBarButtonItem = infoBarButtonItem;
     
@@ -318,7 +325,7 @@ typedef enum {
     
     [self.tableView registerNib:[UINib nibWithNibName:@"BackupInfoCell" bundle:nil] forCellReuseIdentifier:BACKUP_INFO_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"BackupActionCell" bundle:nil] forCellReuseIdentifier:BACKUP_ACTION_CELL_IDENTIFIER];
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsInformationCell" bundle:nil] forCellReuseIdentifier:SETTINGS_INFORMATION_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"BackupWordsCell" bundle:nil] forCellReuseIdentifier:BACKUP_WORDS_CELL_IDENTIFIER];
     
@@ -333,14 +340,6 @@ typedef enum {
     DDLogVerbose(@"%@ handleCopyWordsTapGesture: %@", LOG_TAG, sender);
     
     [self showSuccessView];
-}
-
-- (void)finish {
-    DDLogVerbose(@"%@ finish", LOG_TAG);
-    
-    if ([[NSFileManager defaultManager]fileExistsAtPath:self.backupPath]) {
-        [[NSFileManager defaultManager]removeItemAtPath:self.backupPath error:nil];
-    }
 }
 
 - (NSString *)getWordsList {

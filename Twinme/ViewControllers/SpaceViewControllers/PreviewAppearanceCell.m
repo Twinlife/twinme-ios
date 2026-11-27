@@ -15,7 +15,7 @@
 #import "PreviewAppearanceCell.h"
 
 #import <TwinmeCommon/Design.h>
-#import "DecoratedLabel.h"
+#import <TwinmeCommon/DecoratedLabel.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;

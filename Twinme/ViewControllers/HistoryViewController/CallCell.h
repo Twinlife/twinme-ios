@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019-2023 twinlife SA.
+ *  Copyright (c) 2019-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -8,12 +8,16 @@
 
 @class UICall;
 
+#import <TwinmeCommon/AbstractTableViewCell.h>
+
 //
 // Interface: CallCell
 //
 
-@interface CallCell : UITableViewCell
+@interface CallCell : AbstractTableViewCell
 
 - (void)bindWithCall:(UICall *)uiCall hideSeparator:(BOOL)hideSeparator;
+
+- (void)updateColor;
 
 @end

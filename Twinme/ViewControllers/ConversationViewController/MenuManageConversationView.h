@@ -6,7 +6,7 @@
  *   Fabrice Trescartes (Fabrice.Trescartes@twin.life)
  */
 
-#import "AbstractMenuView.h"
+#import <TwinmeCommon/AbstractMenuView.h>
 
 @class MenuManageConversationView;
 

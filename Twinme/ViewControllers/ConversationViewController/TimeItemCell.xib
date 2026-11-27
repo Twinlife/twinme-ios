@@ -34,7 +34,7 @@
                 <constraints>
                     <constraint firstAttribute="trailing" secondItem="aXb-DN-GaN" secondAttribute="trailing" id="EWn-41-pvZ"/>
                     <constraint firstAttribute="bottom" secondItem="vjf-QS-YyH" secondAttribute="bottom" constant="4" id="Fec-Od-daS"/>
-                    <constraint firstItem="vjf-QS-YyH" firstAttribute="top" secondItem="H2p-sc-9uM" secondAttribute="top" constant="4" id="R0v-WJ-lcr"/>
+                    <constraint firstItem="vjf-QS-YyH" firstAttribute="top" secondItem="H2p-sc-9uM" secondAttribute="top" priority="999" constant="4" id="R0v-WJ-lcr"/>
                     <constraint firstAttribute="bottom" secondItem="aXb-DN-GaN" secondAttribute="bottom" id="Wv7-VH-BEU"/>
                     <constraint firstItem="aXb-DN-GaN" firstAttribute="top" secondItem="H2p-sc-9uM" secondAttribute="top" id="lw5-In-wWd"/>
                     <constraint firstItem="vjf-QS-YyH" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="34" id="puv-yG-AWJ"/>
@@ -47,6 +47,7 @@
             <connections>
                 <outlet property="messageLabel" destination="vjf-QS-YyH" id="ivV-3l-PEo"/>
                 <outlet property="messageLabelBottomConstraint" destination="Fec-Od-daS" id="K2e-8q-94w"/>
+                <outlet property="messageLabelHeightConstraint" destination="aPm-r0-X89" id="HHq-6B-7Rk"/>
                 <outlet property="messageLabelLeadingConstraint" destination="puv-yG-AWJ" id="nYx-Sn-oWk"/>
                 <outlet property="messageLabelTopConstraint" destination="R0v-WJ-lcr" id="xd7-Zw-oCg"/>
                 <outlet property="messageLabelTrailingConstraint" destination="vQo-uI-gfc" id="1sV-pd-yIM"/>

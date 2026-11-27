@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -31,8 +31,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *checkMarkViewTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UIView *checkMarkView;
 @property (weak, nonatomic) IBOutlet UIImageView *checkMarkImageView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @end
 
@@ -51,7 +49,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     [super awakeFromNib];
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
     self.titleLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.titleTrailingConstraint.constant *= Design.WIDTH_RATIO;
     self.title.font = Design.FONT_REGULAR32;
@@ -66,9 +64,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     checkMarkViewLayer.borderColor = Design.CHECKMARK_BORDER_COLOR.CGColor;
     
     self.checkMarkImageView.tintColor = Design.MAIN_COLOR;
-    
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 
 - (void)bindWithTitle:(NSString *)title checked:(BOOL)checked {
@@ -95,7 +90,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
     self.title.textColor = Design.FONT_COLOR_DEFAULT;
     self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
     self.checkMarkImageView.tintColor = Design.MAIN_COLOR;

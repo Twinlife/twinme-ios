@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -15,14 +15,14 @@
 #import "InvitationCodeViewController.h"
 #import "InvitationCodeCell.h"
 #import "AddInvitationCodeCell.h"
-#import "SectionCallCell.h"
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/InvitationCodeService.h>
 
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertMessageView.h>
 #import "CellActionView.h"
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/DefaultConfirmView.h>
 #import "InvitationCodeShareView.h"
 #import "UIInvitationCode.h"
 
@@ -32,7 +32,7 @@ static const int ddLogLevel = DDLogLevelVerbose;
 static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
-static NSString *SECTION_CELL_IDENTIFIER = @"SectionCallCellIdentifier";
+static NSString *SECTION_HEADER_IDENTIFIER = @"SettingsSectionHeaderViewIdentifier";
 static NSString *ADD_INVITATION_CODE_CELL_IDENTIFIER = @"AddInvitationCodeCellIdentifier";
 static NSString *INVITATION_CODE_CELL_IDENTIFIER = @"InvitationCodeCellIdentifier";
 
@@ -103,7 +103,7 @@ static const int CONTACTS_VIEW_SECTION_COUNT = 2;
         [self.invitationCodeService getInvitations];
     }
     
-    if (!self.showOnboardingView && [self.twinmeApplication startOnboarding:OnboardingTypeMiniCode]) {
+    if (!self.showOnboardingView && [self.twinmeApplication startOnboarding:OnboardingTypeMiniCode] && !self.authenticatorMode) {
         self.showOnboardingView = YES;
         
         [self showOnboarding:NO];
@@ -141,7 +141,7 @@ static const int CONTACTS_VIEW_SECTION_COUNT = 2;
         return Design.SETTING_SECTION_HEIGHT;
     }
     
-    return CGFLOAT_MIN;
+    return Design.EMPTY_HEADER_LARGE_HEIGHT;
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForFooterInSection:(NSInteger)section {
@@ -153,9 +153,16 @@ static const int CONTACTS_VIEW_SECTION_COUNT = 2;
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ viewForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
     
-    SectionCallCell *sectionCallCell = (SectionCallCell *)[tableView dequeueReusableCellWithIdentifier:SECTION_CELL_IDENTIFIER];
-    if (!sectionCallCell) {
-        sectionCallCell = [[SectionCallCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:SECTION_CELL_IDENTIFIER];
+    if (section == 0 || (section == 1 && self.invitationCode.count == 0)) {
+        return [[UIView alloc]init];
+    }
+    
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:SECTION_HEADER_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:SECTION_HEADER_IDENTIFIER];
     }
         
     NSString *sectionName = @"";
@@ -163,9 +170,9 @@ static const int CONTACTS_VIEW_SECTION_COUNT = 2;
         sectionName = TwinmeLocalizedString(@"invitation_code_view_history", nil);
     }
     
-    [sectionCallCell bindWithTitle:sectionName hideSeparator:NO uppercaseString:YES showRightAction:NO];
+    [settingsSectionHeaderView bindWithTitle:sectionName backgroundColor:Design.WHITE_COLOR hideSeparator:YES uppercaseString:YES];
     
-    return sectionCallCell;
+    return settingsSectionHeaderView;
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath  {
@@ -186,7 +193,17 @@ static const int CONTACTS_VIEW_SECTION_COUNT = 2;
             addInvitationCodeCell = [[AddInvitationCodeCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:ADD_INVITATION_CODE_CELL_IDENTIFIER];
         }
         
-        [addInvitationCodeCell bindWithTitle:TwinmeLocalizedString(@"invitation_code_view_create_code", nil) subTitle:TwinmeLocalizedString(@"invitation_code_view_create_code_subtitle", nil)];
+        [addInvitationCodeCell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        
+        if (self.authenticatorMode) {
+            [addInvitationCodeCell bindWithTitle:TwinmeLocalizedString(@"invitation_code_view_create_code", nil) subTitle:TwinmeLocalizedString(@"authenticator_view_authentication_application", nil)];
+        } else {
+            [addInvitationCodeCell bindWithTitle:TwinmeLocalizedString(@"invitation_code_view_create_code", nil) subTitle:TwinmeLocalizedString(@"invitation_code_view_create_code_subtitle", nil)];
+        }
+        
+        [addInvitationCodeCell configureContainerWithBackgroundColor:Design.ADD_CONTAINER_BACKGROUND_COLOR];
+        [addInvitationCodeCell applyContainerPosition:AbstractTableViewCellContainerPositionSingle];
+        [addInvitationCodeCell configureContainerWithGradient];
         
         return addInvitationCodeCell;
     } else {
@@ -196,8 +213,9 @@ static const int CONTACTS_VIEW_SECTION_COUNT = 2;
         }
         
         UIInvitationCode *invitationCode = [self.invitationCode objectAtIndex:indexPath.row];
-        BOOL hideSeparator = indexPath.row + 1 == [self.invitationCode count] ? YES : NO;
-        [invitationCodeCell bindWithInvitation:invitationCode hideSeparator:hideSeparator];
+        [invitationCodeCell bindWithInvitation:invitationCode];
+        [invitationCodeCell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [invitationCodeCell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeFullWidth];
         
         return invitationCodeCell;
     }
@@ -216,8 +234,13 @@ static const int CONTACTS_VIEW_SECTION_COUNT = 2;
         [self deleteInvitationCode:invitationCode];
     }];
     
-    CellActionView *deleteActionView = [[CellActionView alloc]initWithTitle:TwinmeLocalizedString(@"application_remove", nil) icon:@"ToolbarTrash" backgroundColor:[UIColor clearColor] iconWidth:32 iconHeight:38 iconTopMargin:28];
-    deleteAction.image = [deleteActionView imageFromView];
+    if (@available(iOS 26.0, *)) {
+        deleteAction.image = [UIImage imageNamed:@"ToolbarTrash"];
+    } else {
+        CellActionView *deleteActionView = [[CellActionView alloc]initWithTitle:TwinmeLocalizedString(@"application_remove", nil) icon:@"ToolbarTrash" backgroundColor:[UIColor clearColor] iconWidth:32 iconHeight:38 iconTopMargin:28];
+        deleteAction.image = [deleteActionView imageFromView];
+    }
+
     deleteAction.backgroundColor = Design.DELETE_COLOR_RED;
     
     UISwipeActionsConfiguration *swipeActionConfiguration = [UISwipeActionsConfiguration configurationWithActions:@[deleteAction]];
@@ -338,7 +361,7 @@ static const int CONTACTS_VIEW_SECTION_COUNT = 2;
     AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
     alertMessageView.alertMessageViewDelegate = self;
     [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"invitation_code_view_limit_message", nil)];
-    [self.tabBarController.view addSubview:alertMessageView];
+    [self.navigationController.view addSubview:alertMessageView];
     [alertMessageView showAlertView];
 }
 
@@ -410,19 +433,30 @@ static const int CONTACTS_VIEW_SECTION_COUNT = 2;
     
     [self setNavigationTitle:TwinmeLocalizedString(@"add_contact_view_invitation_code_title", nil).capitalizedString];
     
-    UIBarButtonItem *infoBarButtonItem =  [[UIBarButtonItem alloc]initWithImage:[UIImage imageNamed:@"OnboardingInfoIcon"] style:UIBarButtonItemStylePlain target:self action:@selector(handleInfoTapGesture:)];
-    infoBarButtonItem.tintColor = [UIColor whiteColor];
-    infoBarButtonItem.accessibilityLabel = TwinmeLocalizedString(@"conversation_view_menu_item_view_info_title", nil);
-    self.navigationItem.rightBarButtonItem = infoBarButtonItem;
+    if (!self.authenticatorMode) {
+        UIBarButtonItem *infoBarButtonItem =  [[UIBarButtonItem alloc]initWithImage:[UIImage imageNamed:@"OnboardingInfoIcon"] style:UIBarButtonItemStylePlain target:self action:@selector(handleInfoTapGesture:)];
+        
+        if (@available(iOS 26.0, *)) {
+            infoBarButtonItem.tintColor = Design.BLACK_COLOR;
+        } else {
+            infoBarButtonItem.tintColor = [UIColor whiteColor];
+        }
+        
+        infoBarButtonItem.accessibilityLabel = TwinmeLocalizedString(@"conversation_view_menu_item_view_info_title", nil);
+        self.navigationItem.rightBarButtonItem = infoBarButtonItem;
+    }
     
     self.invitationCodeTableView.backgroundColor = Design.WHITE_COLOR;
     self.invitationCodeTableView.delegate = self;
     self.invitationCodeTableView.dataSource = self;
-    self.invitationCodeTableView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+    if (@available(iOS 26.0, *)) {
+        self.invitationCodeTableView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentAutomatic;
+    }
+    
     self.invitationCodeTableView.rowHeight = UITableViewAutomaticDimension;
     self.invitationCodeTableView.estimatedRowHeight = Design.CELL_HEIGHT;
     self.invitationCodeTableView.separatorStyle = UITableViewCellSeparatorStyleNone;
-    [self.invitationCodeTableView registerNib:[UINib nibWithNibName:@"SectionCallCell" bundle:nil] forCellReuseIdentifier:SECTION_CELL_IDENTIFIER];
+    [self.invitationCodeTableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:SECTION_HEADER_IDENTIFIER];
     [self.invitationCodeTableView registerNib:[UINib nibWithNibName:@"AddInvitationCodeCell" bundle:nil] forCellReuseIdentifier:ADD_INVITATION_CODE_CELL_IDENTIFIER];
     [self.invitationCodeTableView registerNib:[UINib nibWithNibName:@"InvitationCodeCell" bundle:nil] forCellReuseIdentifier:INVITATION_CODE_CELL_IDENTIFIER];
     self.invitationCodeTableView.sectionHeaderHeight = CGFLOAT_MIN;
@@ -507,9 +541,14 @@ static const int CONTACTS_VIEW_SECTION_COUNT = 2;
     InvitationCodeShareView *invitationCodeShareView = [[InvitationCodeShareView alloc] init];
     invitationCodeShareView.bottomSheetViewDelegate = self;
     
-    NSMutableString *message = [[NSMutableString alloc] initWithString: TwinmeLocalizedString(@"invitation_code_view_onboarding_message", nil)];
-    [message appendString:@"\n\n"];
-    [message appendString:TwinmeLocalizedString(@"invitation_code_view_success_message", nil)];
+    NSMutableString *message = [[NSMutableString alloc] initWithString:@""];
+    if (self.authenticatorMode) {
+        [message appendString:TwinmeLocalizedString(@"authenticator_view_mini_code_message", nil)];
+    } else {
+        [message appendString:TwinmeLocalizedString(@"invitation_code_view_onboarding_message", nil)];
+        [message appendString:@"\n\n"];
+        [message appendString:TwinmeLocalizedString(@"invitation_code_view_success_message", nil)];
+    }
     
     [invitationCodeShareView initWithTitle:invitationCode.code message:message avatar:nil icon:[UIImage imageNamed:@"ActionBarAddContact"]];
     [self.navigationController.view addSubview:invitationCodeShareView];

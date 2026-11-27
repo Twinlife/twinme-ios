@@ -11,30 +11,14 @@
 @class UIProfile;
 
 //
-// Protocol: DefaultProfileDelegate
-//
-
-@protocol DefaultProfileDelegate <NSObject>
-
-- (void)addContact;
-
-- (void)showProfile;
-
-@end
-
-//
 // Interface: SideMenuViewController
 //
 
 @interface SideMenuViewController : AbstractTwinmeViewController
 
-- (void)setUIProfiles:(NSArray *)uiProfiles;
+- (void)updateUIProfiles:(NSArray<UIProfile *> *)uiProfiles;
 
 - (void)setProfile:(UIProfile *)profile;
-
-- (void)setTransferCall:(TLCallReceiver *)callReceiver;
-
-- (void)deleteTransferCall:(NSUUID *)callReceiverId;
 
 - (void)reloadMenu;
 

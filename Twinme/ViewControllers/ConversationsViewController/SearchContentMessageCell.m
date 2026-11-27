@@ -14,8 +14,8 @@
 #import <TwinmeCommon/Design.h>
 #import <Utils/NSString+Utils.h>
 
-#import "DecoratedLabel.h"
-#import "UIContact.h"
+#import <TwinmeCommon/DecoratedLabel.h>
+#import <TwinmeCommon/UIContact.h>
 #import "UIConversation.h"
 
 #if 0

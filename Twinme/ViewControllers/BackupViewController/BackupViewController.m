@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -21,7 +21,7 @@
 #import "SettingsInformationCell.h"
 
 #import "BackupContentConfirmView.h"
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertMessageView.h>
 
 #import "UIBackupContent.h"
 #import "UIBackupWord.h"
@@ -35,7 +35,7 @@
 
 #import <TwinmeCommon/BackupService.h>
 #import <TwinmeCommon/Design.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 
 #import "UIView+Toast.h"
 
@@ -46,7 +46,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
 static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCellIdentifier";
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *BACKUP_FOOTER_CELL_IDENTIFIER = @"BackupFooterCellIdentifier";
 static NSString *BACKUP_ACTION_CELL_IDENTIFIER = @"BackupActionCellIdentifier";
 static NSString *BACKUP_CONFIRM_CELL_IDENTIFIER = @"BackupConfirmCellIdentifier";
@@ -90,7 +90,7 @@ static NSString *BACKUP_WORDS_CELL_IDENTIFIER = @"BackupWordsCellIdentifier";
     self = [super initWithCoder:coder];
     
     if (self) {
-        _backupService = [[BackupService alloc] initWithTwinmeContext:self.twinmeContext delegate:self];
+        _backupService = [[BackupService alloc] initWithTwinmeContext:self.twinmeContext twinmeApplication:self.twinmeApplication delegate:self];
         _backupWords = [[NSMutableArray alloc]init];
         _confirmBackup = NO;
         _successBackup = NO;
@@ -231,15 +231,18 @@ static NSString *BACKUP_WORDS_CELL_IDENTIFIER = @"BackupWordsCellIdentifier";
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ viewForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
     
-    SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-    if (!settingsSectionHeaderCell) {
-        settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     }
     
     NSString *sectionTitle = TwinmeLocalizedStringFromTable(@"backup_view_security", @"LocalizableBackup", nil);
-    [settingsSectionHeaderCell bindWithTitle:sectionTitle backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
+    [settingsSectionHeaderView bindWithTitle:sectionTitle backgroundColor:Design.WHITE_COLOR hideSeparator:YES uppercaseString:YES];
     
-    return settingsSectionHeaderCell;
+    return settingsSectionHeaderView;
 }
 
 - (UIView *)tableView:(UITableView *)tableView viewForFooterInSection:(NSInteger)section {
@@ -251,7 +254,7 @@ static NSString *BACKUP_WORDS_CELL_IDENTIFIER = @"BackupWordsCellIdentifier";
     }
     
     backupFooterCell.backupFooterDelegate = self;
-    [backupFooterCell bindWithTitle:TwinmeLocalizedStringFromTable(@"backup_view_backup", @"LocalizableBackup", nil) enable:self.confirmBackup backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR];
+    [backupFooterCell bindWithTitle:TwinmeLocalizedStringFromTable(@"backup_view_backup", @"LocalizableBackup", nil) enable:self.confirmBackup backgroundColor:Design.WHITE_COLOR];
     
     return backupFooterCell;
 }
@@ -359,14 +362,14 @@ static NSString *BACKUP_WORDS_CELL_IDENTIFIER = @"BackupWordsCellIdentifier";
     DDLogVerbose(@"%@ didTapCancel: %@", LOG_TAG, abstractConfirmView);
     
     [abstractConfirmView closeConfirmView];
-    [self deleteBackupFile];
+    [self hideOverlay];
 }
 
 - (void)didClose:(nonnull AbstractBottomSheetView *)abstractConfirmView {
     DDLogVerbose(@"%@ didClose: %@", LOG_TAG, abstractConfirmView);
     
     [abstractConfirmView closeConfirmView];
-    [self deleteBackupFile];
+    [self hideOverlay];
 }
 
 - (void)didFinishCloseAnimation:(nonnull AbstractBottomSheetView *)abstractConfirmView {
@@ -393,30 +396,17 @@ static NSString *BACKUP_WORDS_CELL_IDENTIFIER = @"BackupWordsCellIdentifier";
     [alertMessageView removeFromSuperview];
 }
 
-/*#pragma mark - UINavigationControllerDelegate
-
-- (void)navigationController:(UINavigationController *)navigationController willShowViewController:(UIViewController *)viewController animated:(BOOL)animated {
-    DDLogVerbose(@"%@ navigationController: %@ willShowViewController: %@ animated: %@", LOG_TAG, navigationController, viewController, animated ? @"YES" : @"NO");
-    
-    if ([viewController isKindOfClass:[AccountViewController class]] && self.successBackup) {
-        navigationController.delegate = nil;
-        SuccessBackupViewController *successBackupViewController = (SuccessBackupViewController *)[self.storyboard instantiateViewControllerWithIdentifier:@"SuccessBackupViewController"];
-        [successBackupViewController initWithBackupPath:self.backupPath words:self.backupWords backupId:self.backupId];
-        [navigationController pushViewController:successBackupViewController animated:YES];
-    }
-}*/
-
 #pragma mark - Private methods
 
 - (void)initViews {
     DDLogVerbose(@"%@ initViews", LOG_TAG);
     
-    self.view.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
+    self.view.backgroundColor = Design.WHITE_COLOR;
     
     [self setNavigationTitle:TwinmeLocalizedStringFromTable(@"backup_view_title", @"LocalizableBackup", nil)];
     
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsInformationCell" bundle:nil] forCellReuseIdentifier:SETTINGS_INFORMATION_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"BackupFooterCell" bundle:nil] forCellReuseIdentifier:BACKUP_FOOTER_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"BackupActionCell" bundle:nil] forCellReuseIdentifier:BACKUP_ACTION_CELL_IDENTIFIER];
@@ -425,7 +415,7 @@ static NSString *BACKUP_WORDS_CELL_IDENTIFIER = @"BackupWordsCellIdentifier";
     [self.tableView registerNib:[UINib nibWithNibName:@"BackupWordsCell" bundle:nil] forCellReuseIdentifier:BACKUP_WORDS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"BackupWaitingCell" bundle:nil] forCellReuseIdentifier:BACKUP_WAITING_CELL_IDENTIFIER];
     
-    self.tableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
+    self.tableView.backgroundColor = Design.WHITE_COLOR;
     self.tableView.rowHeight = UITableViewAutomaticDimension;
     self.tableView.estimatedRowHeight = Design.SETTING_CELL_HEIGHT;
     
@@ -476,14 +466,8 @@ static NSString *BACKUP_WORDS_CELL_IDENTIFIER = @"BackupWordsCellIdentifier";
     [self.navigationController popViewControllerAnimated:NO];
 }
 
-- (void)deleteBackupFile {
-    DDLogVerbose(@"%@ deleteBackupFile", LOG_TAG);
-    
-    if (self.backupPath) {
-        if ([[NSFileManager defaultManager]fileExistsAtPath:self.backupPath]) {
-            [[NSFileManager defaultManager]removeItemAtPath:self.backupPath error:nil];
-        }
-    }
+- (void)hideOverlay {
+    DDLogVerbose(@"%@ hideOverlay", LOG_TAG);
     
     self.overlayView.hidden = YES;
     [self.activityIndicatorView stopAnimating];
@@ -535,6 +519,8 @@ static NSString *BACKUP_WORDS_CELL_IDENTIFIER = @"BackupWordsCellIdentifier";
     NSString *message;
     if (errorCode == TLBackupServiceErrorCodeNoSpaceLeft) {
         message = TwinmeLocalizedString(@"application_error_no_storage_space", nil);
+    } else if (errorCode == TLBackupServiceErrorCodeEmptyDatabase) {
+        message = TwinmeLocalizedStringFromTable(@"backup_view_empty_database_error", @"LocalizableBackup", nil);
     } else if (errorCode == TLBackupServiceErrorCodeKeyGenFailed && baseErrorCode == TLBaseServiceErrorCodeTwinlifeOffline) {
         message = TwinmeLocalizedString(@"application_connection_status_no_network_message", nil);
     } else {
@@ -551,7 +537,7 @@ static NSString *BACKUP_WORDS_CELL_IDENTIFIER = @"BackupWordsCellIdentifier";
 - (void)updateFont {
     DDLogVerbose(@"%@ updateFont", LOG_TAG);
     
-    self.view.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
+    self.view.backgroundColor = Design.WHITE_COLOR;
     [self.tableView reloadData];
 }
 

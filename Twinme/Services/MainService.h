@@ -38,14 +38,6 @@
 
 - (void)onDeleteProfile:(nonnull NSUUID *)profileId;
 
-- (void)onGetTransfertCall:(nonnull TLCallReceiver *)callReceiver;
-
-- (void)onCreateTransfertCall:(nonnull TLCallReceiver *)callReceiver;
-
-- (void)onUpdateTransfertCall:(nonnull TLCallReceiver *)callReceiver;
-
-- (void)onDeleteTransfertCall:(nonnull NSUUID *)callReceiverId;
-
 - (void)onOpenURL:(nonnull NSURL *)url;
 
 - (void)onFatalError:(TLBaseServiceErrorCode)errorCode databaseError:(nullable NSError *)databaseError;

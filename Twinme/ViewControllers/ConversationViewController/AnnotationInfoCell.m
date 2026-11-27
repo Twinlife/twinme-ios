@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2024 twinlife SA.
+ *  Copyright (c) 2024-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -14,8 +14,8 @@
 
 #import <TwinmeCommon/Design.h>
 #import "UIAnnotation.h"
-#import "UIContact.h"
-#import "UIReaction.h"
+#import <TwinmeCommon/UIContact.h>
+#import <TwinmeCommon/UIReaction.h>
 
 #import <Utils/NSString+Utils.h>
 
@@ -44,9 +44,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *dateInfoLabelWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *dateInfoTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UILabel *dateInfoLabel;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewBottomConstraint;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @end
 
@@ -66,8 +63,8 @@ static const int ddLogLevel = DDLogLevelWarning;
 
     self.selectionStyle = UITableViewCellSelectionStyleNone;
     
-    self.backgroundColor = Design.WHITE_COLOR;
-    
+    self.contentView.backgroundColor = [UIColor clearColor];
+
     self.avatarViewHeightConstraint.constant = Design.AVATAR_HEIGHT;
     self.avatarViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
     
@@ -92,18 +89,12 @@ static const int ddLogLevel = DDLogLevelWarning;
     if ([[UIApplication sharedApplication] userInterfaceLayoutDirection] == UIUserInterfaceLayoutDirectionRightToLeft) {
         self.dateInfoLabel.textAlignment = NSTextAlignmentLeft;
     }
-    
-    self.separatorViewBottomConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
-    self.separatorView.alpha = 0.5f;
 }
 
 - (void)bindWithAnnotation:(UIAnnotation *)uiAnnotation hideSeparator:(BOOL)hideSeparator backgroundColor:(UIColor *)backgroundColor {
     DDLogVerbose(@"%@ bindWithAnnotation: %@", LOG_TAG, uiAnnotation);
     
-    self.backgroundColor = backgroundColor;
+    [self configureContainerWithBackgroundColor:backgroundColor];
     self.nameLabel.text = uiAnnotation.name;
     self.avatarView.image = uiAnnotation.avatar;
     self.nameLabel.font = Design.FONT_REGULAR30;
@@ -157,7 +148,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 
 - (void)updateColor {
     
-    self.backgroundColor = Design.WHITE_COLOR;
+    self.contentView.backgroundColor = [UIColor clearColor];
     self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
     self.dateInfoLabel.textColor = Design.FONT_COLOR_DEFAULT;
 }

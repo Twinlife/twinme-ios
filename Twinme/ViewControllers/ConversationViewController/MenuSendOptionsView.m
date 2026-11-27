@@ -12,7 +12,7 @@
 
 #import "MenuSendOptionsView.h"
 #import "MessageSettingsViewController.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 #import "SettingsValueItemCell.h"
 #import "SettingsItemCell.h"
@@ -208,7 +208,7 @@ typedef enum {
         UIImage *icon = [UIImage imageNamed:@"SendOptionEphemeralIcon"];
 
         cell.forceDarkMode = self.forceDarkMode;
-        [cell bindWithTitle:title value:value icon:icon];
+        [cell bindWithTitle:title value:value icon:icon backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
         
         return cell;
     } else {
@@ -241,7 +241,7 @@ typedef enum {
             icon = self.allowCopy ? [UIImage imageNamed:@"SendOptionCopyAllowedIcon"] : [UIImage imageNamed:@"SendOptionCopyIcon"];
         }
         
-        [cell bindWithTitle:title subTitle:nil  icon:icon stateSwitch:switchState tagSwitch:tag hiddenSwitch:NO disableSwitch:disableSwitch backgroundColor:Design.POPUP_BACKGROUND_COLOR hiddenSeparator:hideSeparator];
+        [cell bindWithTitle:title subTitle:nil  icon:icon stateSwitch:switchState tagSwitch:tag hiddenSwitch:NO disableSwitch:disableSwitch backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR hiddenSeparator:hideSeparator];
         
         return cell;
     }

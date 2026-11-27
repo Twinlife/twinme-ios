@@ -12,7 +12,7 @@
 
 #import "DocumentCell.h"
 
-#import "Item.h"
+#import <TwinmeCommon/Item.h>
 #import "FileItem.h"
 #import "PeerFileItem.h"
 

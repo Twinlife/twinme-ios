@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -23,7 +23,7 @@
 #import "LinkCell.h"
 #import "ConversationFilesSectionCell.h"
 
-#import "Item.h"
+#import <TwinmeCommon/Item.h>
 #import "ImageItem.h"
 #import "VideoItem.h"
 #import "PeerImageItem.h"
@@ -660,7 +660,6 @@ typedef enum {
     self.view.backgroundColor = Design.WHITE_COLOR;
         
     self.selectBarButtonItem = [[UIBarButtonItem alloc]initWithTitle:TwinmeLocalizedString(@"application_select", nil) style:UIBarButtonItemStylePlain target:self action:@selector(handleSelectTapGesture:)];
-    [self.selectBarButtonItem setTitleTextAttributes: @{NSFontAttributeName : Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
     self.navigationItem.rightBarButtonItem = self.selectBarButtonItem;
     
     [self setNavigationTitle:self.originator.name];
@@ -713,6 +712,11 @@ typedef enum {
     [customTabs addObject:[[UICustomTab alloc]initWithTitle:TwinmeLocalizedString(@"conversation_files_view_links", nil) tag:TLTypeFileLink isSelected:NO]];
     
     self.customTabView = [[CustomTabView alloc] initWithCustomTab:customTabs];
+    
+    if (@available(iOS 26.0, *)) {
+        [self.customTabView updateColor:Design.WHITE_COLOR mainColor:Design.MAIN_COLOR textSelectedColor:[UIColor whiteColor] borderColor:Design.GREY_ITEM];
+    }
+    
     self.customTabView.customTabViewDelegate = self;
     [self.customTabContainerView addSubview:self.customTabView];
 }
@@ -851,21 +855,16 @@ typedef enum {
 - (void)startFullScreenMediaViewController:(Item *)item {
     DDLogVerbose(@"%@ startFullScreenMediaViewController", LOG_TAG);
     
-    int index = 0;
-    int itemIndex = 0;
     NSMutableArray *medias = [[NSMutableArray alloc]init];
     for (UIFileSection *fileSection in self.filesSection) {
         for (Item *lItem in [fileSection getItems]) {
             [medias addObject:lItem];
-            if ([lItem.descriptorId isEqual:item.descriptorId]) {
-                itemIndex = index;
-            }
-            index++;
         }
     }
     
     FullScreenMediaViewController *fullscreenMediaViewController = (FullScreenMediaViewController *)[self.storyboard instantiateViewControllerWithIdentifier:@"FullScreenMediaViewController"];
-    [fullscreenMediaViewController initWithItems:medias atIndex:itemIndex conversationId:self.conversationId originator:self.originator];
+    [fullscreenMediaViewController initWithItems:medias descriptorId:item.descriptorId
+                                 conversationId:self.conversationId originator:self.originator];
     [self presentViewController:fullscreenMediaViewController animated:YES completion:nil];
 }
 

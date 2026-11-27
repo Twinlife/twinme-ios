@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2024 twinlife SA.
+ *  Copyright (c) 2024-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -11,6 +11,10 @@
 #import "PremiumFeatureConfirmView.h"
 
 #import "PremiumServicesViewController.h"
+#import <TwinmeCommon/TwinmeNavigationController.h>
+
+#import "BottomSheetActionCell.h"
+#import "UIBottomSheetActionItem.h"
 
 #import <Utils/NSString+Utils.h>
 
@@ -25,21 +29,26 @@ static const int ddLogLevel = DDLogLevelVerbose;
 static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
+static NSString *BOTTOM_SHEET_ACTION_CELL_IDENTIFIER = @"BottomSheetActionCellIdentifier";
+
+static const CGFloat DESIGN_ACTION_HEIGHT = 120;
+
 //
 // Interface: PremiumFeatureConfirmView ()
 //
 
-@interface PremiumFeatureConfirmView ()
+@interface PremiumFeatureConfirmView () <UITableViewDelegate, UITableViewDataSource, BottomSheetActionDelegate>
 
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *premiumFeatureImageViewTopConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *premiumFeatureImageViewWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *premiumFeatureImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *premiumFeatureImageView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *premiumFeatureLinkLabelTopConstraint;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *premiumFeatureLinkLabelWidthConstraint;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *premiumFeatureLinkLabelHeightConstraint;
-@property (weak, nonatomic) IBOutlet UILabel *premiumFeatureLinkLabel;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *actionTableViewTopConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *actionTableViewBottomConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *actionTableViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet UITableView *actionTableView;
 
+@property (nonatomic) NSArray<UIBottomSheetActionItem *> *items;
 @property (nonatomic) UIViewController *parentViewController;
 
 @end
@@ -63,6 +72,9 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.translatesAutoresizingMaskIntoConstraints = NO;
     
     if (self) {
+        _items = @[[[UIBottomSheetActionItem alloc] initWithType:BottomSheetActionItemTypeStore],
+                   [[UIBottomSheetActionItem alloc] initWithType:BottomSheetActionItemTypePremium]];
+        
         [self initViews];
     }
     return self;
@@ -76,6 +88,81 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.parentViewController = parentViewController;
 }
 
+#pragma mark - BottomSheetActionDelegate
+
+- (void)didTapAction:(UIBottomSheetActionItem *)item {
+    DDLogVerbose(@"%@ didTapAction: %@", LOG_TAG, item);
+    
+    [Utils hapticFeedback:UIImpactFeedbackStyleMedium];
+    
+    switch (item.type) {
+        case BottomSheetActionItemTypePremium: {
+            PremiumServicesViewController *premiumServicesViewController = [[UIStoryboard storyboardWithName:@"iPhone" bundle:nil] instantiateViewControllerWithIdentifier:@"PremiumServicesViewController"];
+            premiumServicesViewController.hideDoNotShow = YES;
+            [self.parentViewController presentViewController:premiumServicesViewController animated:YES completion:^{
+                [self closeConfirmView];
+            }];
+            break;
+        }
+            
+        case BottomSheetActionItemTypeStore: {
+            [[UIApplication sharedApplication] openURL:[NSURL URLWithString:TwinmeLocalizedString(@"twinme_plus_link", nil)] options:@{} completionHandler:nil];
+            [self closeConfirmView];
+            break;
+        }
+            
+        default:
+            break;
+    }
+    
+}
+
+#pragma mark - UITableViewDataSource
+
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
+    DDLogVerbose(@"%@ numberOfSectionsInTableView: %@", LOG_TAG, tableView);
+    
+    return 1;
+}
+
+- (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath  {
+    DDLogVerbose(@"%@ tableView: %@ heightForRowAtIndexPath: %@", LOG_TAG, tableView, indexPath);
+    
+    return roundf(DESIGN_ACTION_HEIGHT * Design.HEIGHT_RATIO);
+}
+
+- (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
+    DDLogVerbose(@"%@ tableView: %@ heightForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
+    
+    return CGFLOAT_MIN;
+}
+
+- (CGFloat)tableView:(UITableView *)tableView heightForFooterInSection:(NSInteger)section {
+    DDLogVerbose(@"%@ tableView: %@ heightForFooterInSection: %ld", LOG_TAG, tableView, (long)section);
+    
+    return CGFLOAT_MIN;
+}
+
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
+    DDLogVerbose(@"%@ tableView: %@ numberOfRowsInSection: %ld", LOG_TAG, tableView, (long)section);
+    
+    return self.items.count;
+}
+
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
+    DDLogVerbose(@"%@ tableView: %@ cellForRowAtIndexPath: %@", LOG_TAG, tableView, indexPath);
+    
+    UIBottomSheetActionItem *item = [self.items objectAtIndex:indexPath.row];
+    
+    BottomSheetActionCell *bottomSheetActionCell = (BottomSheetActionCell *)[tableView dequeueReusableCellWithIdentifier:BOTTOM_SHEET_ACTION_CELL_IDENTIFIER];
+    if (!bottomSheetActionCell) {
+        bottomSheetActionCell = [[BottomSheetActionCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:BOTTOM_SHEET_ACTION_CELL_IDENTIFIER];
+    }
+    bottomSheetActionCell.bottomSheetActionDelegate = self;
+    [bottomSheetActionCell bindWithItem:item];
+    return bottomSheetActionCell;
+}
+
 - (void)initViews {
     DDLogVerbose(@"%@ initViews", LOG_TAG);
     
@@ -85,21 +172,18 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.premiumFeatureImageViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.premiumFeatureImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     
-    self.premiumFeatureLinkLabelTopConstraint.constant *= Design.HEIGHT_RATIO;
-    self.premiumFeatureLinkLabelWidthConstraint.constant *= Design.WIDTH_RATIO;
-    self.premiumFeatureLinkLabelHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.actionTableViewTopConstraint.constant *= Design.HEIGHT_RATIO;
+    self.actionTableViewBottomConstraint.constant *= Design.HEIGHT_RATIO;
+    self.actionTableViewHeightConstraint.constant = roundf(DESIGN_ACTION_HEIGHT * Design.HEIGHT_RATIO) * self.items.count;
     
-    self.premiumFeatureLinkLabel.font = Design.FONT_MEDIUM34;
-    self.premiumFeatureLinkLabel.textColor = Design.MAIN_COLOR;
-    self.premiumFeatureLinkLabel.userInteractionEnabled = YES;
+    self.actionTableView.separatorStyle = UITableViewCellSeparatorStyleNone;
+    [self.actionTableView registerNib:[UINib nibWithNibName:@"BottomSheetActionCell" bundle:nil] forCellReuseIdentifier:BOTTOM_SHEET_ACTION_CELL_IDENTIFIER];
     
-    NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] initWithString:TwinmeLocalizedString(@"about_view_premium_services", nil)];
-    [attributedString addAttribute:NSUnderlineStyleAttributeName value:@1 range:NSMakeRange(0,[attributedString length])];
-    [self.premiumFeatureLinkLabel setAttributedText:attributedString];
+    self.actionTableView.backgroundColor = [UIColor clearColor];
+    self.actionTableView.dataSource = self;
+    self.actionTableView.scrollEnabled = NO;
+    self.actionTableView.rowHeight = roundf(DESIGN_ACTION_HEIGHT * Design.HEIGHT_RATIO);
     
-    UITapGestureRecognizer *linkGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleTapLink:)];
-    [self.premiumFeatureLinkLabel addGestureRecognizer:linkGestureRecognizer];
-        
     self.bulletView.hidden = YES;
     self.iconView.hidden = YES;
     self.avatarContainerView.hidden = YES;
@@ -107,22 +191,9 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.messageLabel.text = TwinmeLocalizedString(@"migration_twinme_plus_view_premium_feature", nil);
     self.confirmLabel.text = TwinmeLocalizedString(@"migration_twinme_plus_view_premium_title", nil);
         
+    self.confirmView.hidden = YES;
     self.confirmView.backgroundColor = Design.MAIN_COLOR;
     self.cancelLabel.textColor = Design.FONT_COLOR_DEFAULT;
-}
-
-- (void)handleTapLink:(UITapGestureRecognizer *)sender {
-    DDLogVerbose(@"%@ UITapGestureRecognizer: %@", LOG_TAG, sender);
-    
-    if (sender.state == UIGestureRecognizerStateEnded) {
-        [Utils hapticFeedback:UIImpactFeedbackStyleMedium];
-        
-        PremiumServicesViewController *premiumServicesViewController = [[UIStoryboard storyboardWithName:@"iPhone" bundle:nil] instantiateViewControllerWithIdentifier:@"PremiumServicesViewController"];
-        premiumServicesViewController.hideDoNotShow = YES;
-        [self.parentViewController presentViewController:premiumServicesViewController animated:YES completion:^{
-            [self closeConfirmView];
-        }];
-    }
 }
 
 - (void)updateColor {

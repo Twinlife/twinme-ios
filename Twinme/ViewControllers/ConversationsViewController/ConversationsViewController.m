@@ -26,7 +26,7 @@
 #import "AddProfileViewController.h"
 #import "AddContactViewController.h"
 #import "ConversationsViewController.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 #import "NewConversationViewController.h"
 #import "ShowContactViewController.h"
 #import "ShowGroupViewController.h"
@@ -37,12 +37,12 @@
 
 #import "ConversationCell.h"
 #import "SearchContentMessageCell.h"
-#import "ContactCell.h"
+#import <TwinmeCommon/ContactCell.h>
 #import "EnableNotificationCell.h"
 #import "SearchSectionCell.h"
 #import "SearchSectionFooterCell.h"
 #import "UIConversation.h"
-#import "UIContact.h"
+#import <TwinmeCommon/UIContact.h>
 #import "UICustomTab.h"
 #import "UITimeout.h"
 
@@ -170,6 +170,7 @@ static int LAST_USED_CONVERSATION_COUNT = 99999;
 @property (nonatomic) ChatService *chatService;
 @property (nonatomic) BOOL needRefresh;
 @property (nonatomic) BOOL visible;
+@property (nonatomic) BOOL hasLoadedConversations;
 @property (nonatomic) BOOL onlyGroups;
 @property (nonatomic) BOOL keyboardHidden;
 @property (nonatomic) BOOL isNotificationEnabled;
@@ -247,6 +248,9 @@ static int LAST_USED_CONVERSATION_COUNT = 99999;
     self.cellHeight = 0;
     
     [super viewWillAppear:animated];
+
+    [self.navigationController.navigationBar setPrefersLargeTitles:YES];
+    self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeAlways;
     
     if (self.needRefresh) {
         self.needRefresh = NO;
@@ -286,7 +290,9 @@ static int LAST_USED_CONVERSATION_COUNT = 99999;
     self.visible = NO;
     [super viewWillDisappear:animated];
     
-    [self.navigationController.navigationBar setPrefersLargeTitles:NO];
+    if (self.navigationController.topViewController != self) {
+        [self.navigationController.navigationBar setPrefersLargeTitles:NO];
+    }
 }
 
 - (BOOL)hidesBottomBarWhenPushed {
@@ -503,6 +509,8 @@ static int LAST_USED_CONVERSATION_COUNT = 99999;
 
 - (void)onGetConversations:(NSArray<TLConversationDescriptorPair *> *)conversations {
     DDLogVerbose(@"%@ onGetConversations: %@", LOG_TAG, conversations);
+
+    self.hasLoadedConversations = YES;
     
     [self.uiConversations removeAllObjects];
     
@@ -1012,8 +1020,13 @@ static int LAST_USED_CONVERSATION_COUNT = 99999;
             [self openResetConversationConfirmView:self.resetConversation.uiContact.avatar];
         }];
         
-        CellActionView *deleteActionView = [[CellActionView alloc]initWithTitle:TwinmeLocalizedString(@"main_view_reset_conversation", nil) icon:@"ToolbarTrash" backgroundColor:[UIColor clearColor] iconWidth:32 iconHeight:38 iconTopMargin:28];
-        deleteAction.image = [deleteActionView imageFromView];
+        if (@available(iOS 26.0, *)) {
+            deleteAction.image = [UIImage imageNamed:@"ToolbarTrash"];
+        } else {
+            CellActionView *deleteActionView = [[CellActionView alloc]initWithTitle:TwinmeLocalizedString(@"main_view_reset_conversation", nil) icon:@"ToolbarTrash" backgroundColor:[UIColor clearColor] iconWidth:32 iconHeight:38 iconTopMargin:28];
+            deleteAction.image = [deleteActionView imageFromView];
+        }
+        
         deleteAction.backgroundColor = Design.DELETE_COLOR_RED;
         
         UISwipeActionsConfiguration *swipeActionConfiguration = [UISwipeActionsConfiguration configurationWithActions:@[deleteAction]];
@@ -1343,49 +1356,55 @@ static int LAST_USED_CONVERSATION_COUNT = 99999;
     [self setNavigationTitle:TwinmeLocalizedString(@"conversations_view_title", nil).capitalizedString];
     
     self.segmentedControl = [[UISegmentedControl alloc]initWithItems:@[TwinmeLocalizedString(@"calls_view_all_call_segmented_control", nil), TwinmeLocalizedString(@"share_view_group_list", nil)]];
-    [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, [UIColor whiteColor], NSForegroundColorAttributeName, nil] forState:UIControlStateNormal];
-    [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.MAIN_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateSelected];
-    self.segmentedControl.selectedSegmentIndex = 0;
-    self.segmentedControl.tintColor = [UIColor whiteColor];
-    self.segmentedControl.selectedSegmentTintColor = [UIColor whiteColor];
+
+    if (@available(iOS 26.0, *)) {
+        [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.BLACK_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateNormal];
+        [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.MAIN_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateSelected];
+    } else {
+        self.segmentedControl.tintColor = [UIColor whiteColor];
+        self.segmentedControl.selectedSegmentTintColor = [UIColor whiteColor];
+        [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, [UIColor whiteColor], NSForegroundColorAttributeName, nil] forState:UIControlStateNormal];
+        [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.MAIN_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateSelected];
+    }
     
+    self.segmentedControl.selectedSegmentIndex = 0;
     [self.segmentedControl addTarget:self action:@selector(segmentedControlValueDidChange:) forControlEvents:UIControlEventValueChanged];
     
     self.navigationItem.titleView = self.segmentedControl;
     
-    self.addChatBarButtonItem = [[UIBarButtonItem alloc]initWithImage:[UIImage imageNamed:@"ActionBarNewChat"] style:UIBarButtonItemStylePlain target:self action:@selector(handleAddChatTapGesture:)];
+    if (@available(iOS 26.0, *)) {
+        UIImage *addChatImage = [[UIImage imageNamed:@"ActionBarNewChat"] imageWithTintColor:[UIColor whiteColor] renderingMode:UIImageRenderingModeAlwaysOriginal];
+        self.addChatBarButtonItem = [[UIBarButtonItem alloc]initWithImage:addChatImage style:UIBarButtonItemStyleProminent target:self action:@selector(handleAddChatTapGesture:)];
+        self.addChatBarButtonItem.tintColor = Design.MAIN_COLOR;
+        self.addChatBarButtonItem.sharesBackground = NO;
+    } else {
+        self.addChatBarButtonItem = [[UIBarButtonItem alloc]initWithImage:[UIImage imageNamed:@"ActionBarNewChat"] style:UIBarButtonItemStylePlain target:self action:@selector(handleAddChatTapGesture:)];
+    }
+
     self.addChatBarButtonItem.accessibilityLabel = TwinmeLocalizedString(@"conversations_view_title", nil);
     self.navigationItem.rightBarButtonItem = self.addChatBarButtonItem;
     
     self.searchController = [[UISearchController alloc]initWithSearchResultsController:nil];
-    self.searchController.delegate = self;
+    self.searchController.searchBar.delegate = self;
+    self.searchController.searchBar.searchBarStyle = UISearchBarStyleProminent;
     self.searchController.obscuresBackgroundDuringPresentation = NO;
     self.searchController.searchBar.placeholder = TwinmeLocalizedString(@"application_search_hint", nil);
     self.searchController.searchBar.backgroundColor = [UIColor clearColor];
-    
-    UISearchBar *conversationSearchBar = self.searchController.searchBar;
-    conversationSearchBar.barStyle = UIBarStyleDefault;
-    conversationSearchBar.searchBarStyle = UISearchBarStyleProminent;
-    conversationSearchBar.translucent = NO;
-    conversationSearchBar.barTintColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
-    conversationSearchBar.tintColor = [UIColor whiteColor];
-    conversationSearchBar.backgroundImage  = [UIImage new];
-    conversationSearchBar.placeholder = TwinmeLocalizedString(@"application_search_hint", nil);
-    conversationSearchBar.backgroundColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
-    conversationSearchBar.delegate = self;
-    
-    self.searchController.searchBar.translucent = YES;
-    self.searchController.searchBar.delegate = self;
-    self.searchController.searchBar.backgroundColor = [UIColor clearColor];
-    self.searchController.searchBar.searchTextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
     self.searchController.searchBar.searchTextField.tintColor = [UIColor darkGrayColor];
-    self.searchController.searchBar.translucent = YES;
-    self.searchController.searchBar.delegate = self;
-    self.navigationItem.searchController = self.searchController;
+    self.searchController.searchBar.translucent = NO;
+    
+    if (@available(iOS 26.0, *)) {
+        self.navigationItem.hidesSearchBarWhenScrolling = NO;
+        self.searchController.searchBar.searchTextField.backgroundColor = Design.ADD_CONTAINER_BACKGROUND_COLOR;
+        self.conversationsTableView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentAutomatic;
+        self.conversationsTableView.backgroundColor = [UIColor clearColor];
+    } else {
+        self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
+        self.conversationsTableView.backgroundColor = Design.WHITE_COLOR;
+    }
     
     self.conversationsTableView.delegate = self;
     self.conversationsTableView.dataSource = self;
-    self.conversationsTableView.backgroundColor = Design.WHITE_COLOR;
     self.conversationsTableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     [self.conversationsTableView registerNib:[UINib nibWithNibName:@"ConversationCell" bundle:nil] forCellReuseIdentifier:CONVERSATION_CELL_IDENTIFIER];
     [self.conversationsTableView registerNib:[UINib nibWithNibName:@"EnableNotificationCell" bundle:nil] forCellReuseIdentifier:ENABLE_NOTIFICATION_CELL_IDENTIFIER];
@@ -1756,8 +1775,7 @@ static int LAST_USED_CONVERSATION_COUNT = 99999;
         
         self.navigationItem.titleView = nil;
         [self setNavigationTitle:TwinmeLocalizedString(@"conversations_view_title", nil).capitalizedString];
-        [self.navigationController.navigationBar setPrefersLargeTitles:NO];
-        self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
+        self.navigationItem.largeTitleDisplayMode = self.hasLoadedConversations ? UINavigationItemLargeTitleDisplayModeNever : UINavigationItemLargeTitleDisplayModeAlways;
         self.navigationItem.searchController = nil;
     } else if (self.uiConversations.count == 0 && !self.searchController.active) {
         self.addChatBarButtonItem.enabled = YES;
@@ -1774,8 +1792,7 @@ static int LAST_USED_CONVERSATION_COUNT = 99999;
         self.navigationItem.titleView = nil;
         [self setNavigationTitle:TwinmeLocalizedString(@"conversations_view_title", nil).capitalizedString];
         
-        [self.navigationController.navigationBar setPrefersLargeTitles:NO];
-        self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
+        self.navigationItem.largeTitleDisplayMode = self.hasLoadedConversations ? UINavigationItemLargeTitleDisplayModeNever : UINavigationItemLargeTitleDisplayModeAlways;
         self.navigationItem.searchController = nil;
     } else {
         self.addChatBarButtonItem.enabled = YES;
@@ -1787,8 +1804,7 @@ static int LAST_USED_CONVERSATION_COUNT = 99999;
         self.startConversationView.hidden = YES;
         
         self.navigationItem.titleView = self.segmentedControl;
-        [self.navigationController.navigationBar setPrefersLargeTitles:YES];
-        self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeAutomatic;
+        self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeAlways;
         self.navigationItem.searchController = self.searchController;
     }
     
@@ -1915,8 +1931,15 @@ static int LAST_USED_CONVERSATION_COUNT = 99999;
     self.inviteContactLabel.font = Design.FONT_MEDIUM34;
     self.transferLabel.font = Design.FONT_REGULAR26;
     
-    [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, [UIColor whiteColor], NSForegroundColorAttributeName, nil] forState:UIControlStateNormal];
-    [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.MAIN_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateSelected];
+    if (@available(iOS 26.0, *)) {
+        [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.BLACK_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateNormal];
+        [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.MAIN_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateSelected];
+    } else {
+        self.segmentedControl.tintColor = [UIColor whiteColor];
+        self.segmentedControl.selectedSegmentTintColor = [UIColor whiteColor];
+        [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, [UIColor whiteColor], NSForegroundColorAttributeName, nil] forState:UIControlStateNormal];
+        [self.segmentedControl setTitleTextAttributes:[NSDictionary dictionaryWithObjectsAndKeys: Design.FONT_REGULAR32, NSFontAttributeName, Design.MAIN_COLOR, NSForegroundColorAttributeName, nil] forState:UIControlStateSelected];
+    }
 }
 
 - (CGFloat)getCellHeight {
@@ -1945,14 +1968,22 @@ static int LAST_USED_CONVERSATION_COUNT = 99999;
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
     self.view.backgroundColor = Design.WHITE_COLOR;
-    self.conversationsTableView.backgroundColor = Design.WHITE_COLOR;
     self.searchTableView.backgroundColor = Design.WHITE_COLOR;
     
     self.searchController.searchBar.barTintColor = Design.NAVIGATION_BAR_BACKGROUND_COLOR;
     self.searchController.searchBar.backgroundColor = [UIColor clearColor];
-    self.searchController.searchBar.searchTextField.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
     self.searchController.searchBar.searchTextField.tintColor = Design.FONT_COLOR_DEFAULT;
     self.searchController.searchBar.searchTextField.textColor = Design.FONT_COLOR_DEFAULT;
+    
+    if (@available(iOS 26.0, *)) {
+        self.addChatBarButtonItem.tintColor = Design.MAIN_COLOR;
+        self.searchController.searchBar.searchTextField.backgroundColor = Design.ADD_CONTAINER_BACKGROUND_COLOR;
+        self.conversationsTableView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentAutomatic;
+        self.conversationsTableView.backgroundColor = [UIColor clearColor];
+    } else {
+        self.searchController.searchBar.searchTextField.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
+        self.conversationsTableView.backgroundColor = Design.WHITE_COLOR;
+    }
     
     UIImageView *glassIconImageView = (UIImageView *)self.searchController.searchBar.searchTextField.leftView;
     glassIconImageView.image = [glassIconImageView.image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
@@ -1972,6 +2003,16 @@ static int LAST_USED_CONVERSATION_COUNT = 99999;
     self.noResultFoundLabel.textColor = Design.FONT_COLOR_DESCRIPTION;
     
     [self.customTabView updateColor:Design.WHITE_COLOR mainColor:Design.MAIN_COLOR textSelectedColor:[UIColor whiteColor] borderColor:Design.GREY_ITEM];
+    
+    for (UITableViewCell *cell in self.conversationsTableView.visibleCells) {
+        if ([cell isKindOfClass:[ConversationCell class]]) {
+            ConversationCell *conversationCell = (ConversationCell *)cell;
+            [conversationCell updateColor];
+        } else if ([cell isKindOfClass:[EnableNotificationCell class]]) {
+            EnableNotificationCell *enableNotificationCell = (EnableNotificationCell *)cell;
+            [enableNotificationCell updateColor];
+        }
+    }
 }
 
 @end

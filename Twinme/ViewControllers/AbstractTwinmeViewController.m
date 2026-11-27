@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2018-2024 twinlife SA.
+ *  Copyright (c) 2018-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -27,7 +27,7 @@
 
 #import "LastVersionManager.h"
 #import <TwinmeCommon/AbstractBottomSheetView.h>
-#import "AbstractMenuView.h"
+#import <TwinmeCommon/AbstractMenuView.h>
 #import <TwinmeCommon/UIViewController+Utils.h>
 
 #if 0
@@ -39,6 +39,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 static CGFloat DESIGN_LEFT_BUTTON_WIDTH = 70.0;
 static CGFloat DESIGN_LEFT_BUTTON_HEIGHT = 44.0;
 static CGFloat DESIGN_AVATAR_HEIGHT = 36.0;
+static CGFloat DESIGN_AVATAR_INSET = 4.0;
 static CGFloat DESIGN_UPDATE_VERSION_HEIGHT = 12.0;
 static CGFloat DESIGN_UPDATE_VERSION_MARGIN = 4.0;
 
@@ -78,6 +79,30 @@ static CGFloat DESIGN_UPDATE_VERSION_MARGIN = 4.0;
         [self setModalPresentationStyle:UIModalPresentationFullScreen];
     }
     return self;
+}
+
+- (instancetype)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil {
+    
+    self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil];
+    
+    if (self) {
+        _navigationBarTitle = @"";
+        _isAppear = NO;
+        
+        ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
+        _twinmeApplication = [delegate twinmeApplication];
+        _twinmeContext = [delegate twinmeContext];
+        
+        [self setModalPresentationStyle:UIModalPresentationFullScreen];
+    }
+    return self;
+}
+
+- (void)viewDidLoad {
+    
+    [super viewDidLoad];
+    
+    [self initAbstractView];
 }
 
 - (void)viewWillAppear:(BOOL)animated {
@@ -165,6 +190,11 @@ static CGFloat DESIGN_UPDATE_VERSION_MARGIN = 4.0;
 
 - (UIStatusBarStyle)preferredStatusBarStyle {
     
+    if (@available(iOS 26.0, *)) {
+        if (![self.twinmeApplication darkModeEnable:[self currentSpaceSettings]]) {
+            return UIStatusBarStyleDarkContent;
+        }
+    }
     return UIStatusBarStyleLightContent;
 }
 
@@ -231,9 +261,24 @@ static CGFloat DESIGN_UPDATE_VERSION_MARGIN = 4.0;
     [delegate.mainViewController openSideMenu:animated];
 }
 
+- (void)initAbstractView {
+    DDLogVerbose(@"%@ initAbstractView", LOG_TAG);
+    
+    if (self.modalSettings) {
+        self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithImage:[UIImage imageNamed:@"ActionClose"] style:UIBarButtonItemStylePlain target:self action:@selector(handleCloseTap:)];
+    }
+}
+
 - (void)handleLeftAvatarTapGesture:(UITapGestureRecognizer *)sender {
+    DDLogVerbose(@"%@ handleLeftAvatarTapGesture: %@", LOG_TAG, sender);
     
     [self openSideMenu:YES];
+}
+
+- (void)handleCloseTap:(UIBarButtonItem *)sender {
+    DDLogVerbose(@"%@ handleCloseTap: %@", LOG_TAG, sender);
+
+    [self.navigationController dismissViewControllerAnimated:YES completion:nil];
 }
 
 - (void)setLeftBarButtonItem:(nonnull AbstractTwinmeService *)service profile:(nonnull TLProfile *)profile {
@@ -245,23 +290,45 @@ static CGFloat DESIGN_UPDATE_VERSION_MARGIN = 4.0;
 }
 
 - (void)setLeftBarButtonItem:(UIImage *)avatar {
-    
+    DDLogVerbose(@"%@ setLeftBarButtonItem: %@", LOG_TAG, avatar);
+
+    BOOL showNotification = [self.twinmeApplication.lastVersionManager isNewVersionAvailable] || [self.twinmeApplication showBackupWarning];
+
     CGFloat customLeftViewWidth = DESIGN_LEFT_BUTTON_WIDTH * Design.WIDTH_RATIO;
+    CGFloat avatarHeight = DESIGN_AVATAR_HEIGHT;
+    if (@available(iOS 26.0, *)) {
+        customLeftViewWidth = DESIGN_LEFT_BUTTON_HEIGHT;
+        avatarHeight = DESIGN_LEFT_BUTTON_HEIGHT - DESIGN_AVATAR_INSET;
+    }
+
     UIView *customLeftView = [[UIView alloc]initWithFrame:CGRectMake(0, 0, customLeftViewWidth, DESIGN_LEFT_BUTTON_HEIGHT)];
     customLeftView.userInteractionEnabled = YES;
+    
+    if (@available(iOS 26.0, *)) {
+        UIVisualEffect *leftEffect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
+        UIVisualEffectView *leftEffectView = [[UIVisualEffectView alloc] initWithEffect:leftEffect];
+        leftEffectView.frame = customLeftView.bounds;
+        leftEffectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        leftEffectView.userInteractionEnabled = NO;
+        leftEffectView.layer.cornerRadius = DESIGN_LEFT_BUTTON_HEIGHT * 0.5;
+        leftEffectView.clipsToBounds = YES;
+        [customLeftView insertSubview:leftEffectView atIndex:0];
+    }
+    
     UITapGestureRecognizer *leftAvatarGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleLeftAvatarTapGesture:)];
     [customLeftView addGestureRecognizer:leftAvatarGestureRecognizer];
     customLeftView.isAccessibilityElement = YES;
     
-    UIImageView *avatarImageView = [[UIImageView alloc]initWithFrame:CGRectMake(0, 0, DESIGN_AVATAR_HEIGHT, DESIGN_AVATAR_HEIGHT)];
+    UIImageView *avatarImageView = [[UIImageView alloc]initWithFrame:CGRectMake(0, 0, avatarHeight, avatarHeight)];
     avatarImageView.clipsToBounds = YES;
     avatarImageView.userInteractionEnabled = YES;
-    avatarImageView.layer.cornerRadius = DESIGN_AVATAR_HEIGHT * 0.5;
+    avatarImageView.layer.cornerRadius = avatarHeight * 0.5;
+    avatarImageView.contentMode = UIViewContentModeScaleAspectFill;
     avatarImageView.image = avatar;
     [customLeftView addSubview:avatarImageView];
     avatarImageView.center = CGPointMake(customLeftView.frame.size.width * 0.5, customLeftView.frame.size.height * 0.5);
     
-    if ([self.twinmeApplication.lastVersionManager isNewVersionAvailable] || [self.twinmeApplication showBackupWarning]) {
+    if (showNotification) {
         UIView *updateVersionView = [[UIView alloc]initWithFrame:CGRectMake(customLeftViewWidth - DESIGN_UPDATE_VERSION_HEIGHT, DESIGN_UPDATE_VERSION_MARGIN, DESIGN_UPDATE_VERSION_HEIGHT, DESIGN_UPDATE_VERSION_HEIGHT)];
         updateVersionView.backgroundColor = Design.DELETE_COLOR_RED;
         updateVersionView.clipsToBounds = YES;
@@ -270,6 +337,10 @@ static CGFloat DESIGN_UPDATE_VERSION_MARGIN = 4.0;
     }
     
     UIBarButtonItem *leftBarButtonItem = [[UIBarButtonItem alloc]initWithCustomView:customLeftView];
+    if (@available(iOS 26.0, *)) {
+        leftBarButtonItem.hidesSharedBackground = YES;
+    }
+    
     self.navigationItem.leftBarButtonItem = leftBarButtonItem;
 }
 

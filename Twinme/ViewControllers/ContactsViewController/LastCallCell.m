@@ -18,7 +18,7 @@
 #import "LastCallCell.h"
 
 #import <TwinmeCommon/Design.h>
-#import "UIContact.h"
+#import <TwinmeCommon/UIContact.h>
 #import "UICall.h"
 
 #if 0
@@ -47,6 +47,9 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *dateLabelWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *dateLabelTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UILabel *dateLabel;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *timeLabelWidthConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *timeLabelTrailingConstraint;
+@property (weak, nonatomic) IBOutlet UILabel *timeLabel;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewBottomConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIView *separatorView;
@@ -86,16 +89,22 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.durationLabelTopConstraint.constant *= Design.HEIGHT_RATIO;
     
     self.durationLabel.font = Design.FONT_MEDIUM28;
-    self.durationLabel.textColor = [UIColor colorWithRed:119./255. green:138./255. blue:159./255. alpha:1.0];
+    self.durationLabel.textColor = Design.UNSELECTED_TAB_COLOR;
     
     self.dateLabelWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.dateLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
     
     self.dateLabel.font = Design.FONT_MEDIUM26;
-    self.dateLabel.textColor = [UIColor colorWithRed:119./255. green:138./255. blue:159./255. alpha:1.0];
+    self.dateLabel.textColor = Design.UNSELECTED_TAB_COLOR;
+
+    self.timeLabelWidthConstraint.constant *= Design.WIDTH_RATIO;
+    self.timeLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
+    self.timeLabel.font = Design.FONT_MEDIUM26;
+    self.timeLabel.textColor = Design.UNSELECTED_TAB_COLOR;
     
     if ([[UIApplication sharedApplication] userInterfaceLayoutDirection] == UIUserInterfaceLayoutDirectionRightToLeft) {
         self.dateLabel.textAlignment = NSTextAlignmentLeft;
+        self.timeLabel.textAlignment = NSTextAlignmentLeft;
     }
     
     self.separatorViewBottomConstraint.constant = Design.SEPARATOR_HEIGHT;
@@ -121,7 +130,7 @@ static const int ddLogLevel = DDLogLevelWarning;
         self.typeView.image = [UIImage imageNamed:@"HistoryAudioCall"];
     }
     
-    NSString *callDuration = @"";
+    NSString *callDuration = @" ";
     if (self.callDescriptor.isTerminated && self.callDescriptor.duration > 0) {
         NSDateComponentsFormatter *dateComponentsFormatter = [[NSDateComponentsFormatter alloc] init];
         dateComponentsFormatter.zeroFormattingBehavior = NSDateComponentsFormatterZeroFormattingBehaviorDropAll;
@@ -148,10 +157,11 @@ static const int ddLogLevel = DDLogLevelWarning;
         self.durationLabel.text = TwinmeLocalizedString(@"calls_view_missed_call", nil);
         self.durationLabel.textColor = Design.DELETE_COLOR_RED;
     } else {
-        self.durationLabel.textColor = [UIColor colorWithRed:119./255. green:138./255. blue:159./255. alpha:1.0];
+        self.durationLabel.textColor = Design.UNSELECTED_TAB_COLOR;
     }
     
-    self.dateLabel.text = [NSString formatCallTimeInterval:self.callDescriptor.createdTimestamp / 1000];
+    self.dateLabel.text = [NSString formatCallDateInterval:self.callDescriptor.createdTimestamp / 1000];
+    self.timeLabel.text = [NSString formatCallTimeInterval:self.callDescriptor.createdTimestamp / 1000];
     self.separatorView.hidden = hideSeparator;
     
     [self updateFont];
@@ -163,6 +173,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.typeLabel.font = Design.FONT_MEDIUM34;
     self.durationLabel.font = Design.FONT_MEDIUM28;
     self.dateLabel.font = Design.FONT_MEDIUM28;
+    self.timeLabel.font = Design.FONT_MEDIUM28;
 }
 
 - (void)updateColor {
@@ -174,7 +185,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     if (self.callDescriptor && !self.callDescriptor.isAccepted && self.callDescriptor.isIncoming) {
         self.durationLabel.textColor = Design.DELETE_COLOR_RED;
     } else {
-        self.durationLabel.textColor = [UIColor colorWithRed:119./255. green:138./255. blue:159./255. alpha:1.0];
+        self.durationLabel.textColor = Design.UNSELECTED_TAB_COLOR;
     }
 }
 

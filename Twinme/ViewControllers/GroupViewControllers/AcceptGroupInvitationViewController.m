@@ -274,7 +274,7 @@ static const CGFloat DESIGN_CANCEL_HEIGHT = 140;
     
     self.actionView.hidden = YES;
     self.actionView.userInteractionEnabled = YES;
-    self.actionView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.actionView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.actionView.layer.maskedCorners = kCALayerMinXMinYCorner | kCALayerMaxXMinYCorner;
     self.actionView.layer.cornerRadius = 40 * Design.HEIGHT_RATIO;
     self.actionView.clipsToBounds = YES;
@@ -724,7 +724,7 @@ static const CGFloat DESIGN_CANCEL_HEIGHT = 140;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.actionView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.actionView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.nameLeftLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.nameRightLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.messageLabel.textColor = Design.FONT_COLOR_GREY;

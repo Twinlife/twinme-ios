@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2017-2020 twinlife SA.
+ *  Copyright (c) 2017-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -12,7 +12,7 @@
 #import <Twinme/TLTwinmeAttributes.h>
 #import <Twinme/TLGroupMember.h>
 
-#import "UIContact.h"
+#import <TwinmeCommon/UIContact.h>
 #import "UIConversation.h"
 #import "UIGroupConversation.h"
 
@@ -90,7 +90,7 @@ static const CGFloat DESIGN_NAME_TRAILING = 20;
     
     [super awakeFromNib];
     
-    self.backgroundColor = Design.WHITE_COLOR;
+    self.backgroundColor = [UIColor clearColor];
     
     UILongPressGestureRecognizer *longPressGesture = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(onLongPressInsideContent:)];
     longPressGesture.delegate = self;
@@ -349,7 +349,16 @@ static const CGFloat DESIGN_NAME_TRAILING = 20;
 
 - (void)updateColor {
     
-    self.backgroundColor = Design.WHITE_COLOR;
+    self.backgroundColor = [UIColor clearColor];
+   
+    if ([self.uiConversation isKindOfClass:[UIGroupConversation class]]) {
+        UIGroupConversation *groupConversation = (UIGroupConversation *)self.uiConversation;
+        BOOL defaultAvatar = [groupConversation.uiContact.avatar isEqual:[TLTwinmeAttributes DEFAULT_GROUP_AVATAR]];
+        self.avatarImageView.backgroundColor = defaultAvatar && groupConversation.groupAvatars.count < 2 ? Design.GREY_ITEM : [UIColor clearColor];
+    } else {
+        self.avatarImageView.backgroundColor = [UIColor clearColor];
+    }
+    
     self.moreMembersLabel.backgroundColor = Design.MAIN_COLOR;
     self.unreadView.backgroundColor = Design.MAIN_COLOR;
     self.nameLabel.textColor = Design.FONT_COLOR_DEFAULT;

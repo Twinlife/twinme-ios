@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -30,7 +30,7 @@
 
 #import <TwinmeCommon/CleanUpService.h>
 #import <TwinmeCommon/Design.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 
 #import <Utils/NSString+Utils.h>
 
@@ -56,7 +56,7 @@ static const int EXPIRATION_VIEW_SECTION = 2;
 static const int CLEAN_VIEW_SECTION = 3;
 
 static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCellIdentifier";
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *EXPORT_CONTENT_CELL_IDENTIFIER = @"ExportContentCellIdentifier";
 static NSString *EXPORT_ACTION_CELL_IDENTIFIER = @"ExportActionCellIdentifier";
 static NSString *STORAGE_CELL_IDENTIFIER = @"StorageCellIdentifier";
@@ -249,6 +249,10 @@ static NSString *SETTINGS_ITEM_CELL_IDENTIFIER = @"SettingsCellIdentifier";
 - (CGFloat)tableView:(UITableView *)tableView heightForFooterInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ heightForFooterInSection: %ld", LOG_TAG, tableView, (long)section);
     
+    if (section == EXPIRATION_VIEW_SECTION) {
+        return Design.FOOTER_HEIGHT;
+    }
+    
     return CGFLOAT_MIN;
 }
 
@@ -273,9 +277,12 @@ static NSString *SETTINGS_ITEM_CELL_IDENTIFIER = @"SettingsCellIdentifier";
         return [[UIView alloc]init];
     }
     
-    SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-    if (!settingsSectionHeaderCell) {
-        settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     }
     
     NSString *title = @"";
@@ -288,9 +295,9 @@ static NSString *SETTINGS_ITEM_CELL_IDENTIFIER = @"SettingsCellIdentifier";
         title = TwinmeLocalizedString(@"cleanup_view_expiration", nil);
     }
     
-    [settingsSectionHeaderCell bindWithTitle:title backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
+    [settingsSectionHeaderView bindWithTitle:title backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
     
-    return settingsSectionHeaderCell;
+    return settingsSectionHeaderView;
 }
 
 - (UIView *)tableView:(UITableView *)tableView viewForFooterInSection:(NSInteger)section {
@@ -332,6 +339,9 @@ static NSString *SETTINGS_ITEM_CELL_IDENTIFIER = @"SettingsCellIdentifier";
             }
                         
             [cell bindWithStorage:self.storages];
+            [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:4];
             
             return cell;
         } else {
@@ -343,7 +353,10 @@ static NSString *SETTINGS_ITEM_CELL_IDENTIFIER = @"SettingsCellIdentifier";
             UIStorage *storage = [self.storages objectAtIndex:indexPath.row - 1];
             
             [cell bindWithStorage:storage];
-                        
+            [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:4];
+            
             return cell;
         }
     } else if (indexPath.section == CONTENT_VIEW_SECTION) {
@@ -357,6 +370,9 @@ static NSString *SETTINGS_ITEM_CELL_IDENTIFIER = @"SettingsCellIdentifier";
         } else {
             [cell bindWithExport:[self.contents lastObject]];
         }
+        [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPositionForRow:indexPath.row firstRow:indexPath.row lastRow:indexPath.row];
     
         return cell;
     } else if (indexPath.section == EXPIRATION_VIEW_SECTION) {
@@ -368,7 +384,10 @@ static NSString *SETTINGS_ITEM_CELL_IDENTIFIER = @"SettingsCellIdentifier";
             
             cell.settingsActionDelegate = self;
             
-            [cell bindWithTitle:TwinmeLocalizedString(@"cleanup_view_all", nil) subTitle:nil  icon:nil stateSwitch:self.cleanUpExpiration.expirationType == ExpirationTypeAll tagSwitch:0 hiddenSwitch:NO disableSwitch:NO backgroundColor:Design.WHITE_COLOR hiddenSeparator:NO];
+            [cell bindWithTitle:TwinmeLocalizedString(@"cleanup_view_all", nil) subTitle:nil  icon:nil stateSwitch:self.cleanUpExpiration.expirationType == ExpirationTypeAll tagSwitch:0 hiddenSwitch:NO disableSwitch:NO backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR hiddenSeparator:NO];
+            [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:[self tableView:tableView numberOfRowsInSection:indexPath.section] - 1];
             
             return cell;
         } else {
@@ -378,6 +397,9 @@ static NSString *SETTINGS_ITEM_CELL_IDENTIFIER = @"SettingsCellIdentifier";
             }
             
             [cell bindWithTitle:[self.cleanUpExpiration getTitle] value:[self.cleanUpExpiration getValue] hiddenAccessory:YES];
+            [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:[self tableView:tableView numberOfRowsInSection:indexPath.section] - 1];
             
             return cell;
         }
@@ -444,8 +466,8 @@ static NSString *SETTINGS_ITEM_CELL_IDENTIFIER = @"SettingsCellIdentifier";
     } else if ([self canCleanup]) {
         PremiumFeatureConfirmView *premiumFeatureConfirmView = [[PremiumFeatureConfirmView alloc] init];
         premiumFeatureConfirmView.bottomSheetViewDelegate = self;
-        [premiumFeatureConfirmView initWithPremiumFeature:[[UIPremiumFeature alloc]initWithFeatureType:FeatureTypeConversation spaceSettings:[self currentSpaceSettings]] parentViewController:self.tabBarController];
-        [self.tabBarController.view addSubview:premiumFeatureConfirmView];
+        [premiumFeatureConfirmView initWithPremiumFeature:[[UIPremiumFeature alloc]initWithFeatureType:FeatureTypeConversation spaceSettings:[self currentSpaceSettings]] parentViewController:self.navigationController];
+        [self.navigationController.view addSubview:premiumFeatureConfirmView];
         [premiumFeatureConfirmView showConfirmView];
     }
 }
@@ -516,7 +538,7 @@ static NSString *SETTINGS_ITEM_CELL_IDENTIFIER = @"SettingsCellIdentifier";
     [self.tableView registerNib:[UINib nibWithNibName:@"ExportContentCell" bundle:nil] forCellReuseIdentifier:EXPORT_CONTENT_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"StorageCell" bundle:nil] forCellReuseIdentifier:STORAGE_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"StorageChartCell" bundle:nil] forCellReuseIdentifier:STORAGE_CHART_CELL_IDENTIFIER];
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsInformationCell" bundle:nil] forCellReuseIdentifier:SETTINGS_INFORMATION_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsValueItemCell" bundle:nil] forCellReuseIdentifier:SETTINGS_VALUE_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsItemCell" bundle:nil] forCellReuseIdentifier:SETTINGS_ITEM_CELL_IDENTIFIER];

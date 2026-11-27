@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -8,11 +8,13 @@
 
 @class UIStorage;
 
+#import <TwinmeCommon/AbstractTableViewCell.h>
+
 //
 // Interface: StorageCell
 //
 
-@interface StorageCell : UITableViewCell
+@interface StorageCell : AbstractTableViewCell
 
 - (void)bindWithStorage:(UIStorage *)uiStorage;
 

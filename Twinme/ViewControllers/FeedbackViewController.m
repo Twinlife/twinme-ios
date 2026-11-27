@@ -23,7 +23,7 @@
 #import "LogsViewController.h"
 
 #import <TwinmeCommon/Design.h>
-#import "TTTAttributedLabel.h"
+#import <TwinmeCommon/TTTAttributedLabel.h>
 #import "SwitchView.h"
 #import "UIView+Toast.h"
 

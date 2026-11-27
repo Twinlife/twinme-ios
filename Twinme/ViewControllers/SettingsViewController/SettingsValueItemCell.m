@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2021 twinlife SA.
+ *  Copyright (c) 2021-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -42,8 +42,8 @@ static CGFloat DESIGN_TITLE_LARGE_WIDTH = 620;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *selectImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *selectImageViewTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *selectImageView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
+
+@property (weak) UIColor *cellBackgroundColor;
 
 @end
 
@@ -64,7 +64,7 @@ static CGFloat DESIGN_TITLE_LARGE_WIDTH = 620;
     self.forceDarkMode = NO;
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
     
     self.iconViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.iconViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
@@ -96,9 +96,6 @@ static CGFloat DESIGN_TITLE_LARGE_WIDTH = 620;
     
     self.selectImageView.tintColor = Design.ACCESSORY_COLOR;
     self.selectImageView.hidden = YES;
-    
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 
 - (void)resetMargins {
@@ -110,7 +107,8 @@ static CGFloat DESIGN_TITLE_LARGE_WIDTH = 620;
 - (void)bindWithTitle:(NSString *)title value:(NSString *)value hiddenAccessory:(BOOL)hiddenAccessory {
     DDLogVerbose(@"%@ bindWithTitle: %@ value: %@ hiddenAccessory: %d ", LOG_TAG, title, value, hiddenAccessory);
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
+    self.cellBackgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
+    [self configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
     
     self.titleLabel.text = title;
     self.valueLabel.text = value;
@@ -128,9 +126,10 @@ static CGFloat DESIGN_TITLE_LARGE_WIDTH = 620;
     [self updateColor];
 }
 
-- (void)bindWithTitle:(nullable NSString *)title value:(nonnull NSString *)value icon:(nullable UIImage *)icon {
+- (void)bindWithTitle:(nullable NSString *)title value:(nonnull NSString *)value icon:(nullable UIImage *)icon backgroundColor:(nonnull UIColor *)backgroundColor {
     DDLogVerbose(@"%@ bindWithTitle: %@ value: %@", LOG_TAG, title, value);
     
+    self.cellBackgroundColor = backgroundColor;
     self.valueLabel.hidden = YES;
     self.selectImageView.hidden = NO;
     self.titleLabelWidthConstraint.constant = DESIGN_TITLE_LARGE_WIDTH * Design.WIDTH_RATIO;
@@ -161,7 +160,7 @@ static CGFloat DESIGN_TITLE_LARGE_WIDTH = 620;
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
     if (self.forceDarkMode) {
-        self.contentView.backgroundColor = [UIColor blackColor];
+        [self configureContainerWithBackgroundColor:[UIColor colorWithRed:72./255. green:72./255. blue:72./255. alpha:1]];
         self.separatorView.backgroundColor = [UIColor colorWithRed:199./255. green:199./255. blue:255./255. alpha:0.3];
         self.valueLabel.textColor = [UIColor whiteColor];
         
@@ -171,6 +170,7 @@ static CGFloat DESIGN_TITLE_LARGE_WIDTH = 620;
         
         self.iconView.tintColor = [UIColor whiteColor];
     } else {
+        [self configureContainerWithBackgroundColor:self.cellBackgroundColor];
         self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
         self.valueLabel.textColor = Design.FONT_COLOR_DEFAULT;
         
@@ -180,7 +180,6 @@ static CGFloat DESIGN_TITLE_LARGE_WIDTH = 620;
         
         self.iconView.tintColor = Design.BLACK_COLOR;
     }
-    
 }
 
 @end

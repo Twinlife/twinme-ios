@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2021 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -19,7 +19,7 @@
 
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/NotificationSound.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
+#import <TwinmeCommon/SettingsSectionHeaderView.h>
 
 #import "SelectNotificationSoundViewController.h"
 #import "SwitchView.h"
@@ -31,7 +31,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 #endif
 
 static NSString *SETTINGS_CELL_IDENTIFIER = @"SettingsCellIdentifier";
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsViewIdentifier";
 static NSString *TWINME_SETTINGS_CELL_IDENTIFIER = @"TwinmeSettingsCellIdentifier";
 
 //
@@ -45,7 +45,7 @@ static NSString *TWINME_SETTINGS_CELL_IDENTIFIER = @"TwinmeSettingsCellIdentifie
 @end
 
 typedef enum {
-    SECTION_SOUNDS,
+    SECTION_SOUNDS_VIBRATION,
     SECTION_CHAT,
     SECTION_AUDIO_CALL,
     SECTION_VIDEO_CALL,
@@ -53,13 +53,14 @@ typedef enum {
 } TLTSoundSettingSection;
 
 typedef enum {
-    TAG_SOUND_ENABLE,
     TAG_CHAT_NOTIFICATION,
     TAG_CHAT_VIBRATION,
     TAG_AUDIO_CALL_NOTIFICATION,
     TAG_AUDIO_CALL_VIBRATION,
     TAG_VIDEO_CALL_NOTIFICATION,
-    TAG_VIDEO_CALL_VIBRATION
+    TAG_VIDEO_CALL_VIBRATION,
+    TAG_HAPTIC_FEEDBACK,
+    TAG_SOUND_EFFECTS,
 } TLTSoundSettingTag;
 
 //
@@ -93,10 +94,6 @@ typedef enum {
     DDLogVerbose(@"%@ switchChangeValue: %@", LOG_TAG, updatedSwitch);
     
     switch (updatedSwitch.tag) {
-        case TAG_SOUND_ENABLE:
-            [self.twinmeApplication setSoundEnableWithState:updatedSwitch.isOn];
-            break;
-            
         case TAG_CHAT_VIBRATION:
             [self.twinmeApplication setVibrationWithType:NotificationSoundTypeNotification state:updatedSwitch.isOn];
             break;
@@ -119,6 +116,14 @@ typedef enum {
             
         case TAG_VIDEO_CALL_VIBRATION:
             [self.twinmeApplication setVibrationWithType:NotificationSoundTypeVideoCall state:updatedSwitch.isOn];
+            break;
+            
+        case TAG_HAPTIC_FEEDBACK:
+            [self.twinmeApplication setHapticFeedbackEnableWithState:updatedSwitch.isOn];
+            break;
+            
+        case TAG_SOUND_EFFECTS:
+            [self.twinmeApplication setSoundEffectsEnableWithState:updatedSwitch.isOn];
             break;
             
         default:
@@ -155,15 +160,18 @@ typedef enum {
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ viewForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
     
-    SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-    if (!settingsSectionHeaderCell) {
-        settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    UITableViewHeaderFooterView *headerView = [tableView dequeueReusableHeaderFooterViewWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    SettingsSectionHeaderView *settingsSectionHeaderView = nil;
+    if ([headerView isKindOfClass:[SettingsSectionHeaderView class]]) {
+        settingsSectionHeaderView = (SettingsSectionHeaderView *)headerView;
+    } else {
+        settingsSectionHeaderView = [[SettingsSectionHeaderView alloc] initWithReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     }
     
     NSString *sectionName = @"";
     switch (section) {
-        case SECTION_SOUNDS:
-            sectionName = TwinmeLocalizedString(@"settings_view_sound_enabled_title", nil).capitalizedString;
+        case SECTION_SOUNDS_VIBRATION:
+            sectionName = TwinmeLocalizedString(@"settings_view_sound_vibrations_title", nil);
             break;
             
         case SECTION_CHAT:
@@ -183,9 +191,9 @@ typedef enum {
             break;
     }
     
-    [settingsSectionHeaderCell bindWithTitle:sectionName backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:NO uppercaseString:YES];
+    [settingsSectionHeaderView bindWithTitle:sectionName backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
     
-    return settingsSectionHeaderCell;
+    return settingsSectionHeaderView;
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
@@ -193,18 +201,12 @@ typedef enum {
     
     NSInteger numberOfRowsInSection;
     switch (section) {
-        case SECTION_SOUNDS:
-            numberOfRowsInSection = 1;
+        case SECTION_SOUNDS_VIBRATION:
+            numberOfRowsInSection = 2;
             break;
             
         case SECTION_CHAT:
-            numberOfRowsInSection = 3;
-            break;
-            
         case SECTION_AUDIO_CALL:
-            numberOfRowsInSection = 3;
-            break;
-            
         case SECTION_VIDEO_CALL:
             numberOfRowsInSection = 3;
             break;
@@ -255,6 +257,9 @@ typedef enum {
         
         [cell bindWithTitle:title subTitle:subTitle hiddenAccessory:NO disableSetting:NO color:Design.FONT_COLOR_DEFAULT];
         
+        [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:[tableView numberOfRowsInSection:indexPath.section] - 1];
         return cell;
     }
     
@@ -266,37 +271,35 @@ typedef enum {
     cell.settingsActionDelegate = self;
     
     NSString *title = @"";
+    NSString *subTitle = nil;
     BOOL switchState = NO;
     int tag = 0;
     BOOL hiddenSwitch = NO;
     switch (indexPath.section) {
-        case SECTION_SOUNDS:
-            title = TwinmeLocalizedString(@"settings_view_sound_enabled_subtitle", nil);
-            if ([self.twinmeApplication hasSoundEnable]) {
-                switchState = YES;
+        case SECTION_SOUNDS_VIBRATION:
+            if (indexPath.row == 0) {
+                title = TwinmeLocalizedString(@"personalization_view_haptic_feedback", nil);
+                subTitle = TwinmeLocalizedString(@"personalization_view_haptic_feedback_message", nil);
+                hiddenSwitch = NO;
+                switchState = [self.twinmeApplication allowHapticFeedback];
+                tag = TAG_HAPTIC_FEEDBACK;
             } else {
-                switchState = NO;
+                title = TwinmeLocalizedString(@"settings_view_sound_effects_title", nil);
+                subTitle = TwinmeLocalizedString(@"settings_view_sound_effects_info", nil);
+                hiddenSwitch = NO;
+                switchState = [self.twinmeApplication allowSoundEffects];
+                tag = TAG_SOUND_EFFECTS;
             }
-            hiddenSwitch = NO;
-            tag= TAG_SOUND_ENABLE;
             break;
             
         case SECTION_CHAT:
             if (indexPath.row == 0) {
-                if ([self.twinmeApplication hasVibrationWithType:NotificationSoundTypeNotification]) {
-                    switchState = YES;
-                } else {
-                    switchState = NO;
-                }
+                switchState = [self.twinmeApplication hasVibrationWithType:NotificationSoundTypeNotification];
                 hiddenSwitch = NO;
                 tag = TAG_CHAT_VIBRATION;
                 title = TwinmeLocalizedString(@"settings_view_chat_vibration_title", nil);
             } else if (indexPath.row == 1) {
-                if ([self.twinmeApplication hasNotificationSoundWithType:NotificationSoundTypeNotification]) {
-                    switchState = YES;
-                } else {
-                    switchState = NO;
-                }
+                switchState = [self.twinmeApplication hasNotificationSoundWithType:NotificationSoundTypeNotification];
                 hiddenSwitch = NO;
                 tag = TAG_CHAT_NOTIFICATION;
                 title = TwinmeLocalizedString(@"settings_view_chat_title", nil);
@@ -305,21 +308,13 @@ typedef enum {
             
         case SECTION_AUDIO_CALL:
             if (indexPath.row == 0) {
-                if ([self.twinmeApplication hasVibrationWithType:NotificationSoundTypeAudioCall]) {
-                    switchState = YES;
-                } else {
-                    switchState = NO;
-                }
+                switchState = [self.twinmeApplication hasVibrationWithType:NotificationSoundTypeAudioCall];
                 hiddenSwitch = NO;
                 tag = TAG_AUDIO_CALL_VIBRATION;
                 title = TwinmeLocalizedString(@"settings_view_audio_call_vibration_title", nil);
                 
             } else if (indexPath.row == 1) {
-                if ([self.twinmeApplication hasNotificationSoundWithType:NotificationSoundTypeAudioCall]) {
-                    switchState = YES;
-                } else {
-                    switchState = NO;
-                }
+                switchState = [self.twinmeApplication hasNotificationSoundWithType:NotificationSoundTypeAudioCall];
                 hiddenSwitch = NO;
                 tag = TAG_AUDIO_CALL_NOTIFICATION;
                 title = TwinmeLocalizedString(@"settings_view_audio_call_notification_title", nil);
@@ -329,21 +324,13 @@ typedef enum {
             
         case SECTION_VIDEO_CALL:
             if (indexPath.row == 0) {
-                if ([self.twinmeApplication hasVibrationWithType:NotificationSoundTypeVideoCall]) {
-                    switchState = YES;
-                } else {
-                    switchState = NO;
-                }
+                switchState = [self.twinmeApplication hasVibrationWithType:NotificationSoundTypeVideoCall];
                 hiddenSwitch = NO;
                 tag = TAG_VIDEO_CALL_VIBRATION;
                 title = TwinmeLocalizedString(@"settings_view_video_call_vibration_title", nil);
                 
             } else if (indexPath.row == 1) {
-                if ([self.twinmeApplication hasNotificationSoundWithType:NotificationSoundTypeVideoCall]) {
-                    switchState = YES;
-                } else {
-                    switchState = NO;
-                }
+                switchState = [self.twinmeApplication hasNotificationSoundWithType:NotificationSoundTypeVideoCall];
                 hiddenSwitch = NO;
                 tag = TAG_VIDEO_CALL_NOTIFICATION;
                 title = TwinmeLocalizedString(@"settings_view_video_call_notification_title", nil);
@@ -355,8 +342,9 @@ typedef enum {
             break;
     }
     
-    [cell bindWithTitle:title subTitle:nil icon:nil stateSwitch:switchState tagSwitch:tag hiddenSwitch:hiddenSwitch disableSwitch:NO backgroundColor:Design.WHITE_COLOR hiddenSeparator:NO];
-    
+    [cell bindWithTitle:title subTitle:subTitle icon:nil stateSwitch:switchState tagSwitch:tag hiddenSwitch:hiddenSwitch disableSwitch:NO backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR hiddenSeparator:NO];
+    [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+    [cell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:[tableView numberOfRowsInSection:indexPath.section] - 1];
     return cell;
 }
 
@@ -401,10 +389,10 @@ typedef enum {
     
     self.view.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
     
-    [self setNavigationTitle:TwinmeLocalizedString(@"application_notifications", nil)];
+    [self setNavigationTitle:TwinmeLocalizedString(@"settings_view_sounds_and_effects_title", nil)];
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsItemCell" bundle:nil] forCellReuseIdentifier:SETTINGS_CELL_IDENTIFIER];
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderView" bundle:nil] forHeaderFooterViewReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"TwinmeSettingsItemCell" bundle:nil] forCellReuseIdentifier:TWINME_SETTINGS_CELL_IDENTIFIER];
     self.tableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
 }

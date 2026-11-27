@@ -31,7 +31,7 @@
 #import <TwinmeCommon/OnboardingConfirmView.h>
 
 #import "MenuPhotoView.h"
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/DefaultConfirmView.h>
 
 #import "DeviceAuthorization.h"
 
@@ -364,7 +364,13 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     self.avatarPlaceholderImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
         
     UIBarButtonItem *infoBarButtonItem =  [[UIBarButtonItem alloc]initWithImage:[UIImage imageNamed:@"OnboardingInfoIcon"] style:UIBarButtonItemStylePlain target:self action:@selector(handleInfoTapGesture:)];
-    infoBarButtonItem.tintColor = [UIColor whiteColor];
+   
+    if (@available(iOS 26.0, *)) {
+        infoBarButtonItem.tintColor = Design.BLACK_COLOR;
+    } else {
+        infoBarButtonItem.tintColor = [UIColor whiteColor];
+    }
+    
     infoBarButtonItem.accessibilityLabel = TwinmeLocalizedString(@"conversation_view_menu_item_view_info_title", nil);
     self.navigationItem.rightBarButtonItem = infoBarButtonItem;
         
@@ -629,7 +635,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     MenuPhotoView *menuPhotoView = [[MenuPhotoView alloc]init];
     menuPhotoView.menuPhotoViewDelegate = self;
-    [self.tabBarController.view addSubview:menuPhotoView];
+    [self.navigationController.view addSubview:menuPhotoView];
     [menuPhotoView openMenu:NO];
 }
 

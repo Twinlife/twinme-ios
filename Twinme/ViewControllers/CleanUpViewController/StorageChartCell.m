@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -60,7 +60,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     [super awakeFromNib];
         
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.WHITE_COLOR];
     
     self.storageViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.storageViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
@@ -115,7 +115,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     }
     
     if (usedStorage && appStorage) {
-        float storageViewWidth = Design.DISPLAY_WIDTH - (self.storageViewLeadingConstraint.constant * 2);
+        float storageViewWidth = CGRectGetWidth(self.storageView.bounds);
         float storageUsedViewWidth = 0;
         float storageAppViewWidth = 0;
         if (usedStorage.size > 0) {
@@ -139,7 +139,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.WHITE_COLOR];
 }
 
 

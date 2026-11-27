@@ -112,6 +112,7 @@ static const int ddLogLevel = DDLogLevelWarning;
         TLSpaceSettings *settings = [_twinmeApplication defaultSpaceSettings];
         [_twinmeContext setDefaultSpaceSettings:settings oldDefaultName:TwinmeLocalizedString(@"application_default", nil)];
         _inBackground = YES;
+        _openedApplicationFromNotification = NO;
 
         // Start very early the twinlife library (executes asynchronously).
         [_twinmeContext start];
@@ -350,17 +351,12 @@ static const int ddLogLevel = DDLogLevelWarning;
         if (peerConnectionId && originator) {
             switch (notificationContent.operation) {
                 case TLPeerConnectionServiceNotificationOperationAudioCall:
-                    [self.callService startCallWithPeerConnectionId:peerConnectionId originator:originator offer:[[TLOffer alloc] initWithAudio:YES video:NO videoBell:NO data:NO] inBackground:self.inBackground fromPushKit:YES];
+                    [self.callService startCallWithPeerConnectionId:peerConnectionId originator:originator offer:[[TLOffer alloc] initWithAudio:YES video:NO data:NO] inBackground:self.inBackground fromPushKit:YES];
                     iosPushKitCrashSyndrome = NO;
                     break;
                     
                 case TLPeerConnectionServiceNotificationOperationVideoCall:
-                    [self.callService startCallWithPeerConnectionId:peerConnectionId originator:originator offer:[[TLOffer alloc] initWithAudio:YES video:YES videoBell:NO data:NO] inBackground:self.inBackground fromPushKit:YES];
-                    iosPushKitCrashSyndrome = NO;
-                    break;
-                    
-                case TLPeerConnectionServiceNotificationOperationVideoBell:
-                    [self.callService startCallWithPeerConnectionId:peerConnectionId originator:originator offer:[[TLOffer alloc] initWithAudio:YES video:YES videoBell:YES data:NO] inBackground:self.inBackground fromPushKit:YES];
+                    [self.callService startCallWithPeerConnectionId:peerConnectionId originator:originator offer:[[TLOffer alloc] initWithAudio:YES video:YES data:NO] inBackground:self.inBackground fromPushKit:YES];
                     iosPushKitCrashSyndrome = NO;
                     break;
                     
@@ -431,6 +427,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     DDLogVerbose(@"%@ sceneDidEnterBackground", LOG_TAG);
     
     self.inBackground = YES;
+    self.openedApplicationFromNotification = NO;
     [self.twinmeContext applicationDidEnterBackground:self];
     [self.twinmeApplication.notificationCenter applicationDidEnterBackground:[UIApplication sharedApplication]];
 
@@ -571,6 +568,9 @@ static const int ddLogLevel = DDLogLevelWarning;
     }
 
     ApplicationDelegate *delegate = (ApplicationDelegate *)UIApplication.sharedApplication.delegate;
+    if (connectionOptions.notificationResponse) {
+        delegate.openedApplicationFromNotification = YES;
+    }
     NSArray<UIOpenURLContext *> *urlContexts = connectionOptions.URLContexts.allObjects;
     NSArray<NSUserActivity *> *userActivities = connectionOptions.userActivities.allObjects;
 

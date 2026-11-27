@@ -17,7 +17,7 @@
 #import <Utils/NSString+Utils.h>
 
 #import "UIConversation.h"
-#import "UIContact.h"
+#import <TwinmeCommon/UIContact.h>
 
 #import <TwinmeCommon/Design.h>
 

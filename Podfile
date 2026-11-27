@@ -5,7 +5,6 @@ pod 'CocoaLumberjack', :path => 'Pods/CocoaLumberjack', inhibit_warnings: true
 pod 'KissXML', :path => 'Pods/KissXML', inhibit_warnings: true
 pod 'SQLCipher', :path => 'Pods/SQLCipher', inhibit_warnings: true
 pod 'FMDB/SQLCipher', :path => 'Pods/FMDB', inhibit_warnings: true
-pod 'SlackTextViewController', :path => 'Pods/SlackTextViewController', inhibit_warnings: true
 pod 'SSZipArchive', :path => 'Pods/ZipArchive', inhibit_warnings: true
 pod 'lottie-ios', :path => 'Pods/lottie-ios', inhibit_warnings: true
 end

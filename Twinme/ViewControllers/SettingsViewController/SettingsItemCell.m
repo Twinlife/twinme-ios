@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2018-2025 twinlife SA.
+ *  Copyright (c) 2018-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -27,10 +27,10 @@ static const int ddLogLevel = DDLogLevelWarning;
 
 @interface SettingsItemCell()
 
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *titleWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *titleTopConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *titleBottomConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *titleLeadingConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *titleTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UILabel *title;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *choiceSwitchTrailingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *choiceSwitchWidthConstraint;
@@ -38,8 +38,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *iconViewLeadingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *iconViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *iconView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 @property (weak, nonatomic) IBOutlet SwitchView *choiceSwitch;
 
 @property (nonatomic) UITapGestureRecognizer *tapGesture;
@@ -64,14 +62,14 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.forceDarkMode = NO;
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
     
     self.tapGesture = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(onTapInsideContent:)];
     self.tapGesture.delegate = self;
     [self addGestureRecognizer:self.tapGesture];
     
-    self.titleWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.titleLeadingConstraint.constant *= Design.WIDTH_RATIO;
+    self.titleTrailingConstraint.constant *= Design.WIDTH_RATIO;
     self.titleTopConstraint.constant *= Design.HEIGHT_RATIO;
     self.titleBottomConstraint.constant *= Design.HEIGHT_RATIO;
     self.title.font = Design.FONT_REGULAR32;
@@ -88,9 +86,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.choiceSwitchWidthConstraint.constant = switchSize.width;
     self.choiceSwitchHeightConstraint.constant = switchSize.height;
     [self.choiceSwitch setOn:YES];
-    
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 
 - (void)prepareForReuse {
@@ -141,9 +136,9 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     if (icon) {
         if (self.forceDarkMode) {
-            self.contentView.backgroundColor = [UIColor colorWithRed:72./255. green:72./255. blue:72./255. alpha:1];
+            [self configureContainerWithBackgroundColor:[UIColor colorWithRed:72./255. green:72./255. blue:72./255. alpha:1]];
         } else {
-            self.contentView.backgroundColor = backgroundColor;
+            [self configureContainerWithBackgroundColor:backgroundColor];
         }
         
         self.iconView.hidden = NO;
@@ -151,9 +146,9 @@ static const int ddLogLevel = DDLogLevelWarning;
         self.titleLeadingConstraint.constant = self.iconViewLeadingConstraint.constant * 2 + self.iconViewHeightConstraint.constant;
     } else {
         if (self.forceDarkMode) {
-            self.contentView.backgroundColor = [UIColor blackColor];
+            [self configureContainerWithBackgroundColor:[UIColor blackColor]];
         } else {
-            self.contentView.backgroundColor = backgroundColor;
+            [self configureContainerWithBackgroundColor:backgroundColor];
         }
         
         self.iconView.hidden = YES;
@@ -178,7 +173,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 
 - (void)updateFont {
     DDLogVerbose(@"%@ updateFont", LOG_TAG);
-    
 }
 
 - (void)updateColor {

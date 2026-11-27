@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -13,21 +13,18 @@
 #import "RestoreWordsCell.h"
 #import "BackupInfoCell.h"
 #import "BackupContentCell.h"
+#import "SectionHeaderCell.h"
 #import "BackupFooterCell.h"
 #import "RestoreStateCell.h"
 #import "SettingsInformationCell.h"
 #import "WordCompletionView.h"
-#import "DefaultConfirmView.h"
-#import "AlertMessageView.h"
+#import <TwinmeCommon/DefaultConfirmView.h>
+#import <TwinmeCommon/AlertMessageView.h>
 #import "BackupContentConfirmView.h"
 #import "TwinmeTextField.h"
-#import "BackupViewController.h"
 
 #import <TwinmeCommon/BackupService.h>
-#import <TwinmeCommon/MainViewController.h>
 #import <TwinmeCommon/MnemonicCodeUtils.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
-#import <TwinmeCommon/TwinmeNavigationController.h>
 
 #import <Twinlife/TLRestoreContent.h>
 
@@ -52,7 +49,7 @@ static NSString *RESTORE_WORDS_CELL_IDENTIFIER = @"RestoreWordsCellIdentifier";
 static NSString *RESTORE_STATE_CELL_IDENTIFIER = @"RestoreStateCellIdentifier";
 static NSString *BACKUP_CONTENT_CELL_IDENTIFIER = @"BackupContentCellIdentifier";
 static NSString *SETTINGS_INFORMATION_CELL_IDENTIFIER = @"SettingsInformationCellIdentifier";
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
+static NSString *SECTION_HEADER_CELL_IDENTIFIER = @"SectionHeaderCellIdentifier";
 
 static float DESIGN_INFO_CELL_HEIGHT = 190;
 static const CGFloat COUNT_WORDS = 12;
@@ -94,6 +91,7 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
 @property (nonatomic) BOOL isBackupHeaderInfoOK;
 @property (nonatomic) BOOL isLastBackup;
 @property (nonatomic) BOOL checkFileSignature;
+@property (nonatomic) BOOL finished;
 
 @end
 
@@ -113,7 +111,7 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
     
     if (self) {
         _restoreItems = [[NSMutableArray alloc]init];
-        _backupService = [[BackupService alloc] initWithTwinmeContext:self.twinmeContext delegate:self];
+        _backupService = [[BackupService alloc] initWithTwinmeContext:self.twinmeContext twinmeApplication:self.twinmeApplication delegate:self];
         _backupWords = [[NSMutableArray alloc]initWithCapacity:12];
         _mnemonicCodeUtils = [[MnemonicCodeUtils alloc] init];
         _canRestore = NO;
@@ -166,6 +164,32 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
     [[NSNotificationCenter defaultCenter] removeObserver:self name:UIKeyboardWillHideNotification object:nil];
     [[NSNotificationCenter defaultCenter]  removeObserver:self name:TwinmeTextFieldDidPasteItemNotification object:nil];
     
+}
+
+- (void)viewDidDisappear:(BOOL)animated {
+    DDLogVerbose(@"%@ viewDidDisappear: %@", LOG_TAG, animated ? @"YES" : @"NO");
+    
+    [super viewDidDisappear:animated];
+    
+    // The screen can be closed without calling finish (interactive dismissal of the sheet, dismissal by the presenting view controller).
+    if (self.finished || !(self.isBeingDismissed || self.navigationController.isBeingDismissed)) {
+        return;
+    }
+    self.finished = YES;
+    
+    [[UIApplication sharedApplication] setIdleTimerDisabled:NO];
+    
+    if (!self.restoreInProgress) {
+        // Nothing is running.
+        if (self.backupService) {
+            [self.backupService dispose];
+        }
+    } else if (!self.verifyMode && [TLBackupService isCancelableWithRestoreState:self.restoreState] && self.restoreState != TLRestoreStateCancel) {
+        // Don't leave a restore waiting for a confirmation with the database in restore mode.
+        [self.backupService cancelRestore];
+    }
+    // Otherwise the restore is being committed or canceled, or a verify is running:
+    // the BackupService is kept until the operation terminates.
 }
 
 - (void)keyboardWillShow:(NSNotification *)notification {
@@ -267,12 +291,11 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
 - (void)onTerminateRestoreWithTerminateReason:(TLBackupServiceTerminateReason)terminateReason {
     DDLogVerbose(@"%@ onTerminateRestoreWithTerminateReason: %d", LOG_TAG, terminateReason);
     
-    if (terminateReason != TLBackupServiceTerminateReasonError) {
-        if (terminateReason == TLBackupServiceTerminateReasonCancel && !self.verifyMode) {
-            self.restoreState = TLRestoreStateCancel;
-        } else {
-            self.restoreState = TLRestoreStateTerminated;
-        }
+    // A restore or a verify which fails is also terminated: the progress and the cancel button must be released.
+    if (terminateReason == TLBackupServiceTerminateReasonCancel && !self.verifyMode) {
+        self.restoreState = TLRestoreStateCancel;
+    } else {
+        self.restoreState = TLRestoreStateTerminated;
     }
     
     self.terminateReason = terminateReason;
@@ -388,12 +411,12 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
             
             if (self.verifyMode) {
                 if (self.isVerifyBackupTerminated && self.restoreReport && ![self.restoreReport isRestoreUpToDate]) {
-                    [cell bindWithTitle:TwinmeLocalizedStringFromTable(@"backup_view_new_backup", @"LocalizableBackup", nil) enable:self.canRestore backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR];
+                    [cell bindWithTitle:TwinmeLocalizedStringFromTable(@"backup_view_new_backup", @"LocalizableBackup", nil) enable:self.canRestore backgroundColor:Design.WHITE_COLOR];
                 } else {
-                    [cell bindWithTitle:TwinmeLocalizedStringFromTable(@"account_view_backup_verify", @"LocalizableBackup", nil) enable:self.canRestore backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR];
+                    [cell bindWithTitle:TwinmeLocalizedStringFromTable(@"account_view_backup_verify", @"LocalizableBackup", nil) enable:self.canRestore backgroundColor:Design.WHITE_COLOR];
                 }
             } else {
-                [cell bindWithTitle:TwinmeLocalizedStringFromTable(@"restore_view_restore", @"LocalizableBackup", nil) enable:self.canRestore backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR];
+                [cell bindWithTitle:TwinmeLocalizedStringFromTable(@"restore_view_restore", @"LocalizableBackup", nil) enable:self.canRestore backgroundColor:Design.WHITE_COLOR];
             }
             
             return cell;
@@ -424,14 +447,15 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
         }
             
         case UIRestoreItemTypeSection: {
-            SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-            if (!settingsSectionHeaderCell) {
-                settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+            UITableViewCell *reusableCell = [tableView dequeueReusableCellWithIdentifier:SECTION_HEADER_CELL_IDENTIFIER];
+            SectionHeaderCell *sectionHeaderCell = nil;
+            if ([reusableCell isKindOfClass:[SectionHeaderCell class]]) {
+                sectionHeaderCell = (SectionHeaderCell *)reusableCell;
             }
             
-            [settingsSectionHeaderCell bindWithTitle:[restoreItem getText] backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
+            [sectionHeaderCell bindWithTitle:[restoreItem getText] backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR uppercaseString:YES];
             
-            return settingsSectionHeaderCell;
+            return sectionHeaderCell;
         }
             
         case UIRestoreItemTypeContent: {
@@ -581,7 +605,7 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
     
     if (alertMessageView.tag == HEADER_INFO_VIEW_TAG) {
         [self rollbackRestore];
-    } else if (alertMessageView.tag != TLBackupServiceErrorCodeKeyGenFailed) {
+    } else if (alertMessageView.tag != TLBackupServiceErrorCodeKeyGenFailed || self.restoreState == TLRestoreStateTerminated || self.restoreState == TLRestoreStateCancel) {
         [self finish];
     }
 }
@@ -600,8 +624,6 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
     }
     
     self.cancelBarButtonItem = [[UIBarButtonItem alloc]initWithTitle:TwinmeLocalizedString(@"application_cancel", nil) style:UIBarButtonItemStylePlain target:self action:@selector(cancel:)];
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
-    [self.cancelBarButtonItem setTitleTextAttributes: @{NSFontAttributeName: Design.FONT_BOLD36, NSForegroundColorAttributeName: [UIColor colorWithWhite:1.0 alpha:0.5]} forState:UIControlStateDisabled];
     self.navigationItem.leftBarButtonItem = self.cancelBarButtonItem;
     
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
@@ -610,10 +632,10 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
     [self.tableView registerNib:[UINib nibWithNibName:@"RestoreWordsCell" bundle:nil] forCellReuseIdentifier:RESTORE_WORDS_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"RestoreStateCell" bundle:nil] forCellReuseIdentifier:RESTORE_STATE_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"BackupContentCell" bundle:nil] forCellReuseIdentifier:BACKUP_CONTENT_CELL_IDENTIFIER];
-    [self.tableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.tableView registerNib:[UINib nibWithNibName:@"SectionHeaderCell" bundle:nil] forCellReuseIdentifier:SECTION_HEADER_CELL_IDENTIFIER];
     [self.tableView registerNib:[UINib nibWithNibName:@"SettingsInformationCell" bundle:nil] forCellReuseIdentifier:SETTINGS_INFORMATION_CELL_IDENTIFIER];
     
-    self.tableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
+    self.tableView.backgroundColor = Design.WHITE_COLOR;
     self.tableView.rowHeight = UITableViewAutomaticDimension;
     self.tableView.estimatedRowHeight = Design.SETTING_CELL_HEIGHT;
     
@@ -658,6 +680,8 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
 - (void)finish {
     DDLogVerbose(@"%@ finish", LOG_TAG);
     
+    self.finished = YES;
+    
     if (self.backupService) {
         [self.backupService dispose];
     }
@@ -665,18 +689,9 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
     [[UIApplication sharedApplication] setIdleTimerDisabled:NO];
     
     if (self.startBackup) {
+        id<RestoreViewControllerDelegate> delegate = self.delegate;
         [self dismissViewControllerAnimated:YES completion:^{
-            
-            ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
-            MainViewController *mainViewController = delegate.mainViewController;
-            TwinmeNavigationController *selectedNavigationController = mainViewController.selectedViewController;
-            
-            [CATransaction begin];
-            [CATransaction setCompletionBlock:^{
-                BackupViewController *backupViewController = (BackupViewController *)[[UIStoryboard storyboardWithName:@"Backup" bundle:nil] instantiateViewControllerWithIdentifier:@"BackupViewController"];
-                [selectedNavigationController pushViewController:backupViewController animated:YES];
-            }];
-            [CATransaction commit];
+            [delegate restoreViewControllerDidRequestBackup];
         }];
     } else {
         [self dismissViewControllerAnimated:YES completion:nil];
@@ -688,7 +703,6 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
     
     if (self.restoreState == TLRestoreStateStarting) {
         self.restoreInProgress = YES;
-        self.cancelView.hidden = NO;
         self.navigationItem.leftBarButtonItem = nil;
     } else if (self.restoreState == TLRestoreStateWaitConfirm) {
         if (!self.isBackupHeaderInfoOK) {
@@ -697,7 +711,6 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
             [self confirmRestore];
         }
     } else if (self.restoreState == TLRestoreStateTerminated || self.restoreState == TLRestoreStateCancel) {
-        self.cancelView.hidden = YES;
         self.restoreInProgress = NO;
         if (self.verifyMode) {
             self.isVerifyBackupTerminated = YES;
@@ -705,6 +718,13 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
             self.cancelBarButtonItem.title = TwinmeLocalizedString(@"application_back", nil);
         }
     }
+
+    BOOL showCancel = self.restoreInProgress && [TLBackupService isCancelableWithRestoreState:self.restoreState]
+        && self.restoreState != TLRestoreStateWaitConfirm && self.restoreState != TLRestoreStateCancel;
+    self.cancelView.hidden = !showCancel;
+
+    // Once the restore is committing it cannot be canceled: don't let the user close the sheet until it terminates.
+    self.navigationController.modalInPresentation = self.restoreInProgress && ![TLBackupService isCancelableWithRestoreState:self.restoreState];
 
     [self updateContent];
 }
@@ -717,6 +737,8 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
         message = TwinmeLocalizedString(@"application_error_no_storage_space", nil);
     } else if (errorCode == TLBackupServiceErrorCodeInvalidKey) {
         message = TwinmeLocalizedStringFromTable(@"backup_view_error_words", @"LocalizableBackup", nil);
+    } else if (errorCode == TLBackupServiceErrorCodeEmptyDatabase) {
+        message = TwinmeLocalizedStringFromTable(@"backup_view_empty_database_error", @"LocalizableBackup", nil);
     } else if (errorCode == TLBackupServiceErrorCodeDifferentAccount) {
         message = TwinmeLocalizedStringFromTable(@"restore_view_verify_same_account", @"LocalizableBackup", nil);
     } else if ((errorCode == TLBackupServiceErrorCodeInvalidFile || errorCode == TLBackupServiceErrorCodeWrongApp) && !self.isBackupHeaderInfoOK) {
@@ -784,13 +806,16 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
         return;
     }
     
+    // Set TLRestoreStateStarting early to make sure closing the screen cancels the restore.
+    self.restoreState = TLRestoreStateStarting;
+    
     if (self.verifyMode) {
         [self.backupService startVerifyWithPassword:password backupPath:self.backupURL.path];
     } else {
         [self.backupService startRestoreWithPassword:password backupPath:self.backupURL.path];
     }
     
-    [self updateContent];
+    [self updateRestoreState];
 }
 
 - (void)confirmRestore {
@@ -812,6 +837,10 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
 
 - (NSMutableAttributedString *)getRestoreMessage {
     DDLogVerbose(@"%@ getRestoreMessage", LOG_TAG);
+    
+    if (self.terminateReason == TLBackupServiceTerminateReasonError) {
+        return [[NSMutableAttributedString alloc] initWithString:@""];
+    }
     
     NSString *restoreStateTitle;
     NSString *restoreStateText = @"";
@@ -1017,7 +1046,7 @@ static NSInteger HEADER_INFO_VIEW_TAG = 1001;
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
     self.view.backgroundColor = Design.WHITE_COLOR;
-    self.tableView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
+    self.tableView.backgroundColor = Design.WHITE_COLOR;
     [self.cancelView setBackgroundColor:Design.BUTTON_RED_COLOR];
 }
 

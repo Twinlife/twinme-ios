@@ -278,7 +278,7 @@ static NSString *ONBOARDING_CELL_IDENTIFIER = @"OnboardingExternalCallCellIdenti
     
     self.actionView.hidden = YES;
     self.actionView.userInteractionEnabled = YES;
-    self.actionView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.actionView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.actionView.layer.maskedCorners = kCALayerMinXMinYCorner | kCALayerMaxXMinYCorner;
     self.actionView.layer.cornerRadius = 40 * Design.HEIGHT_RATIO;
     self.actionView.clipsToBounds = YES;
@@ -435,7 +435,7 @@ static NSString *ONBOARDING_CELL_IDENTIFIER = @"OnboardingExternalCallCellIdenti
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.actionView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.actionView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.titleLabel.font = Design.FONT_BOLD36;
 }
 

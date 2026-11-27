@@ -13,7 +13,6 @@
 #import <Twinme/TLGroup.h>
 #import <Twinme/TLGroupMember.h>
 
-#import "UIContact.h"
 #import "TypingView.h"
 #import "TypingAvatarCell.h"
 

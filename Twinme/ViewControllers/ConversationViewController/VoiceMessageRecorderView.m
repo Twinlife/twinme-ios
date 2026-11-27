@@ -15,7 +15,7 @@
 
 #import <Utils/NSString+Utils.h>
 
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 #import "AudioTrackView.h"
 #import "RecordView.h"

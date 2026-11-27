@@ -52,11 +52,6 @@
     [self setNavigationBarStyle];
 }
 
-- (UIStatusBarStyle)preferredStatusBarStyle {
-    
-    return UIStatusBarStyleLightContent;
-}
-
 - (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
     
     ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
@@ -80,15 +75,42 @@
 - (void)updateNavigationBar:(UIColor *)backgroundColor {
     
     UINavigationBarAppearance *navBarAppearance = [self.navigationBar standardAppearance];
-    [navBarAppearance configureWithOpaqueBackground];
-    navBarAppearance.titleTextAttributes = @{NSFontAttributeName: Design.FONT_BOLD34, NSForegroundColorAttributeName: [UIColor whiteColor]};
-    navBarAppearance.largeTitleTextAttributes = @{NSFontAttributeName: Design.FONT_BOLD68, NSForegroundColorAttributeName: [UIColor whiteColor]};
-    navBarAppearance.backgroundColor = backgroundColor;
+    UIColor *tintColor = [UIColor whiteColor];
+    if (@available(iOS 26.0, *)) {
+        [navBarAppearance configureWithTransparentBackground];
+        navBarAppearance.backgroundColor = [UIColor clearColor];
+        tintColor = Design.BLACK_COLOR;
+        self.navigationBar.translucent = YES;
+    } else {
+        [navBarAppearance configureWithOpaqueBackground];
+        navBarAppearance.backgroundColor = backgroundColor;
+    }
+    
+    navBarAppearance.titleTextAttributes = @{NSFontAttributeName: Design.FONT_BOLD34, NSForegroundColorAttributeName: tintColor};
+    navBarAppearance.largeTitleTextAttributes = @{NSFontAttributeName: Design.FONT_BOLD68, NSForegroundColorAttributeName: tintColor};
     navBarAppearance.shadowColor = [UIColor clearColor];
+    
+    NSDictionary *buttonAttributes = @{
+        NSFontAttributeName: Design.FONT_BOLD36,
+        NSForegroundColorAttributeName: tintColor
+    };
+
+    UIBarButtonItemAppearance *buttonAppearance = [[UIBarButtonItemAppearance alloc] initWithStyle:UIBarButtonItemStylePlain];
+    buttonAppearance.normal.titleTextAttributes = buttonAttributes;
+    buttonAppearance.highlighted.titleTextAttributes = buttonAttributes;
+    buttonAppearance.disabled.titleTextAttributes = @{
+        NSFontAttributeName: Design.FONT_BOLD36,
+        NSForegroundColorAttributeName: [tintColor colorWithAlphaComponent:0.5]
+    };
+
+    navBarAppearance.buttonAppearance = buttonAppearance;
+    navBarAppearance.backButtonAppearance = buttonAppearance;
+    navBarAppearance.doneButtonAppearance = buttonAppearance;
+    
     self.navigationBar.standardAppearance = navBarAppearance;
     self.navigationBar.scrollEdgeAppearance = navBarAppearance;
     self.navigationBar.compactAppearance = navBarAppearance;
-    self.navigationBar.tintColor = [UIColor whiteColor];
+    self.navigationBar.tintColor = tintColor;
 }
 
 @end

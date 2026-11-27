@@ -73,6 +73,25 @@ static const int ddLogLevel = DDLogLevelWarning;
     DDLogVerbose(@"%@ bindWithTitle: %@ icon: %@ hideSeparator: %d", LOG_TAG, title, icon, hideSeparator);
         
     self.titleLabel.text = title;
+    [self updateViews:icon iconColor:iconColor hideSeparator:hideSeparator];
+}
+
+- (void)bindWithTitle:(NSString *)title subTitle:(NSString *)subTitle icon:(NSString *)icon iconColor:(UIColor *)iconColor hideSeparator:(BOOL)hideSeparator {
+    DDLogVerbose(@"%@ bindWithTitle: %@ subTitle: %@ icon: %@ hideSeparator: %d", LOG_TAG, title, subTitle, icon, hideSeparator);
+            
+    NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] initWithString:@""];
+    [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:title attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_MEDIUM32, NSFontAttributeName, Design.FONT_COLOR_DEFAULT, NSForegroundColorAttributeName, nil]]];
+    [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:@"\n"]];
+    [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:subTitle attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_MEDIUM28, NSFontAttributeName, Design.FONT_COLOR_GREY, NSForegroundColorAttributeName, nil]]];
+    
+    self.titleLabel.attributedText = attributedString;
+    
+    [self updateViews:icon iconColor:iconColor hideSeparator:hideSeparator];
+}
+
+- (void)updateViews:(NSString *)icon iconColor:(UIColor *)iconColor hideSeparator:(BOOL)hideSeparator {
+    DDLogVerbose(@"%@ updateViews: %@ hideSeparator: %d", LOG_TAG, icon, hideSeparator);
+    
     self.iconView.image = [UIImage imageNamed:icon];
     self.iconView.image = [self.iconView.image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
     self.iconView.tintColor = iconColor;

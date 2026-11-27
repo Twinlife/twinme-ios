@@ -33,7 +33,7 @@
 #import "UINotification.h"
 #import "UIView+Toast.h"
 
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 #import "ShowContactViewController.h"
 #import "ShowExternalCallViewController.h"
 #import "ShowGroupViewController.h"
@@ -399,7 +399,7 @@ static NSString *NOTIFICATION_CELL_IDENTIFIER = @"NotificationCellIdentifier";
     // Get the notification now since the list could change while contextualActionWithStyle executes.
     NSUInteger index = [self.notifications count] - indexPath.row - 1;
     UINotification *uiNotification = [self.notifications objectAtIndex:index];
-    UIContextualAction *deleteAction = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal title:@"" handler:^(UIContextualAction * _Nonnull action, __kindof UIView * _Nonnull sourceView, void (^ _Nonnull completionHandler)(BOOL)) {
+    UIContextualAction *deleteAction = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal title:TwinmeLocalizedString(@"application_remove", nil) handler:^(UIContextualAction * _Nonnull action, __kindof UIView * _Nonnull sourceView, void (^ _Nonnull completionHandler)(BOOL)) {
 
         NSInteger count = [uiNotification getCount];
         for (NSInteger i = 0; i < count; i++) {
@@ -408,8 +408,13 @@ static NSString *NOTIFICATION_CELL_IDENTIFIER = @"NotificationCellIdentifier";
         }
     }];
     
-    CellActionView *deleteActionView = [[CellActionView alloc]initWithTitle:TwinmeLocalizedString(@"application_remove", nil) icon:@"ToolbarTrash" backgroundColor:[UIColor clearColor] iconWidth:32 iconHeight:38 iconTopMargin:28];
-    deleteAction.image = [deleteActionView imageFromView];
+    if (@available(iOS 26.0, *)) {
+        deleteAction.image = [UIImage imageNamed:@"ToolbarTrash"];
+    } else {
+        CellActionView *deleteActionView = [[CellActionView alloc]initWithTitle:TwinmeLocalizedString(@"application_remove", nil) icon:@"ToolbarTrash" backgroundColor:[UIColor clearColor] iconWidth:32 iconHeight:38 iconTopMargin:28];
+        deleteAction.image = [deleteActionView imageFromView];
+    }
+
     deleteAction.backgroundColor = Design.DELETE_COLOR_RED;
     
     UISwipeActionsConfiguration *swipeActionConfiguration = [UISwipeActionsConfiguration configurationWithActions:@[deleteAction]];

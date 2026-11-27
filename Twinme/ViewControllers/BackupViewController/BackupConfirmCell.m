@@ -57,7 +57,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.confirmRead = NO;
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    self.contentView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
+    self.contentView.backgroundColor = Design.WHITE_COLOR;
     
     UITapGestureRecognizer *tapGestureRecognizer = [[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(handleConfirmTapGesture:)];
     [self.contentView addGestureRecognizer:tapGestureRecognizer];

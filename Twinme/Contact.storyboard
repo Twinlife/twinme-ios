@@ -18,7 +18,7 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="28" sectionFooterHeight="28" translatesAutoresizingMaskIntoConstraints="NO" id="oO7-k5-1Nv">
-                                <rect key="frame" x="0.0" y="94" width="750" height="1240"/>
+                                <rect key="frame" x="0.0" y="0.0" width="750" height="1334"/>
                                 <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                             </tableView>
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="CallsPlaceholder" translatesAutoresizingMaskIntoConstraints="NO" id="FWO-pE-JdY">
@@ -56,7 +56,7 @@
                             <constraint firstItem="0wZ-0P-ZCA" firstAttribute="trailing" secondItem="oO7-k5-1Nv" secondAttribute="trailing" id="Utv-q9-8Lf"/>
                             <constraint firstItem="zSP-zx-lVP" firstAttribute="top" secondItem="FWO-pE-JdY" secondAttribute="bottom" constant="74" id="VaS-hs-Nh1"/>
                             <constraint firstAttribute="bottom" secondItem="oO7-k5-1Nv" secondAttribute="bottom" id="bV5-c7-Ms4"/>
-                            <constraint firstItem="oO7-k5-1Nv" firstAttribute="top" secondItem="0wZ-0P-ZCA" secondAttribute="top" id="fWt-J3-BzW"/>
+                            <constraint firstItem="oO7-k5-1Nv" firstAttribute="top" secondItem="NyV-sd-8PL" secondAttribute="top" id="fWt-J3-BzW"/>
                             <constraint firstItem="bmV-He-q2u" firstAttribute="centerX" secondItem="0wZ-0P-ZCA" secondAttribute="centerX" id="lhu-ER-Ob7"/>
                             <constraint firstItem="zSP-zx-lVP" firstAttribute="centerX" secondItem="0wZ-0P-ZCA" secondAttribute="centerX" id="tIJ-0K-iqJ"/>
                             <constraint firstItem="FWO-pE-JdY" firstAttribute="centerX" secondItem="0wZ-0P-ZCA" secondAttribute="centerX" id="yji-l9-bTl"/>
@@ -96,7 +96,7 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="grouped" separatorStyle="default" rowHeight="50" sectionHeaderHeight="18" sectionFooterHeight="18" translatesAutoresizingMaskIntoConstraints="NO" id="Fnc-wa-6Og">
-                                <rect key="frame" x="0.0" y="94" width="750" height="1240"/>
+                                <rect key="frame" x="0.0" y="0.0" width="750" height="1334"/>
                                 <color key="backgroundColor" red="0.93725490199999995" green="0.93725490199999995" blue="0.95686274510000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <connections>
                                     <outlet property="dataSource" destination="4zn-ss-5Ha" id="qXu-X7-kP7"/>
@@ -107,7 +107,7 @@
                         <viewLayoutGuide key="safeArea" id="Rbw-mQ-3eU"/>
                         <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
-                            <constraint firstItem="Fnc-wa-6Og" firstAttribute="top" secondItem="Rbw-mQ-3eU" secondAttribute="top" id="E3V-vo-Pog"/>
+                            <constraint firstItem="Fnc-wa-6Og" firstAttribute="top" secondItem="cpz-rG-WWh" secondAttribute="top" id="E3V-vo-Pog"/>
                             <constraint firstItem="Fnc-wa-6Og" firstAttribute="trailing" secondItem="Rbw-mQ-3eU" secondAttribute="trailing" id="EY3-Bx-Msb"/>
                             <constraint firstItem="Fnc-wa-6Og" firstAttribute="bottom" secondItem="cpz-rG-WWh" secondAttribute="bottom" id="Eyt-TW-Ja4"/>
                             <constraint firstItem="Fnc-wa-6Og" firstAttribute="leading" secondItem="Rbw-mQ-3eU" secondAttribute="leading" id="H8Q-U3-Wmy"/>
@@ -1525,7 +1525,7 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="grouped" separatorStyle="default" rowHeight="50" sectionHeaderHeight="18" sectionFooterHeight="18" translatesAutoresizingMaskIntoConstraints="NO" id="LM0-Vx-dXo">
-                                <rect key="frame" x="0.0" y="94" width="750" height="1240"/>
+                                <rect key="frame" x="0.0" y="0.0" width="750" height="1334"/>
                                 <color key="backgroundColor" red="0.93725490199999995" green="0.93725490199999995" blue="0.95686274510000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <connections>
                                     <outlet property="dataSource" destination="wIG-Vm-0g0" id="whZ-Sl-JMY"/>
@@ -1538,7 +1538,7 @@
                         <constraints>
                             <constraint firstItem="LM0-Vx-dXo" firstAttribute="trailing" secondItem="tXi-dv-WWp" secondAttribute="trailing" id="BxZ-kv-5GL"/>
                             <constraint firstItem="LM0-Vx-dXo" firstAttribute="bottom" secondItem="zOB-D3-5Aa" secondAttribute="bottom" id="HV9-10-vpi"/>
-                            <constraint firstItem="LM0-Vx-dXo" firstAttribute="top" secondItem="tXi-dv-WWp" secondAttribute="top" id="egh-Vc-Sjw"/>
+                            <constraint firstItem="LM0-Vx-dXo" firstAttribute="top" secondItem="zOB-D3-5Aa" secondAttribute="top" id="egh-Vc-Sjw"/>
                             <constraint firstItem="LM0-Vx-dXo" firstAttribute="leading" secondItem="tXi-dv-WWp" secondAttribute="leading" id="hW9-Qv-0SW"/>
                         </constraints>
                     </view>
@@ -1731,7 +1731,7 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="grouped" separatorStyle="default" rowHeight="50" sectionHeaderHeight="18" sectionFooterHeight="18" translatesAutoresizingMaskIntoConstraints="NO" id="Nbx-gN-emZ">
-                                <rect key="frame" x="0.0" y="94" width="750" height="1240"/>
+                                <rect key="frame" x="0.0" y="0.0" width="750" height="1334"/>
                                 <color key="backgroundColor" red="0.93725490199999995" green="0.93725490199999995" blue="0.95686274510000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <connections>
                                     <outlet property="dataSource" destination="fir-cJ-ZeW" id="uSS-d0-GkR"/>
@@ -1743,7 +1743,7 @@
                         <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
                             <constraint firstItem="Nbx-gN-emZ" firstAttribute="trailing" secondItem="mB0-YL-EoM" secondAttribute="trailing" id="4Te-h2-6Of"/>
-                            <constraint firstItem="Nbx-gN-emZ" firstAttribute="top" secondItem="mB0-YL-EoM" secondAttribute="top" id="sdg-pk-aRS"/>
+                            <constraint firstItem="Nbx-gN-emZ" firstAttribute="top" secondItem="Ixr-GU-H7M" secondAttribute="top" id="sdg-pk-aRS"/>
                             <constraint firstItem="Nbx-gN-emZ" firstAttribute="leading" secondItem="mB0-YL-EoM" secondAttribute="leading" id="srw-rG-Zyu"/>
                             <constraint firstItem="Nbx-gN-emZ" firstAttribute="bottom" secondItem="Ixr-GU-H7M" secondAttribute="bottom" id="veX-8Q-8xU"/>
                         </constraints>
@@ -1767,7 +1767,7 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="grouped" separatorStyle="default" rowHeight="50" sectionHeaderHeight="18" sectionFooterHeight="18" translatesAutoresizingMaskIntoConstraints="NO" id="ZMb-tY-plH">
-                                <rect key="frame" x="0.0" y="94" width="750" height="1240"/>
+                                <rect key="frame" x="0.0" y="0.0" width="750" height="1334"/>
                                 <color key="backgroundColor" red="0.93725490199999995" green="0.93725490199999995" blue="0.95686274510000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <connections>
                                     <outlet property="dataSource" destination="CPc-cT-D4a" id="2IF-9Q-HKu"/>
@@ -1852,7 +1852,7 @@
                             <constraint firstAttribute="bottom" secondItem="ZMb-tY-plH" secondAttribute="bottom" id="ZWX-Kf-aw4"/>
                             <constraint firstItem="ZMb-tY-plH" firstAttribute="trailing" secondItem="xUi-kr-KLQ" secondAttribute="trailing" id="c3B-fe-V8h"/>
                             <constraint firstAttribute="bottom" secondItem="FgH-e4-udg" secondAttribute="bottom" id="gsq-7W-nvu"/>
-                            <constraint firstItem="ZMb-tY-plH" firstAttribute="top" secondItem="xUi-kr-KLQ" secondAttribute="top" id="hPK-p5-49l"/>
+                            <constraint firstItem="ZMb-tY-plH" firstAttribute="top" secondItem="gk1-MR-2s0" secondAttribute="top" id="hPK-p5-49l"/>
                             <constraint firstItem="xUi-kr-KLQ" firstAttribute="trailing" secondItem="FgH-e4-udg" secondAttribute="trailing" id="kcD-n0-hUJ"/>
                             <constraint firstItem="FgH-e4-udg" firstAttribute="leading" secondItem="xUi-kr-KLQ" secondAttribute="leading" id="m2f-VY-cCc"/>
                         </constraints>
@@ -1912,7 +1912,7 @@
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
         <systemColor name="systemTealColor">
-            <color red="0.0" green="0.76470588240000004" blue="0.81568627449999997" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.0" green="0.76470588235294112" blue="0.81568627450980391" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
     </resources>
 </document>

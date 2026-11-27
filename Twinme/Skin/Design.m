@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2016-2024 twinlife SA.
+ *  Copyright (c) 2016-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -16,7 +16,7 @@
 #import <TwinmeCommon/Design.h>
 
 #import "UIImage+ImageEffects.h"
-#import "UIColor+Hex.h"
+#import <TwinmeCommon/UIColor+Hex.h>
 #import "UICustomColor.h"
 
 #import <TwinmeCommon/ApplicationDelegate.h>
@@ -49,6 +49,9 @@ static UIColor* DESIGN_BACKGROUND_COLOR_WHITE_OPACITY11;
 static UIColor* DESIGN_BACKGROUND_COLOR_BLUE;
 static UIColor* DESIGN_BACKGROUND_COLOR_GREY;
 
+static UIColor* DESIGN_CONTAINER_GRADIENT_COLOR_TOP;
+static UIColor* DESIGN_CONTAINER_GRADIENT_COLOR_BOTTOM;
+
 static UIColor* DESIGN_FONT_COLOR_DEFAULT;
 static UIColor* DESIGN_FONT_COLOR_GREY;
 static UIColor* DESIGN_FONT_COLOR_PROFILE_GREY;
@@ -73,7 +76,8 @@ static UIColor* DESIGN_WHITE_COLOR_20_OPACITY;
 static UIColor* DESIGN_BLACK_COLOR;
 static UIColor* DESIGN_LIGHT_GREY_BACKGROUND_COLOR;
 static UIColor* DESIGN_NAVIGATION_BACKGROUND_COLOR;
-static UIColor* DESIGN_POPUP_BACKGROUND_COLOR;
+static UIColor* DESIGN_BOTTOM_SHEET_BACKGROUND_COLOR;
+static UIColor* DESIGN_ADD_CONTAINER_BACKGROUND_COLOR;
 static UIColor* DESIGN_SPLASHSCREEN_LOGO_COLOR;
 static UIColor* DESIGN_PLACEHOLDER_COLOR;
 static UIColor* DESIGN_SWITCH_BORDER_COLOR;
@@ -144,6 +148,7 @@ static UIFont *DESIGN_MEDIUM40;
 static UIFont *DESIGN_MEDIUM42;
 static UIFont *DESIGN_MEDIUM44;
 static UIFont *DESIGN_MEDIUM54;
+static UIFont *DESIGN_MEDIUM84;
 
 static UIFont *DESIGN_MEDIUM_ITALIC28;
 static UIFont *DESIGN_MEDIUM_ITALIC36;
@@ -190,6 +195,7 @@ static CGFloat DESIGN_CELL_HEIGHT;
 static CGFloat DESIGN_DESCRIPTION_HEIGHT;
 static CGFloat DESIGN_SETTING_CELL_HEIGHT;
 static CGFloat DESIGN_SETTING_SECTION_HEIGHT;
+static CGFloat DESIGN_SECTION_TAB_HEIGHT;
 static CGFloat DESIGN_INVITATION_LINE_SPACING;
 static CGFloat DESIGN_TEXT_WIDTH_PADDING;
 static CGFloat DESIGN_TEXT_HEIGHT_PADDING;
@@ -208,6 +214,9 @@ static CGFloat DESIGN_ANNOTATION_CELL_WIDTH_NORMAL;
 static CGFloat DESIGN_ANNOTATION_CELL_WIDTH_LARGE;
 static CGFloat DESIGN_BUTTON_PADDING;
 static CGFloat DESIGN_TEXT_PADDING;
+static CGFloat DESIGN_FOOTER_HEIGHT;
+static CGFloat DESIGN_EMPTY_HEADER_HEIGHT;
+static CGFloat DESIGN_EMPTY_HEADER_LARGE_HEIGHT;
 
 static float DESIGN_CONTAINER_RADIUS = 11;
 static float DESIGN_POPUP_RADIUS = 14;
@@ -278,7 +287,7 @@ static TLStringConfigIdentifier *mainStyleConfig;
     DESIGN_EDIT_AVATAR_IMAGE_COLOR  = [UIColor colorWithRed:200./255. green:200./255.  blue:200./255.  alpha:1];
     
     DESIGN_ITEM_BORDER_COLOR = [UIColor colorWithRed:218./255. green:218./255. blue:218./255. alpha:1.0];
-    DESIGN_FONT_COLOR_GREY = [UIColor colorWithRed:178./255. green:178./255. blue:178./255. alpha:1.0];
+    DESIGN_FONT_COLOR_GREY = [UIColor colorWithRed:158./255. green:158./255. blue:158./255. alpha:1.0];
     DESIGN_FONT_COLOR_PROFILE_GREY = [UIColor colorWithRed:143./255. green:150./255. blue:164./255. alpha:1.0];
     DESIGN_ACCESSORY_COLOR = [UIColor colorWithRed:209./255. green:209./255. blue:214./255. alpha:1.0];
     DESIGN_SHADOW_COLOR_DEFAULT =  [UIColor colorWithRed:0 green:0 blue:0 alpha:0.2];
@@ -296,6 +305,9 @@ static TLStringConfigIdentifier *mainStyleConfig;
     UIColor *blackGradientColorStart = [UIColor colorWithRed:0/255. green:0/255. blue:0/255. alpha:0];
     UIColor *blackGradientColorEnd = [UIColor colorWithRed:0/255. green:0/255. blue:0/255. alpha:1.0];
     DESIGN_BACKGROUND_GRADIENT_COLORS_BLACK = @[(id)blackGradientColorStart.CGColor, (id)blackGradientColorEnd.CGColor];
+    
+    DESIGN_CONTAINER_GRADIENT_COLOR_TOP = [UIColor colorWithRed:1.0 / 255.0 green:110.0 / 255.0 blue:1.0 alpha:1.0];
+    DESIGN_CONTAINER_GRADIENT_COLOR_BOTTOM = [UIColor colorWithRed:2.0 / 255.0 green:179.0 / 255.0 blue:1.0 alpha:1.0];
     
     [self setupFont];
     [self setupMainColors];
@@ -324,6 +336,7 @@ static TLStringConfigIdentifier *mainStyleConfig;
     DESIGN_DESCRIPTION_HEIGHT = 162 * DESIGN_HEIGHT_RATIO;
     DESIGN_SETTING_CELL_HEIGHT = 120 * DESIGN_HEIGHT_RATIO;
     DESIGN_SETTING_SECTION_HEIGHT = 140 * DESIGN_HEIGHT_RATIO;
+    DESIGN_SECTION_TAB_HEIGHT = 100 * DESIGN_HEIGHT_RATIO;
     DESIGN_INVITATION_LINE_SPACING = 4 * DESIGN_HEIGHT_RATIO;
     
     DESIGN_TEXT_WIDTH_PADDING = 32 * DESIGN_WIDTH_RATIO;
@@ -342,6 +355,9 @@ static TLStringConfigIdentifier *mainStyleConfig;
     DESIGN_ANNOTATION_CELL_WIDTH_LARGE = 70 * DESIGN_WIDTH_RATIO;
     DESIGN_BUTTON_PADDING = 40 * DESIGN_WIDTH_RATIO;
     DESIGN_TEXT_PADDING = 18 * DESIGN_WIDTH_RATIO;
+    DESIGN_FOOTER_HEIGHT = 60 * DESIGN_HEIGHT_RATIO;
+    DESIGN_EMPTY_HEADER_HEIGHT = 10 * DESIGN_HEIGHT_RATIO;
+    DESIGN_EMPTY_HEADER_LARGE_HEIGHT = 20 * DESIGN_HEIGHT_RATIO;
     
     DESIGN_CHECKMARK_BORDER_WIDTH = 0.5;
 }
@@ -426,7 +442,8 @@ static TLStringConfigIdentifier *mainStyleConfig;
     DESIGN_MEDIUM42 = [UIFont systemFontOfSize:(42 * DESIGN_FONT_RATIO) + adjustFontSize weight:UIFontWeightMedium];
     DESIGN_MEDIUM44 = [UIFont systemFontOfSize:(44 * DESIGN_FONT_RATIO) + adjustFontSize weight:UIFontWeightMedium];
     DESIGN_MEDIUM54 = [UIFont systemFontOfSize:(54 * DESIGN_FONT_RATIO) + adjustFontSize weight:UIFontWeightMedium];
-    
+    DESIGN_MEDIUM84 = [UIFont systemFontOfSize:(84 * DESIGN_FONT_RATIO) + adjustFontSize weight:UIFontWeightMedium];
+        
     DESIGN_MEDIUM_ITALIC28 = [UIFont italicSystemFontOfSize:(28 * DESIGN_FONT_RATIO) + adjustFontSize];
     DESIGN_MEDIUM_ITALIC36 = [UIFont italicSystemFontOfSize:(36 * DESIGN_FONT_RATIO) + adjustFontSize];
     DESIGN_MEDIUM_ITALIC40 = [UIFont italicSystemFontOfSize:(40 * DESIGN_FONT_RATIO) + adjustFontSize];
@@ -500,7 +517,8 @@ static TLStringConfigIdentifier *mainStyleConfig;
     DESIGN_FONT_COLOR_DEFAULT = [UIColor whiteColor];
     DESIGN_LIGHT_GREY_BACKGROUND_COLOR = [UIColor blackColor];
     DESIGN_NAVIGATION_BACKGROUND_COLOR = [UIColor blackColor];
-    DESIGN_POPUP_BACKGROUND_COLOR = [UIColor colorWithRed:72./255. green:72./255. blue:72./255. alpha:1];
+    DESIGN_BOTTOM_SHEET_BACKGROUND_COLOR = [UIColor colorWithRed:30./255. green:30./255. blue:30./255. alpha:1];
+    DESIGN_ADD_CONTAINER_BACKGROUND_COLOR = [UIColor colorWithRed:30./255. green:30./255. blue:30./255. alpha:0.5];
     DESIGN_BACKGROUND_COLOR_WHITE_OPACITY85 = [UIColor colorWithWhite:0 alpha:0.85];
     DESIGN_BACKGROUND_COLOR_WHITE_OPACITY36 = [UIColor colorWithWhite:0 alpha:0.36];
     DESIGN_BACKGROUND_COLOR_WHITE_OPACITY11 = [UIColor colorWithWhite:0 alpha:0.11];
@@ -539,9 +557,10 @@ static TLStringConfigIdentifier *mainStyleConfig;
     DESIGN_WHITE_COLOR_20_OPACITY = [UIColor colorWithWhite:1.0 alpha:0.2];
     DESIGN_BLACK_COLOR = [UIColor blackColor];
     DESIGN_FONT_COLOR_DEFAULT = [UIColor colorWithRed:44./255. green:44./255. blue:44./255. alpha:1];
-    DESIGN_LIGHT_GREY_BACKGROUND_COLOR = [UIColor colorWithRed:249./255. green:249./255. blue:249./255. alpha:1];
+    DESIGN_LIGHT_GREY_BACKGROUND_COLOR = [UIColor colorWithRed:241./255. green:241./255. blue:241./255. alpha:1];
     DESIGN_NAVIGATION_BACKGROUND_COLOR = [UIColor colorWithRed:0 green:174./255. blue:255./255. alpha:1];
-    DESIGN_POPUP_BACKGROUND_COLOR = [UIColor whiteColor];
+    DESIGN_BOTTOM_SHEET_BACKGROUND_COLOR = [UIColor whiteColor];
+    DESIGN_ADD_CONTAINER_BACKGROUND_COLOR = [UIColor colorWithRed:241./255. green:241./255. blue:241./255. alpha:1];
     DESIGN_BACKGROUND_COLOR_WHITE_OPACITY85 = [UIColor colorWithWhite:1 alpha:0.85];
     DESIGN_BACKGROUND_COLOR_WHITE_OPACITY36 = [UIColor colorWithWhite:1 alpha:0.36];
     DESIGN_BACKGROUND_COLOR_WHITE_OPACITY11 = [UIColor colorWithWhite:1 alpha:0.11];
@@ -648,6 +667,18 @@ static TLStringConfigIdentifier *mainStyleConfig;
     return DESIGN_BACKGROUND_COLOR_BLUE;
 }
 
++ (UIColor *)CONTAINER_GRADIENT_COLOR_TOP {
+    DDLogVerbose(@"%@ CONTAINER_GRADIENT_COLOR_TOP", LOG_TAG);
+
+    return DESIGN_CONTAINER_GRADIENT_COLOR_TOP;
+}
+
++ (UIColor *)CONTAINER_GRADIENT_COLOR_BOTTOM {
+    DDLogVerbose(@"%@ CONTAINER_GRADIENT_COLOR_BOTTOM", LOG_TAG);
+
+    return DESIGN_CONTAINER_GRADIENT_COLOR_BOTTOM;
+}
+
 + (UIColor *)BACKGROUND_COLOR_GREY {
     
     return DESIGN_BACKGROUND_COLOR_GREY;
@@ -738,9 +769,14 @@ static TLStringConfigIdentifier *mainStyleConfig;
     return DESIGN_NAVIGATION_BACKGROUND_COLOR;
 }
 
-+ (UIColor *)POPUP_BACKGROUND_COLOR {
++ (UIColor *)BOTTOM_SHEET_BACKGROUND_COLOR {
     
-    return DESIGN_POPUP_BACKGROUND_COLOR;
+    return DESIGN_BOTTOM_SHEET_BACKGROUND_COLOR;
+}
+
++ (UIColor *)ADD_CONTAINER_BACKGROUND_COLOR {
+    
+    return DESIGN_ADD_CONTAINER_BACKGROUND_COLOR;
 }
 
 + (UIColor *)SPLASHSCREEN_LOGO_COLOR {
@@ -1149,6 +1185,11 @@ static TLStringConfigIdentifier *mainStyleConfig;
     return DESIGN_MEDIUM54;
 }
 
++ (UIFont *)FONT_MEDIUM84 {
+    
+    return DESIGN_MEDIUM84;
+}
+
 + (UIFont *)FONT_MEDIUM_ITALIC28 {
     
     return DESIGN_MEDIUM_ITALIC28;
@@ -1312,6 +1353,11 @@ static TLStringConfigIdentifier *mainStyleConfig;
     return round(DESIGN_SETTING_SECTION_HEIGHT);
 }
 
++ (CGFloat)SECTION_TAB_HEIGHT {
+    
+    return round(DESIGN_SECTION_TAB_HEIGHT);
+}
+
 + (CGFloat)INVITATION_LINE_SPACING {
     
     return round(DESIGN_INVITATION_LINE_SPACING);
@@ -1408,6 +1454,21 @@ static TLStringConfigIdentifier *mainStyleConfig;
 + (CGFloat)TEXT_PADDING {
     
     return DESIGN_TEXT_PADDING;
+}
+
++ (CGFloat)EMPTY_HEADER_HEIGHT {
+    
+    return DESIGN_EMPTY_HEADER_HEIGHT;
+}
+
++ (CGFloat)EMPTY_HEADER_LARGE_HEIGHT {
+    
+    return DESIGN_EMPTY_HEADER_LARGE_HEIGHT;
+}
+
++ (CGFloat)FOOTER_HEIGHT {
+    
+    return DESIGN_FOOTER_HEIGHT;
 }
 
 

@@ -338,16 +338,34 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     self.addContactViewTopConstraint.constant *= Design.HEIGHT_RATIO;
     self.addContactViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
    
-    self.addContactView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
+    
     self.addContactView.userInteractionEnabled = YES;
     self.addContactView.isAccessibilityElement = YES;
-    self.addContactView.layer.cornerRadius = self.addContactViewHeightConstraint.constant * 0.5;
     self.addContactView.clipsToBounds = YES;
     [self.addContactView addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleAddContactTapGesture:)]];
     self.addContactView.accessibilityLabel = TwinmeLocalizedString(@"add_contact_view_title", nil);
     
+    self.addContactImageView.image = [self.addContactImageView.image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+    
+    if (@available(iOS 26.0, *)) {
+        self.addContactView.backgroundColor = [UIColor clearColor];
+        UIVisualEffect *addffect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
+        UIVisualEffectView *addEffectView = [[UIVisualEffectView alloc] initWithEffect:addffect];
+        addEffectView.frame = self.addContactView.bounds;
+        addEffectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        addEffectView.userInteractionEnabled = NO;
+        addEffectView.layer.cornerRadius = self.addContactViewHeightConstraint.constant * 0.5;
+        addEffectView.clipsToBounds = YES;
+        [self.addContactView insertSubview:addEffectView atIndex:0];
+        self.addContactImageView.tintColor = Design.BLACK_COLOR;
+    } else {
+        self.addContactView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
+        self.addContactView.layer.cornerRadius = self.addContactViewHeightConstraint.constant * 0.5;
+        self.addContactImageView.tintColor = [UIColor whiteColor];
+    }
+    
     self.addContactImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
-    self.addContactImageView.tintColor = [UIColor whiteColor];
+   
     
     self.twincodeViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.twincodeViewWidthConstraint.constant *= Design.WIDTH_RATIO;
@@ -468,7 +486,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     
     MenuAddContactView *menuAddContactView = [[MenuAddContactView alloc]init];
     menuAddContactView.menuAddContactViewDelegate = self;
-    [self.tabBarController.view addSubview:menuAddContactView];
+    [self.navigationController.view addSubview:menuAddContactView];
     [menuAddContactView openMenu];
 }
 

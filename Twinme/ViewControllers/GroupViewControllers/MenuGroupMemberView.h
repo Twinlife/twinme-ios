@@ -7,7 +7,7 @@
  */
 
 #import "GroupMemberViewController.h"
-#import "AbstractMenuView.h"
+#import <TwinmeCommon/AbstractMenuView.h>
 
 @class UIContact;
 @class MenuGroupMemberView;

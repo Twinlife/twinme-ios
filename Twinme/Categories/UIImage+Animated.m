@@ -10,8 +10,8 @@
 
 #import <ImageIO/ImageIO.h>
 
-#import <MobileCoreServices/UTCoreTypes.h>
-#import <MobileCoreServices/UTType.h>
+#import <UniformTypeIdentifiers/UTType.h>
+#import <UniformTypeIdentifiers/UTCoreTypes.h>
 
 #define DEFAULT_DURATION 3
 
@@ -200,11 +200,9 @@
 }
 
 + (BOOL)isAnimatedImage:(NSString *)file {
-    
-    CFStringRef fileType = UTTypeCreatePreferredIdentifierForTag(kUTTagClassFilenameExtension, (__bridge CFStringRef) [file pathExtension], NULL);
-    BOOL result = UTTypeConformsTo(fileType, kUTTypeGIF);
-    CFRelease(fileType);
-    return result;
+
+    UTType *fileType = [UTType typeWithFilenameExtension:file.pathExtension];
+    return [fileType conformsToType:UTTypeGIF];
 }
 
 @end

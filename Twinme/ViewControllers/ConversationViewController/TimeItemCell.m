@@ -14,7 +14,7 @@
 #import "TimeItemCell.h"
 
 #import "TimeItem.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 #import <TwinmeCommon/Design.h>
 #import <Utils/NSString+Utils.h>
@@ -103,6 +103,7 @@ static const int ddLogLevel = DDLogLevelWarning;
         self.overlayView.hidden = YES;
     }
     
+    [self updateColor];
     [self setNeedsDisplay];
 }
 
@@ -117,6 +118,11 @@ static const int ddLogLevel = DDLogLevelWarning;
 #pragma mark - PanGestureRecognizerDelegate
 
 - (void)onSwipeInsideContentView:(UIPanGestureRecognizer *)panGesture {
+}
+
+- (void)updateColor {
+    
+    self.overlayView.backgroundColor = Design.BACKGROUND_COLOR_WHITE_OPACITY85;
 }
 
 @end

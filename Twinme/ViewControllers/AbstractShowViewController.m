@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2021 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -104,9 +104,9 @@ static CGFloat ACTION_VIEW_MIN_MARGIN;
     
     if (self) {
         _initActionViewPosition = NO;
-        _lastOffset = 0;
-        _initialOffset = 0;
-        _initialSize = 0;
+        _lastOffset = 0.0;
+        _initialOffset = 0.0;
+        _initialSize = 0.0;
         _startModal = NO;
     }
     return self;
@@ -126,7 +126,7 @@ static CGFloat ACTION_VIEW_MIN_MARGIN;
     
     int actionViewHeight = [self getActionViewHeight];
     
-    if ([self getActionViewHeight] == -1) {
+    if (actionViewHeight == -1) {
         actionViewHeight = ACTION_VIEW_HEIGHT;
     }
     return actionViewHeight + ACTION_VIEW_MAX_TOP;
@@ -332,14 +332,27 @@ static CGFloat ACTION_VIEW_MIN_MARGIN;
     UITapGestureRecognizer *backGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleBackTapGesture:)];
     [self.backClickableView addGestureRecognizer:backGestureRecognizer];
     self.backClickableView.isAccessibilityElement = YES;
-    
-    self.backClickableView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
-    self.backClickableView.layer.cornerRadius = self.backClickableViewHeightConstraint.constant * 0.5;
     self.backClickableView.clipsToBounds = YES;
+    
+    if (@available(iOS 26.0, *)) {
+        self.backClickableView.backgroundColor = [UIColor clearColor];
+        UIVisualEffect *backEffect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
+        UIVisualEffectView *backEffectView = [[UIVisualEffectView alloc] initWithEffect:backEffect];
+        backEffectView.frame = self.backClickableView.bounds;
+        backEffectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        backEffectView.userInteractionEnabled = NO;
+        backEffectView.layer.cornerRadius = self.backClickableViewHeightConstraint.constant * 0.5;
+        backEffectView.clipsToBounds = YES;
+        [self.backClickableView insertSubview:backEffectView atIndex:0];
+        self.backImageView.tintColor = Design.BLACK_COLOR;
+    } else {
+        self.backClickableView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
+        self.backClickableView.layer.cornerRadius = self.backClickableViewHeightConstraint.constant * 0.5;
+        self.backImageView.tintColor = [UIColor whiteColor];
+    }
     
     self.backImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     
-    self.backImageView.tintColor = [UIColor whiteColor];
     self.backImageView.image = [self.backImageView.image imageFlippedForRightToLeftLayoutDirection];
     
     self.avatarViewHeightConstraint.constant = AVATAR_MAX_SIZE - AVATAR_OVER_WIDTH;

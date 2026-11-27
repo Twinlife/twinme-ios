@@ -171,7 +171,7 @@ static NSString *SELECT_VALUE_CELL_IDENTIFIER = @"SelectValueCellIdentifier";
     self.tableViewTopConstraint.constant *= Design.HEIGHT_RATIO;
     
     self.tableView.scrollEnabled = NO;
-    self.tableView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.tableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     self.tableView.delegate = self;
     self.tableView.dataSource = self;
@@ -215,7 +215,7 @@ static NSString *SELECT_VALUE_CELL_IDENTIFIER = @"SelectValueCellIdentifier";
     DDLogVerbose(@"%@ reloadData", LOG_TAG);
     
     [self.tableView reloadData];
-    self.tableView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.tableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
 }
 
 #pragma mark - Private methods

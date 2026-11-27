@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="23504" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" colorMatched="YES">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="24765" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" colorMatched="YES">
     <device id="retina6_0" orientation="portrait" appearance="light"/>
     <dependencies>
         <deployment identifier="iOS"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23506"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24743"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
@@ -27,7 +27,7 @@
                     <rect key="frame" x="34" y="4" width="682" height="92"/>
                     <subviews>
                         <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="none" translatesAutoresizingMaskIntoConstraints="NO" id="Zbq-M5-hNa">
-                            <rect key="frame" x="12" y="0.0" width="658" height="92"/>
+                            <rect key="frame" x="0.0" y="0.0" width="682" height="92"/>
                             <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                             <collectionViewFlowLayout key="collectionViewLayout" scrollDirection="horizontal" minimumLineSpacing="10" minimumInteritemSpacing="10" id="mDe-GJ-TrE">
                                 <size key="itemSize" width="128" height="128"/>
@@ -40,8 +40,8 @@
                     <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                     <constraints>
                         <constraint firstItem="Zbq-M5-hNa" firstAttribute="centerY" secondItem="4db-eS-wYA" secondAttribute="centerY" id="2bd-Ol-PYy"/>
-                        <constraint firstItem="Zbq-M5-hNa" firstAttribute="leading" secondItem="4db-eS-wYA" secondAttribute="leading" constant="12" id="41G-lu-jHM"/>
-                        <constraint firstAttribute="trailing" secondItem="Zbq-M5-hNa" secondAttribute="trailing" constant="12" id="4rS-Lh-tzB"/>
+                        <constraint firstItem="Zbq-M5-hNa" firstAttribute="leading" secondItem="4db-eS-wYA" secondAttribute="leading" id="41G-lu-jHM"/>
+                        <constraint firstAttribute="trailing" secondItem="Zbq-M5-hNa" secondAttribute="trailing" id="4rS-Lh-tzB"/>
                         <constraint firstAttribute="width" constant="682" id="U1I-Xd-rSB"/>
                         <constraint firstItem="Zbq-M5-hNa" firstAttribute="height" secondItem="4db-eS-wYA" secondAttribute="height" id="UFi-3w-EcH"/>
                         <constraint firstAttribute="height" constant="92" id="zuT-Mq-iKA"/>

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2018-2024 twinlife SA.
+ *  Copyright (c) 2018-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -30,12 +30,12 @@
 #import <TwinmeCommon/TwinmeNavigationController.h>
 #import "SelectedGroupMemberCell.h"
 #import "MenuGroupMemberView.h"
-#import "UIContact.h"
+#import <TwinmeCommon/UIContact.h>
 #import "UIInvitation.h"
 #import "DeleteConfirmView.h"
 
-#import "AlertMessageView.h"
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/AlertMessageView.h>
+#import <TwinmeCommon/DefaultConfirmView.h>
 #import <TwinmeCommon/Design.h>
 
 #if 0
@@ -173,9 +173,9 @@ static const int INVITATION_GROUP_VIEW_SECTION = 2;
     
     if ([self.groupConversation hasPermissionWithPermission:TLPermissionTypeInviteMember]) {
         self.canInvite = YES;
-        self.addMemberBarButtonItem.tintColor = [UIColor whiteColor];
+        self.addMemberBarButtonItem.customView.alpha = 1.0f;
     } else {
-        self.addMemberBarButtonItem.tintColor = [UIColor colorWithWhite:1.0 alpha:0.3];
+        self.addMemberBarButtonItem.customView.alpha = 0.4f;
     }
     
     [self.uiMembers removeAllObjects];
@@ -185,6 +185,7 @@ static const int INVITATION_GROUP_VIEW_SECTION = 2;
         [self updateUIContact:member avatar:nil];
     }
     self.refreshTableScheduled = NO;
+    [self.membersTableView reloadData];
 
     [self.groupService getTwincodeOutboundWithTwincodeOutboundId:self.group.twincodeOutbound.uuid];
 }
@@ -229,10 +230,9 @@ static const int INVITATION_GROUP_VIEW_SECTION = 2;
     }
     
     [self.uiMembersInvitations removeAllObjects];
+    [self.membersTableView reloadData];
     if (self.pendingInvitations.count > 0 ) {
         [self.groupService getContacts];
-    } else {
-        [self.membersTableView reloadData];
     }
 }
 
@@ -416,13 +416,16 @@ static const int INVITATION_GROUP_VIEW_SECTION = 2;
         groupMemberSectionHeader = [[GroupMemberSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:GROUP_MEMBER_SECTION_HEADER_CELL_IDENTIFIER];
     }
     
+    NSString *title = nil;
     if (section == CREATOR_GROUP_VIEW_SECTION) {
-        groupMemberSectionHeader.titleLabel.text = TwinmeLocalizedString(@"group_member_view_section_administrator", nil);
+        title = TwinmeLocalizedString(@"group_member_view_section_administrator", nil).uppercaseString;
     } else if (section == MEMBERS_GROUP_VIEW_SECTION) {
-        groupMemberSectionHeader.titleLabel.text = TwinmeLocalizedString(@"group_member_view_section_member", nil);
+        title = TwinmeLocalizedString(@"group_member_view_section_member", nil).uppercaseString;
     } else {
-        groupMemberSectionHeader.titleLabel.text = TwinmeLocalizedString(@"group_member_view_section_invitation", nil);
+        title = TwinmeLocalizedString(@"group_member_view_section_invitation", nil).uppercaseString;
     }
+    
+    [groupMemberSectionHeader bindWithTitle:title];
     
     return groupMemberSectionHeader;
 }
@@ -448,6 +451,11 @@ static const int INVITATION_GROUP_VIEW_SECTION = 2;
         BOOL hideSeparator = indexPath.row + 1 == self.uiMembersInvitations.count ? YES : NO;
         [groupMemberCell bindWithContact:uiInvitation invitation:uiInvitation hideSeparator:hideSeparator];
     }
+
+    [groupMemberCell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+    [groupMemberCell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+    NSInteger lastRow = [tableView numberOfRowsInSection:indexPath.section] - 1;
+    [groupMemberCell applyContainerPositionForRow:indexPath.row firstRow:0 lastRow:lastRow];
     
     return groupMemberCell;
 }
@@ -493,13 +501,13 @@ static const int INVITATION_GROUP_VIEW_SECTION = 2;
         DefaultConfirmView *defaultConfirmView = [[DefaultConfirmView alloc] init];
         defaultConfirmView.bottomSheetViewDelegate = self;
         [defaultConfirmView initWithTitle:self.selectedContact.name message:[NSString stringWithFormat:TwinmeLocalizedString(@"group_member_view_invitation_message", nil), member.name] image:nil avatar:self.selectedContact.avatar action:TwinmeLocalizedString(@"add_contact_view_invite", nil) actionColor:nil cancel:nil];
-        [self.tabBarController.view addSubview:defaultConfirmView];
+        [self.navigationController.view addSubview:defaultConfirmView];
         [defaultConfirmView showConfirmView];
     } else {
         AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
         alertMessageView.alertMessageViewDelegate = self;
         [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"group_member_view_admin_not_authorize", nil)];
-        [self.tabBarController.view addSubview:alertMessageView];
+        [self.navigationController.view addSubview:alertMessageView];
         [alertMessageView showAlertView];
     }
     
@@ -524,7 +532,7 @@ static const int INVITATION_GROUP_VIEW_SECTION = 2;
         AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
         alertMessageView.alertMessageViewDelegate = self;
         [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"group_member_view_admin_not_authorize", nil)];
-        [self.tabBarController.view addSubview:alertMessageView];
+        [self.navigationController.view addSubview:alertMessageView];
         [alertMessageView showAlertView];
     }
     
@@ -618,6 +626,14 @@ static const int INVITATION_GROUP_VIEW_SECTION = 2;
     [self setNavigationTitle:TwinmeLocalizedString(@"group_member_view_title", nil)];
     
     self.addMemberBarButtonItem = [[UIBarButtonItem alloc]initWithImage:[UIImage imageNamed:@"ActionBarAddContact"] style:UIBarButtonItemStylePlain target:self action:@selector(handleAddMemberTapGesture:)];
+    self.addMemberBarButtonItem.accessibilityLabel = TwinmeLocalizedString(@"add_group_member_view_title", nil);
+    
+    if (@available(iOS 26.0, *)) {
+        self.addMemberBarButtonItem.tintColor = Design.BLACK_COLOR;
+    } else {
+        self.addMemberBarButtonItem.tintColor = [UIColor whiteColor];
+    }
+    
     self.navigationItem.rightBarButtonItem = self.addMemberBarButtonItem;
     
     self.membersTableViewBottomConstraint.constant = 0;
@@ -654,7 +670,7 @@ static const int INVITATION_GROUP_VIEW_SECTION = 2;
         AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
         alertMessageView.alertMessageViewDelegate = self;
         [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"group_member_view_admin_not_authorize", nil)];
-        [self.tabBarController.view addSubview:alertMessageView];
+        [self.navigationController.view addSubview:alertMessageView];
         [alertMessageView showAlertView];
     } else {
         AddGroupMemberViewController *addGroupMemberViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"AddGroupMemberViewController"];

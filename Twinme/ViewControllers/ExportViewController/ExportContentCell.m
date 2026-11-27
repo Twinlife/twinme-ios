@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -36,8 +36,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *checkMarkViewTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UIView *checkMarkView;
 @property (weak, nonatomic) IBOutlet UIImageView *checkMarkImageView;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @end
 
@@ -56,7 +54,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     [super awakeFromNib];
         
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.WHITE_COLOR];
     self.exportTypeLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.exportTypeLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
    
@@ -78,8 +76,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     self.checkMarkImageView.tintColor = Design.MAIN_COLOR;
     
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 
 - (void)bindWithExport:(UIExport *)uiExport {
@@ -116,7 +112,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.WHITE_COLOR];
     self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
     self.checkMarkImageView.tintColor = Design.MAIN_COLOR;
 }

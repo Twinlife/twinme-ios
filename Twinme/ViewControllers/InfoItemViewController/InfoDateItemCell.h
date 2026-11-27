@@ -6,17 +6,18 @@
  *   Fabrice Trescartes (Fabrice.Trescartes@twin.life)
  */
 
-#import "Item.h"
+#import <TwinmeCommon/AbstractTableViewCell.h>
+#import <TwinmeCommon/Item.h>
 #import "InfoDateItem.h"
 
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 //
 // Interface: InfoDateItemCell
 //
 
-@interface InfoDateItemCell : UITableViewCell
+@interface InfoDateItemCell : AbstractTableViewCell
 
-- (void)bindWithItem:(Item *)item infoDateItem:(InfoDateItem *)infoDateItem conversationViewController:(ConversationViewController *)conversationViewController;
+- (void)bindWithItem:(Item *)item infoDateItem:(InfoDateItem *)infoDateItem;
 
 @end

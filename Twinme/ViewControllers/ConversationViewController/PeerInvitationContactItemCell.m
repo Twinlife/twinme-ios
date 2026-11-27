@@ -18,7 +18,7 @@
 
 #import "PeerInvitationContactItemCell.h"
 
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 #import "PeerInvitationContactItem.h"
 
 #import <TwinmeCommon/ApplicationDelegate.h>
@@ -514,6 +514,8 @@ static const int ddLogLevel = DDLogLevelWarning;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
+    [self.contentInvitationView setBackgroundColor:Design.GREY_ITEM];
+    self.iconRoundedView.backgroundColor = Design.WHITE_COLOR;
     self.invitationLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.overlayView.backgroundColor = Design.BACKGROUND_COLOR_WHITE_OPACITY85;
 }

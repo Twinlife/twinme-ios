@@ -537,7 +537,12 @@ static UIColor *DESIGN_GREEN_VIEW_COLOR;
         self.callReceiverService = nil;
     }
     
-    [self.navigationController popViewControllerAnimated:YES];
+    if (self.navigationController.presentingViewController) {
+        [self.navigationController dismissViewControllerAnimated:YES completion:nil];
+    } else {
+        [self.navigationController popViewControllerAnimated:YES];
+    }
+    
 }
 
 - (void)handleSaveQRCodeTapGesture:(UITapGestureRecognizer *)sender {
@@ -710,6 +715,10 @@ static UIColor *DESIGN_GREEN_VIEW_COLOR;
 
 - (void)handleSocialTapGesture {
     DDLogVerbose(@"%@ handleSocialTapGesture", LOG_TAG);
+    
+    if (!self.uri) {
+        return;
+    }
     
     NSString *name = [self.callReceiver.name stringByReplacingOccurrencesOfString:@"." withString:@"\u2024"];
     name = [name stringByReplacingOccurrencesOfString:@":" withString:@"\u02d0"];

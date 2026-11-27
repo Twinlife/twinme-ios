@@ -40,7 +40,7 @@
 #import <TwinmeCommon/ShareProfileService.h>
 #import <TwinmeCommon/Utils.h>
 
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertMessageView.h>
 #import "ResetInvitationConfirmView.h"
 
 #import "DeviceAuthorization.h"
@@ -49,7 +49,7 @@
 #import "TwinmeTextField.h"
 #import "UICustomTab.h"
 #import "CustomTabView.h"
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/DefaultConfirmView.h>
 #import "ShareItemSource.h"
 
 #if 0
@@ -714,7 +714,7 @@ static UIColor *DESIGN_PLACEHOLDER_COLOR;
     self.twincodeViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.twincodeViewTopConstraint.constant *= Design.HEIGHT_RATIO;
     
-    self.twincodeView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.twincodeView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.twincodeView.clipsToBounds = YES;
     
     CALayer *twincodeViewLayer = self.twincodeView.layer;
@@ -953,7 +953,7 @@ static UIColor *DESIGN_PLACEHOLDER_COLOR;
     self.twincodePasteViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.twincodePasteViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     
-    self.twincodePasteView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.twincodePasteView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.twincodePasteView.layer.cornerRadius = Design.CONTAINER_RADIUS;
     self.twincodePasteView.clipsToBounds = YES;
     self.twincodePasteView.hidden = YES;
@@ -997,7 +997,7 @@ static UIColor *DESIGN_PLACEHOLDER_COLOR;
     self.invitationCodeViewTopConstraint.constant *= Design.HEIGHT_RATIO;
     self.invitationCodeViewBottomConstraint.constant *= Design.HEIGHT_RATIO;
     
-    self.invitationCodeView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.invitationCodeView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.invitationCodeView.clipsToBounds = YES;
     self.invitationCodeView.layer.shadowOpacity = Design.SHADOW_OPACITY;
     self.invitationCodeView.layer.shadowOffset = Design.SHADOW_OFFSET;
@@ -1380,7 +1380,7 @@ static UIColor *DESIGN_PLACEHOLDER_COLOR;
     
     [self hapticFeedBack:UIImpactFeedbackStyleHeavy];
     
-    if (!self.profile) {
+    if (!self.profile || !self.uri) {
         return;
     }
     
@@ -1495,7 +1495,7 @@ static UIColor *DESIGN_PLACEHOLDER_COLOR;
     self.resetInvitationConfirmView = [[ResetInvitationConfirmView alloc] init];
     self.resetInvitationConfirmView.bottomSheetViewDelegate = self;
     [self.resetInvitationConfirmView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"fullscreen_qrcode_view_generate_code_message", nil) avatar:avatar icon:[UIImage imageNamed:@"GenerateCode"]];
-    [self.tabBarController.view addSubview:self.resetInvitationConfirmView];
+    [self.navigationController.view addSubview:self.resetInvitationConfirmView];
     [self.resetInvitationConfirmView showConfirmView];
 }
 
@@ -1508,7 +1508,7 @@ static UIColor *DESIGN_PLACEHOLDER_COLOR;
         AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
         alertMessageView.alertMessageViewDelegate = self;
         [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:[NSString stringWithFormat:TwinmeLocalizedString(@"proxy_view_limit", nil), [TLConnectivityService MAX_PROXIES]]];
-        [self.tabBarController.view addSubview:alertMessageView];
+        [self.navigationController.view addSubview:alertMessageView];
         [alertMessageView showAlertView];
         return;
     }
@@ -1518,7 +1518,7 @@ static UIColor *DESIGN_PLACEHOLDER_COLOR;
             AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
             alertMessageView.alertMessageViewDelegate = self;
             [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:[NSString stringWithFormat:TwinmeLocalizedString(@"proxy_view_already_use", nil), [TLConnectivityService MAX_PROXIES]]];
-            [self.tabBarController.view addSubview:alertMessageView];
+            [self.navigationController.view addSubview:alertMessageView];
             [alertMessageView showAlertView];
             return;
         }
@@ -1537,7 +1537,7 @@ static UIColor *DESIGN_PLACEHOLDER_COLOR;
     
     [defaultConfirmView updateTitle:attributedTitle];
     
-    [self.tabBarController.view addSubview:defaultConfirmView];
+    [self.navigationController.view addSubview:defaultConfirmView];
     [defaultConfirmView showConfirmView];
 }
 
@@ -1704,13 +1704,13 @@ static UIColor *DESIGN_PLACEHOLDER_COLOR;
     [self.view setBackgroundColor:Design.GREY_BACKGROUND_COLOR];
     self.nameLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.avatarView.layer.borderColor = Design.WHITE_COLOR.CGColor;
-    self.twincodeView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.twincodeView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.messageLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.saveLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.generateLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.twincodeLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.shareSubLabel.textColor = Design.FONT_COLOR_GREY;
-    self.invitationCodeView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.invitationCodeView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.invitationCodeAccessoryView.tintColor = Design.BLACK_COLOR;
     self.invitationCodeLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.twincodeCopyImageView.tintColor = Design.BLACK_COLOR;

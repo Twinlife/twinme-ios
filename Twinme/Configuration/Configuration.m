@@ -45,7 +45,7 @@ static NSString *APPLICATION_NAME = @"twinme";
 
 - (instancetype)init {
     
-    self = [super initWithName:APPLICATION_NAME applicationVersion:[[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"] serializers:@[[[TLMessageSerializer alloc] init], [[TLTypingSerializer alloc] init], [[TLRoomCommandSerializer alloc] init], [[TLRoomCommandResultSerializer alloc] init], [[TLRoomConfigResultSerializer alloc] init]] enableKeepAlive:YES enableSetup:YES enableCaches:YES enableReports:YES enableInvocations:YES enableSpaces:NO refreshBadgeDelay:NOTIFICATION_REFRESH_DELAY];
+    self = [super initWithName:APPLICATION_NAME applicationVersion:[[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"] serializers:@[[[TLMessageSerializer alloc] init], [[TLTypingSerializer alloc] init], [[TLRoomCommandSerializer alloc] init], [[TLRoomCommandResultSerializer alloc] init], [[TLRoomConfigResultSerializer alloc] init]] enableKeepAlive:YES enableSetup:YES enableCaches:YES enableReports:YES enableInvocations:YES refreshBadgeDelay:NOTIFICATION_REFRESH_DELAY modules:nil];
     
     if (self) {
         self.accountServiceConfiguration.defaultAuthenticationAuthority = TLAccountServiceAuthenticationAuthorityDevice;

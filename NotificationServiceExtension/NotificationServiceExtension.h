@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2023 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -12,18 +12,7 @@
 
 @interface NotificationServiceExtension : UNNotificationServiceExtension
 
-@property (nonatomic, nullable) UNNotificationRequest *request;
-@property (nonatomic, nullable) UNMutableNotificationContent *notification;
-@property (nonatomic, nullable) void (^contentHandler) (UNNotificationContent * _Nonnull);
-@property (nonatomic, nullable) NSUUID *contactId;
-@property (nonatomic, nullable) NSUUID *groupId;
-@property int64_t deadline;
-@property BOOL processing;
-
-- (void)didReceiveNotificationRequest:(nonnull UNNotificationRequest *)request withContentHandler:(nonnull void (^)(UNNotificationContent * _Nonnull))contentHandler;
-
-- (void)serviceExtensionTimeWillExpire;
-
+/// Answer the system notification with an empty content so that iOS drops it, and leave the notification queues.
 - (void)sendDefaultNotification;
 
 @end

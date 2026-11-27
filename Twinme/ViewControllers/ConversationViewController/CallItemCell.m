@@ -15,7 +15,7 @@
 #import "CallItemCell.h"
 
 #import "CallItem.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 #import <TwinmeCommon/Design.h>
 #import "UIView+Toast.h"

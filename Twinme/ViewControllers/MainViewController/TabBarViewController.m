@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2020-2021 twinlife SA.
+ *  Copyright (c) 2020-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -27,7 +27,7 @@
 #import <TwinmeCommon/Utils.h>
 
 #import "UIView+Toast.h"
-#import "UIColor+Hex.h"
+#import <TwinmeCommon/UIColor+Hex.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -77,18 +77,10 @@ static CGFloat DESIGN_TAB_ICON_INSET;
     [self initViewsController];
 }
 
-- (BOOL)canBecomeFirstResponder {
-    DDLogVerbose(@"%@ canBecomeFirstResponder", LOG_TAG);
-    
-    return YES;
-}
-
 - (void)viewDidAppear:(BOOL)animated {
     DDLogVerbose(@"%@ viewDidAppear: %@", LOG_TAG, animated ? @"YES" : @"NO");
     
     [super viewDidAppear:animated];
-    
-    [self becomeFirstResponder];
     
     [self updateColor];
 }
@@ -99,18 +91,20 @@ static CGFloat DESIGN_TAB_ICON_INSET;
     [super viewWillDisappear:animated];
 }
 
-- (void)profileNotFound {
-    DDLogVerbose(@"%@ profileNotFound", LOG_TAG);
-                 
-}
-
 - (void)updateNotifications:(BOOL)hasPendingNotifications {
     DDLogVerbose(@"%@ updateNotifications: %@", LOG_TAG, hasPendingNotifications ? @"YES" : @"NO");
     
     self.hasPendingNotifications = hasPendingNotifications;
     
-    UIImage *image = hasPendingNotifications ? [UIImage imageNamed:@"TabBarNotificationBadgeGrey"] : [UIImage imageNamed:@"TabBarNotificationGrey"];
-    UIImage *selectedImage = hasPendingNotifications ? [self notificationBadgeImage] : [UIImage imageNamed:@"TabBarNotificationBlue"];
+    UIImage *badgeImage;
+    if (@available(iOS 26.0, *)) {
+        badgeImage = [self notificationBadgeImage:Design.BLACK_COLOR];
+    } else {
+        badgeImage = [UIImage imageNamed:@"TabBarNotificationBadgeGrey"];
+    }
+    
+    UIImage *image = self.hasPendingNotifications ? badgeImage : [UIImage imageNamed:@"TabBarNotificationGrey"];
+    UIImage *selectedImage = self.hasPendingNotifications ? [self notificationBadgeImage:Design.MAIN_COLOR] : [UIImage imageNamed:@"TabBarNotificationBlue"];
     
     self.notificationsViewController.tabBarItem.image = image;
     self.notificationsViewController.tabBarItem.selectedImage = selectedImage;
@@ -122,35 +116,12 @@ static CGFloat DESIGN_TAB_ICON_INSET;
     [Utils hapticFeedback:UIImpactFeedbackStyleLight];
 }
 
-
-- (BOOL)tabBarController:(UITabBarController *)tabBarController shouldSelectViewController:(UIViewController *)viewController {
-    DDLogVerbose(@"%@ tabBarController: %@ shouldSelectViewController: %@", LOG_TAG, tabBarController, viewController);
-
-    UIViewController *fromViewController = tabBarController.selectedViewController;
-    UIView *fromView = fromViewController.view;
-    UIView *toView = viewController.view;
-    
-    if (fromView != toView) {
-        [UIView transitionFromView:fromView
-                            toView:toView
-                          duration:0
-                           options:UIViewAnimationOptionTransitionCrossDissolve
-                        completion:nil];
-    }
-    
-    return YES;
-}
-
 #pragma mark - Private methods
 
 - (void)initViewsController {
     DDLogVerbose(@"%@ initViewsController", LOG_TAG);
     
     self.delegate = self;
-    
-    [[UITabBarItem appearance] setTitleTextAttributes:@{NSFontAttributeName: Design.FONT_BOLD20} forState:UIControlStateNormal];
-    [[UINavigationBar appearance] setShadowImage:[UIImage new]];
-    [[UITextField appearanceWhenContainedInInstancesOfClasses:@[[UISearchBar class]]] setTintColor:Design.FONT_COLOR_DEFAULT];
     
     [self updateTabBarAppearance];
     
@@ -165,21 +136,21 @@ static CGFloat DESIGN_TAB_ICON_INSET;
     self.contactsViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"ContactsViewController"];
     self.contactsViewController.tabBarItem = [[UITabBarItem alloc] initWithTitle:nil image:[UIImage imageNamed:@"TabBarContactsGrey"] tag:TabBarTypeContacts];
     self.contactsViewController.tabBarItem.imageInsets = iconInset;
-    self.contactsViewController.accessibilityLabel = TwinmeLocalizedString(@"contacts_view_title", nil);
+    self.contactsViewController.tabBarItem.accessibilityLabel = TwinmeLocalizedString(@"contacts_view_title", nil);
     
     TwinmeNavigationController *contactsNavigationController = [[TwinmeNavigationController alloc]initWithRootViewController:self.contactsViewController];
     
     self.conversationsViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"ConversationsViewController"];
     self.conversationsViewController.tabBarItem = [[UITabBarItem alloc] initWithTitle:nil image:[UIImage imageNamed:@"TabBarChatGrey"] tag:TabBarTypeConversations];
     self.conversationsViewController.tabBarItem.imageInsets = iconInset;
-    self.conversationsViewController.accessibilityLabel = TwinmeLocalizedString(@"conversations_view_title", nil);
+    self.conversationsViewController.tabBarItem.accessibilityLabel = TwinmeLocalizedString(@"conversations_view_title", nil);
     
     TwinmeNavigationController *conversationsNavigationController = [[TwinmeNavigationController alloc]initWithRootViewController:self.conversationsViewController];
     
     self.notificationsViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"NotificationViewController"];
     self.notificationsViewController.tabBarItem = [[UITabBarItem alloc] initWithTitle:nil image:[UIImage imageNamed:@"TabBarNotificationGrey"] tag:TabBarTypeNotifications];
     self.notificationsViewController.tabBarItem.imageInsets = iconInset;
-    self.notificationsViewController.accessibilityLabel = TwinmeLocalizedString(@"application_notifications", nil);
+    self.notificationsViewController.tabBarItem.accessibilityLabel = TwinmeLocalizedString(@"application_notifications", nil);
     
     TwinmeNavigationController *notificationsNavigationController = [[TwinmeNavigationController alloc]initWithRootViewController:self.notificationsViewController];
     
@@ -213,10 +184,10 @@ static CGFloat DESIGN_TAB_ICON_INSET;
     return tintedImage;
 }
 
-- (UIImage *)notificationBadgeImage {
+- (UIImage *)notificationBadgeImage:(UIColor *)color {
     DDLogVerbose(@"%@ notificationBadgeImage", LOG_TAG);
     
-    UIImage *imageNotitification = [self tintImageWithColor:[UIImage imageNamed:@"TabBarNotification"] color:Design.MAIN_COLOR];
+    UIImage *imageNotitification = [self tintImageWithColor:[UIImage imageNamed:@"TabBarNotification"] color:color];
     UIImage *imageBadge = [UIImage imageNamed:@"TabBarNotificationBadge"];
     CGSize size = CGSizeMake(imageNotitification.size.width, imageNotitification.size.height);
     
@@ -237,54 +208,65 @@ static CGFloat DESIGN_TAB_ICON_INSET;
     [self updateTabBarAppearance];
     
     UIEdgeInsets iconInset = UIEdgeInsetsMake(DESIGN_TAB_ICON_INSET, 0, -DESIGN_TAB_ICON_INSET, 0);
-    self.historyViewController.tabBarItem = [[UITabBarItem alloc] initWithTitle:nil image:[UIImage imageNamed:@"TabBarCallGrey"] tag:1];
+    self.historyViewController.tabBarItem = [[UITabBarItem alloc] initWithTitle:nil image:[UIImage imageNamed:@"TabBarCallGrey"] tag:TabBarTypeRecents];
     self.historyViewController.tabBarItem.imageInsets = iconInset;
     self.historyViewController.tabBarItem.accessibilityLabel = TwinmeLocalizedString(@"calls_view_title", nil);
     
-    self.contactsViewController.tabBarItem = [[UITabBarItem alloc] initWithTitle:nil image:[UIImage imageNamed:@"TabBarContactsGrey"] tag:2];
+    self.contactsViewController.tabBarItem = [[UITabBarItem alloc] initWithTitle:nil image:[UIImage imageNamed:@"TabBarContactsGrey"] tag:TabBarTypeContacts];
     self.contactsViewController.tabBarItem.imageInsets = iconInset;
-    self.contactsViewController.accessibilityLabel = TwinmeLocalizedString(@"contacts_view_title", nil);
+    self.contactsViewController.tabBarItem.accessibilityLabel = TwinmeLocalizedString(@"contacts_view_title", nil);
     
-    self.conversationsViewController.tabBarItem = [[UITabBarItem alloc] initWithTitle:nil image:[UIImage imageNamed:@"TabBarChatGrey"] tag:3];
+    self.conversationsViewController.tabBarItem = [[UITabBarItem alloc] initWithTitle:nil image:[UIImage imageNamed:@"TabBarChatGrey"] tag:TabBarTypeConversations];
     self.conversationsViewController.tabBarItem.imageInsets = iconInset;
-    self.conversationsViewController.accessibilityLabel = TwinmeLocalizedString(@"conversations_view_title", nil);
+    self.conversationsViewController.tabBarItem.accessibilityLabel = TwinmeLocalizedString(@"conversations_view_title", nil);
     
-    UIImage *image = self.hasPendingNotifications ? [UIImage imageNamed:@"TabBarNotificationBadgeGrey"] : [UIImage imageNamed:@"TabBarNotificationGrey"];
-    UIImage *selectedImage = self.hasPendingNotifications ? [self notificationBadgeImage] : [UIImage imageNamed:@"TabBarNotificationBlue"];
+    UIImage *badgeImage;
+    if (@available(iOS 26.0, *)) {
+        badgeImage = [self notificationBadgeImage:Design.BLACK_COLOR];
+    } else {
+        badgeImage = [UIImage imageNamed:@"TabBarNotificationBadgeGrey"];
+    }
+    
+    UIImage *image = self.hasPendingNotifications ? badgeImage : [UIImage imageNamed:@"TabBarNotificationGrey"];
+    UIImage *selectedImage = self.hasPendingNotifications ? [self notificationBadgeImage:Design.MAIN_COLOR] : [UIImage imageNamed:@"TabBarNotificationBlue"];
     
     self.notificationsViewController.tabBarItem.image = image;
     self.notificationsViewController.tabBarItem.selectedImage = selectedImage;
-    self.notificationsViewController.accessibilityLabel = TwinmeLocalizedString(@"application_notifications", nil);
-    
-    [[UITextField appearanceWhenContainedInInstancesOfClasses:@[[UISearchBar class]]] setTintColor:Design.FONT_COLOR_DEFAULT];
+    self.notificationsViewController.tabBarItem.accessibilityLabel = TwinmeLocalizedString(@"application_notifications", nil);
 }
 
 - (void)updateTabBarAppearance {
     DDLogVerbose(@"%@ updateTabBarAppearance", LOG_TAG);
     
     [self.tabBar setTintColor:Design.MAIN_COLOR];
-    [self.tabBar setUnselectedItemTintColor:Design.UNSELECTED_TAB_COLOR];
+    [self.tabBar setUnselectedItemTintColor:Design.BLACK_COLOR];
     
     UITabBarAppearance *tabBarAppearance = [self.tabBar standardAppearance];
-    [tabBarAppearance configureWithOpaqueBackground];
+    
+    if (@available(iOS 26.0, *)) {
+        [tabBarAppearance configureWithTransparentBackground];
+        [self.tabBar setTranslucent:YES];
+    } else {
+        [tabBarAppearance configureWithOpaqueBackground];
+        [self.tabBar setTranslucent:NO];
+    }
+    
     tabBarAppearance.backgroundColor = Design.WHITE_COLOR;
     
     UITabBarItemAppearance *tabBarItemAppearance = [tabBarAppearance compactInlineLayoutAppearance];
     tabBarItemAppearance.selected.iconColor = Design.MAIN_COLOR;
-    tabBarItemAppearance.normal.iconColor = Design.UNSELECTED_TAB_COLOR;
+    tabBarItemAppearance.normal.iconColor = Design.BLACK_COLOR;
     
     UITabBarItemAppearance *tabBarItemInlineAppearance = [tabBarAppearance inlineLayoutAppearance];
     tabBarItemInlineAppearance.selected.iconColor = Design.MAIN_COLOR;
-    tabBarItemInlineAppearance.normal.iconColor = Design.UNSELECTED_TAB_COLOR;
+    tabBarItemInlineAppearance.normal.iconColor = Design.BLACK_COLOR;
     
     UITabBarItemAppearance *tabBarItemStackedAppearance = [tabBarAppearance stackedLayoutAppearance];
     tabBarItemStackedAppearance.selected.iconColor = Design.MAIN_COLOR;
-    tabBarItemStackedAppearance.normal.iconColor = Design.UNSELECTED_TAB_COLOR;
+    tabBarItemStackedAppearance.normal.iconColor = Design.BLACK_COLOR;
     
     self.tabBar.standardAppearance = tabBarAppearance;
     self.tabBar.scrollEdgeAppearance = tabBarAppearance;
-    [self.tabBar setTranslucent:NO];
-    
     self.tabBar.barTintColor = Design.WHITE_COLOR;
 }
 

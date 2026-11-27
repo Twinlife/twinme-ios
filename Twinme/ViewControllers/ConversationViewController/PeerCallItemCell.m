@@ -14,7 +14,7 @@
 
 #import "PeerCallItemCell.h"
 
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 #import <TwinmeCommon/Design.h>
 #import "PeerCallItem.h"

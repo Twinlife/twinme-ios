@@ -18,7 +18,7 @@
 #import "InvitationContactItemCell.h"
 
 #import "InvitationContactItem.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 #import <TwinmeCommon/ApplicationDelegate.h>
 #import <TwinmeCommon/Design.h>
@@ -615,6 +615,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     [self.contentInvitationView setBackgroundColor:Design.MAIN_COLOR];
     self.overlayView.backgroundColor = Design.BACKGROUND_COLOR_WHITE_OPACITY85;
+    self.iconRoundedView.backgroundColor = Design.GREY_ITEM;
 }
 
 @end

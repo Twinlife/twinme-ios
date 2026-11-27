@@ -3,945 +3,664 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 54;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		471A5C642E9D4CF4008F4406 /* NotificationTools.h in Headers */ = {isa = PBXBuildFile; fileRef = 8348EA51249C977C00AB33DA /* NotificationTools.h */; platformFilter = ios; settings = {ATTRIBUTES = (Public, ); }; };
-		471A5C652E9D4CF4008F4406 /* NotificationSettings.h in Headers */ = {isa = PBXBuildFile; fileRef = 8348EA52249C977C00AB33DA /* NotificationSettings.h */; platformFilter = ios; settings = {ATTRIBUTES = (Public, ); }; };
-		471A5C672E9D4CF4008F4406 /* NotificationTools.m in Sources */ = {isa = PBXBuildFile; fileRef = 8348EA54249C977C00AB33DA /* NotificationTools.m */; };
-		471A5C682E9D4CF4008F4406 /* NotificationSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 8348EA4F249C977C00AB33DA /* NotificationSettings.m */; };
-		471A5C802E9D4D13008F4406 /* NotificationTools.h in Headers */ = {isa = PBXBuildFile; fileRef = 8348EA51249C977C00AB33DA /* NotificationTools.h */; platformFilter = ios; settings = {ATTRIBUTES = (Public, ); }; };
-		471A5C812E9D4D13008F4406 /* NotificationSettings.h in Headers */ = {isa = PBXBuildFile; fileRef = 8348EA52249C977C00AB33DA /* NotificationSettings.h */; platformFilter = ios; settings = {ATTRIBUTES = (Public, ); }; };
-		471A5C832E9D4D13008F4406 /* NotificationTools.m in Sources */ = {isa = PBXBuildFile; fileRef = 8348EA54249C977C00AB33DA /* NotificationTools.m */; };
-		471A5C842E9D4D13008F4406 /* NotificationSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 8348EA4F249C977C00AB33DA /* NotificationSettings.m */; };
-		471A5C912E9D4D34008F4406 /* NotificationTools.h in Headers */ = {isa = PBXBuildFile; fileRef = 8348EA51249C977C00AB33DA /* NotificationTools.h */; platformFilter = ios; settings = {ATTRIBUTES = (Public, ); }; };
-		471A5C922E9D4D34008F4406 /* NotificationSettings.h in Headers */ = {isa = PBXBuildFile; fileRef = 8348EA52249C977C00AB33DA /* NotificationSettings.h */; platformFilter = ios; settings = {ATTRIBUTES = (Public, ); }; };
-		471A5C942E9D4D34008F4406 /* NotificationTools.m in Sources */ = {isa = PBXBuildFile; fileRef = 8348EA54249C977C00AB33DA /* NotificationTools.m */; };
-		471A5C952E9D4D34008F4406 /* NotificationSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 8348EA4F249C977C00AB33DA /* NotificationSettings.m */; };
-		471A5CA22E9D4D52008F4406 /* NotificationTools.h in Headers */ = {isa = PBXBuildFile; fileRef = 8348EA51249C977C00AB33DA /* NotificationTools.h */; platformFilter = ios; settings = {ATTRIBUTES = (Public, ); }; };
-		471A5CA32E9D4D52008F4406 /* NotificationSettings.h in Headers */ = {isa = PBXBuildFile; fileRef = 8348EA52249C977C00AB33DA /* NotificationSettings.h */; platformFilter = ios; settings = {ATTRIBUTES = (Public, ); }; };
-		471A5CA52E9D4D52008F4406 /* NotificationTools.m in Sources */ = {isa = PBXBuildFile; fileRef = 8348EA54249C977C00AB33DA /* NotificationTools.m */; };
-		471A5CA62E9D4D52008F4406 /* NotificationSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 8348EA4F249C977C00AB33DA /* NotificationSettings.m */; };
-		4770BA852E9D04E90042F374 /* NotificationTools.h in Headers */ = {isa = PBXBuildFile; fileRef = 8348EA51249C977C00AB33DA /* NotificationTools.h */; platformFilter = ios; settings = {ATTRIBUTES = (Public, ); }; };
-		4770BA862E9D04E90042F374 /* NotificationSettings.h in Headers */ = {isa = PBXBuildFile; fileRef = 8348EA52249C977C00AB33DA /* NotificationSettings.h */; platformFilter = ios; settings = {ATTRIBUTES = (Public, ); }; };
-		4770BA882E9D04E90042F374 /* NotificationTools.m in Sources */ = {isa = PBXBuildFile; fileRef = 8348EA54249C977C00AB33DA /* NotificationTools.m */; };
-		4770BA892E9D04E90042F374 /* NotificationSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 8348EA4F249C977C00AB33DA /* NotificationSettings.m */; };
+		0E2F7632F01FDDB52E1CA722 /* NotificationTools.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 642EAFC39F248E103E1113D7 /* NotificationTools.h */; };
+		1B8DB4259DA109D01A791697 /* NotificationTools.m in Sources */ = {isa = PBXBuildFile; fileRef = 56CBE87880146C2C3F575B79 /* NotificationTools.m */; };
+		275736AA405E257083801B48 /* NotificationSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = E66E54F02ECE43770E1B2A51 /* NotificationSettings.m */; };
+		2DE6EE92D59CE54DAB5545AB /* NotificationSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = E66E54F02ECE43770E1B2A51 /* NotificationSettings.m */; };
+		318EA1E89C8FF7A7EDB87938 /* NotificationTools.m in Sources */ = {isa = PBXBuildFile; fileRef = 56CBE87880146C2C3F575B79 /* NotificationTools.m */; };
+		32E9DBC5A068284A0FCAB096 /* NotificationSettings.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 27D8684BA6E4200AF4077B0C /* NotificationSettings.h */; };
+		3A45EAC47C9BBDA2BE7643ED /* NotificationTools.m in Sources */ = {isa = PBXBuildFile; fileRef = 56CBE87880146C2C3F575B79 /* NotificationTools.m */; };
+		429ED234FCB3ADD311B7B9D0 /* NotificationTools.m in Sources */ = {isa = PBXBuildFile; fileRef = 56CBE87880146C2C3F575B79 /* NotificationTools.m */; };
+		5CE4F6F61FEC69BD8F9A68D3 /* NotificationTools.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 642EAFC39F248E103E1113D7 /* NotificationTools.h */; };
+		5F024094E32ADA7C1A03B0DD /* NotificationTools.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 642EAFC39F248E103E1113D7 /* NotificationTools.h */; };
+		6DAF5E6174832D047B0CACDD /* NotificationTools.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 642EAFC39F248E103E1113D7 /* NotificationTools.h */; };
+		7793DCE52FA1119987567AFA /* NotificationTools.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 642EAFC39F248E103E1113D7 /* NotificationTools.h */; };
+		91ACF92073714F554B792A4D /* NotificationSettings.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 27D8684BA6E4200AF4077B0C /* NotificationSettings.h */; };
+		96CB60093CFF89034FB8E9C0 /* NotificationSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = E66E54F02ECE43770E1B2A51 /* NotificationSettings.m */; };
+		A1D49B17A623BF5E6ACC9F20 /* NotificationSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = E66E54F02ECE43770E1B2A51 /* NotificationSettings.m */; };
+		A8EF2F779E448539A01DDA00 /* NotificationSettings.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 27D8684BA6E4200AF4077B0C /* NotificationSettings.h */; };
+		B62CD55A935A2EC31CF0B973 /* NotificationSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = E66E54F02ECE43770E1B2A51 /* NotificationSettings.m */; };
+		BA1812DB4DDD2BA65469922C /* NotificationSettings.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 27D8684BA6E4200AF4077B0C /* NotificationSettings.h */; };
+		E72B6E6DA8757FE870D189C5 /* NotificationTools.m in Sources */ = {isa = PBXBuildFile; fileRef = 56CBE87880146C2C3F575B79 /* NotificationTools.m */; };
+		FC77CF160B2B14E39A0AF7DB /* NotificationSettings.h in CopyFiles */ = {isa = PBXBuildFile; fileRef = 27D8684BA6E4200AF4077B0C /* NotificationSettings.h */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		471A5C622E9D4CF4008F4406 /* PBXContainerItemProxy */ = {
+		093E6882F6B2E9B2596A101B /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 7AB2AA022B600F52006EB6D7 /* Twinme.xcodeproj */;
-			proxyType = 1;
-			remoteGlobalIDString = B857C6CF61F28A184432EEBF;
-			remoteInfo = TwinmeTwinme;
-		};
-		471A5C8B2E9D4D29008F4406 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 7AB2AA022B600F52006EB6D7 /* Twinme.xcodeproj */;
-			proxyType = 1;
-			remoteGlobalIDString = 783AAE3D57510347B49C28AF;
-			remoteInfo = TwinmeTwinmePlus;
-		};
-		471A5C9C2E9D4D46008F4406 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 7AB2AA022B600F52006EB6D7 /* Twinme.xcodeproj */;
-			proxyType = 1;
-			remoteGlobalIDString = 36B7BADCD8A6BD6B361FF890;
-			remoteInfo = TwinmeSkred;
-		};
-		471A5CAD2E9D4D64008F4406 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 7AB2AA022B600F52006EB6D7 /* Twinme.xcodeproj */;
+			containerPortal = E93A7DC11212953324F34785 /* TwinmeFramework */;
 			proxyType = 1;
 			remoteGlobalIDString = DEEE8FCB19EC42B53251FF7B;
 			remoteInfo = TwinmeMytwinlifePlus;
 		};
-		475FB7072B8CE00B00660BA8 /* PBXContainerItemProxy */ = {
+		13085A64ECC7FFF223D27E42 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 475FB6FF2B8CE00B00660BA8 /* Twinlife.xcodeproj */;
+			containerPortal = E93A7DC11212953324F34785 /* TwinmeFramework */;
 			proxyType = 2;
-			remoteGlobalIDString = 7AE670482B4EC09F00859E5E;
-			remoteInfo = TwinlifeTwinmePlus;
+			remoteGlobalIDString = CCDA125ADBE5043FA59E176C;
+			remoteInfo = TwinmeSkred;
 		};
-		475FB7092B8CE00B00660BA8 /* PBXContainerItemProxy */ = {
+		1BBECD17064D175EB2A4AA36 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 475FB6FF2B8CE00B00660BA8 /* Twinlife.xcodeproj */;
-			proxyType = 2;
-			remoteGlobalIDString = 7A2F2C812B51B1F20021AF15;
-			remoteInfo = TwinlifeTwinme;
-		};
-		475FB70B2B8CE00B00660BA8 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 475FB6FF2B8CE00B00660BA8 /* Twinlife.xcodeproj */;
-			proxyType = 2;
-			remoteGlobalIDString = 7A2F2DD82B51B20B0021AF15;
-			remoteInfo = TwinlifeSkred;
-		};
-		4770BA952E9D04E90042F374 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 475FB6FF2B8CE00B00660BA8 /* Twinlife.xcodeproj */;
-			proxyType = 2;
-			remoteGlobalIDString = B67E332CB3B5E9A0BB5D48AE;
-			remoteInfo = TwinlifeMytwinlife;
-		};
-		4770BA972E9D04E90042F374 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 475FB6FF2B8CE00B00660BA8 /* Twinlife.xcodeproj */;
-			proxyType = 2;
-			remoteGlobalIDString = 23FD80A90A8EF285A2DD8472;
-			remoteInfo = TwinlifeMytwinlifePlus;
-		};
-		4770BA9D2E9D04E90042F374 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 7AB2AA022B600F52006EB6D7 /* Twinme.xcodeproj */;
-			proxyType = 2;
-			remoteGlobalIDString = 5F9A4648C67CEAFA6BD91FEE;
-			remoteInfo = TwinmeMytwinlife;
-		};
-		4770BA9F2E9D04E90042F374 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 7AB2AA022B600F52006EB6D7 /* Twinme.xcodeproj */;
-			proxyType = 2;
-			remoteGlobalIDString = 8F4BFC646F4C43DA1E3C7CDA;
-			remoteInfo = TwinmeMytwinlifePlus;
-		};
-		4770BAA62E9D04E90042F374 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 7A79E4FB2B60281300458A97 /* Twinme.xcodeproj */;
-			proxyType = 2;
-			remoteGlobalIDString = 5F9A4648C67CEAFA6BD91FEE;
-			remoteInfo = TwinmeMytwinlife;
-		};
-		4770BAA82E9D04E90042F374 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 7A79E4FB2B60281300458A97 /* Twinme.xcodeproj */;
-			proxyType = 2;
-			remoteGlobalIDString = 8F4BFC646F4C43DA1E3C7CDA;
-			remoteInfo = TwinmeMytwinlifePlus;
-		};
-		574DAF8A2EBA0EFD000E1F90 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 7AB2AA022B600F52006EB6D7 /* Twinme.xcodeproj */;
+			containerPortal = E93A7DC11212953324F34785 /* TwinmeFramework */;
 			proxyType = 1;
 			remoteGlobalIDString = 8024D2448A8D56B71C6C9C5D;
 			remoteInfo = TwinmeMytwinlife;
 		};
-		7A79E5022B60281300458A97 /* PBXContainerItemProxy */ = {
+		2B81B0A675FC639F8E8312A7 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 7A79E4FB2B60281300458A97 /* Twinme.xcodeproj */;
+			containerPortal = E93A7DC11212953324F34785 /* TwinmeFramework */;
 			proxyType = 2;
-			remoteGlobalIDString = 83DB2A6C1E44C2DA007C0FD8;
-			remoteInfo = TwinmeTwinme;
-		};
-		7A79E5062B60281300458A97 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 7A79E4FB2B60281300458A97 /* Twinme.xcodeproj */;
-			proxyType = 2;
-			remoteGlobalIDString = 7AA8E4E32B5697AA00210FCB;
+			remoteGlobalIDString = 28D69E020F2D6A410D9B085C;
 			remoteInfo = TwinmeTwinmePlus;
 		};
-		7A79E5082B60281300458A97 /* PBXContainerItemProxy */ = {
+		3C323A9692D4CC8D38E5CC96 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 7A79E4FB2B60281300458A97 /* Twinme.xcodeproj */;
-			proxyType = 2;
-			remoteGlobalIDString = 7AA8E59E2B5697C200210FCB;
-			remoteInfo = TwinmeSkred;
-		};
-		7AB2AA092B600F52006EB6D7 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 7AB2AA022B600F52006EB6D7 /* Twinme.xcodeproj */;
-			proxyType = 2;
-			remoteGlobalIDString = 83DB2A6C1E44C2DA007C0FD8;
+			containerPortal = E93A7DC11212953324F34785 /* TwinmeFramework */;
+			proxyType = 1;
+			remoteGlobalIDString = B857C6CF61F28A184432EEBF;
 			remoteInfo = TwinmeTwinme;
 		};
-		7AB2AA0D2B600F52006EB6D7 /* PBXContainerItemProxy */ = {
+		3D71FAB632457169EEDD8D9E /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 7AB2AA022B600F52006EB6D7 /* Twinme.xcodeproj */;
+			containerPortal = 183333FDA21FDD8F973E8249 /* Twinlife */;
 			proxyType = 2;
-			remoteGlobalIDString = 7AA8E4E32B5697AA00210FCB;
+			remoteGlobalIDString = A6B94C85B37AEBD7A81EEFCE;
+			remoteInfo = TwinlifeTwinme;
+		};
+		5F9992B094FD81D012DE0FE1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 183333FDA21FDD8F973E8249 /* Twinlife */;
+			proxyType = 2;
+			remoteGlobalIDString = D463E5A0DB7206A5A19455C8;
+			remoteInfo = TwinlifeTwinmePlus;
+		};
+		68C1D11D9C0E8BA9A793C742 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 183333FDA21FDD8F973E8249 /* Twinlife */;
+			proxyType = 2;
+			remoteGlobalIDString = B67E332CB3B5E9A0BB5D48AE;
+			remoteInfo = TwinlifeMytwinlife;
+		};
+		6C77E8EC2BAF60E4FD847E05 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E93A7DC11212953324F34785 /* TwinmeFramework */;
+			proxyType = 2;
+			remoteGlobalIDString = 8F4BFC646F4C43DA1E3C7CDA;
+			remoteInfo = TwinmeMytwinlifePlus;
+		};
+		7B724DC1AE374E846B9CDF9F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 183333FDA21FDD8F973E8249 /* Twinlife */;
+			proxyType = 1;
+			remoteGlobalIDString = 94B5F6123D7B08C1924618A4;
+			remoteInfo = TwinlifeSkred;
+		};
+		8A8628E0D1BAA98938B7A361 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E93A7DC11212953324F34785 /* TwinmeFramework */;
+			proxyType = 1;
+			remoteGlobalIDString = 783AAE3D57510347B49C28AF;
 			remoteInfo = TwinmeTwinmePlus;
 		};
-		7AB2AA0F2B600F52006EB6D7 /* PBXContainerItemProxy */ = {
+		8EE0CEAA198D68903B622363 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 7AB2AA022B600F52006EB6D7 /* Twinme.xcodeproj */;
-			proxyType = 2;
-			remoteGlobalIDString = 7AA8E59E2B5697C200210FCB;
+			containerPortal = E93A7DC11212953324F34785 /* TwinmeFramework */;
+			proxyType = 1;
+			remoteGlobalIDString = 36B7BADCD8A6BD6B361FF890;
 			remoteInfo = TwinmeSkred;
+		};
+		9807B4647CDF83AA5C7DCB3E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 183333FDA21FDD8F973E8249 /* Twinlife */;
+			proxyType = 1;
+			remoteGlobalIDString = A82D21F0068756AD4D4A246F;
+			remoteInfo = TwinlifeMytwinlifePlus;
+		};
+		AC88FA833228265FA0AE3239 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E93A7DC11212953324F34785 /* TwinmeFramework */;
+			proxyType = 2;
+			remoteGlobalIDString = 5F9A4648C67CEAFA6BD91FEE;
+			remoteInfo = TwinmeMytwinlife;
+		};
+		B0835FC8927AD7337484028E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 183333FDA21FDD8F973E8249 /* Twinlife */;
+			proxyType = 2;
+			remoteGlobalIDString = 23FD80A90A8EF285A2DD8472;
+			remoteInfo = TwinlifeMytwinlifePlus;
+		};
+		B90C6721053FAF96BE0E0FE8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E93A7DC11212953324F34785 /* TwinmeFramework */;
+			proxyType = 2;
+			remoteGlobalIDString = 5F38024B65599A735E8F05B0;
+			remoteInfo = TwinmeTwinme;
+		};
+		CA576E99A884240334C30A22 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 183333FDA21FDD8F973E8249 /* Twinlife */;
+			proxyType = 2;
+			remoteGlobalIDString = 68AB8BEC284023D4A1D12E75;
+			remoteInfo = TwinlifeSkred;
+		};
+		DB7376B50170E314F986F669 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 183333FDA21FDD8F973E8249 /* Twinlife */;
+			proxyType = 1;
+			remoteGlobalIDString = 2F62DAF55461EDEC8F8858EB;
+			remoteInfo = TwinlifeTwinmePlus;
+		};
+		DFFC4BCE288518563495679B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 183333FDA21FDD8F973E8249 /* Twinlife */;
+			proxyType = 1;
+			remoteGlobalIDString = CC26FBB2C0693305B7EFA06F;
+			remoteInfo = TwinlifeMytwinlife;
+		};
+		F1C47F740C38EA07E0DF52E0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 183333FDA21FDD8F973E8249 /* Twinlife */;
+			proxyType = 1;
+			remoteGlobalIDString = A2A0D93D62F7FBE7C389C20D;
+			remoteInfo = TwinlifeTwinme;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		471A5C6A2E9D4CF4008F4406 /* CopyFiles */ = {
+		783585488959198941C0525D /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = "include/$(PRODUCT_NAME)";
+			dstPath = include/Notification;
 			dstSubfolderSpec = 16;
 			files = (
+				A8EF2F779E448539A01DDA00 /* NotificationSettings.h in CopyFiles */,
+				0E2F7632F01FDDB52E1CA722 /* NotificationTools.h in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		471A5C862E9D4D13008F4406 /* CopyFiles */ = {
+		854E8521605B680A7D977F03 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = "include/$(PRODUCT_NAME)";
+			dstPath = include/Notification;
 			dstSubfolderSpec = 16;
 			files = (
+				BA1812DB4DDD2BA65469922C /* NotificationSettings.h in CopyFiles */,
+				5F024094E32ADA7C1A03B0DD /* NotificationTools.h in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		471A5C972E9D4D34008F4406 /* CopyFiles */ = {
+		8BD5D17C7B5D97759010F81E /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = "include/$(PRODUCT_NAME)";
+			dstPath = include/Notification;
 			dstSubfolderSpec = 16;
 			files = (
+				FC77CF160B2B14E39A0AF7DB /* NotificationSettings.h in CopyFiles */,
+				7793DCE52FA1119987567AFA /* NotificationTools.h in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		471A5CA82E9D4D52008F4406 /* CopyFiles */ = {
+		B5CCA63E29C9FD8DE8DD8B68 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = "include/$(PRODUCT_NAME)";
+			dstPath = include/Notification;
 			dstSubfolderSpec = 16;
 			files = (
+				91ACF92073714F554B792A4D /* NotificationSettings.h in CopyFiles */,
+				6DAF5E6174832D047B0CACDD /* NotificationTools.h in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		4770BA8B2E9D04E90042F374 /* CopyFiles */ = {
+		D2AE2F6B31915E26693E9662 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = "include/$(PRODUCT_NAME)";
+			dstPath = include/Notification;
 			dstSubfolderSpec = 16;
 			files = (
+				32E9DBC5A068284A0FCAB096 /* NotificationSettings.h in CopyFiles */,
+				5CE4F6F61FEC69BD8F9A68D3 /* NotificationTools.h in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		471A5C6E2E9D4CF4008F4406 /* libNotificationTwinme.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libNotificationTwinme.a; sourceTree = BUILT_PRODUCTS_DIR; };
-		471A5C8A2E9D4D13008F4406 /* libNotificationTwinmePlus.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libNotificationTwinmePlus.a; sourceTree = BUILT_PRODUCTS_DIR; };
-		471A5C9B2E9D4D34008F4406 /* libNotificationSkred.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libNotificationSkred.a; sourceTree = BUILT_PRODUCTS_DIR; };
-		471A5CAC2E9D4D52008F4406 /* libNotificationMytwinlifePlus.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libNotificationMytwinlifePlus.a; sourceTree = BUILT_PRODUCTS_DIR; };
-		475FB6FF2B8CE00B00660BA8 /* Twinlife.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = Twinlife.xcodeproj; path = ../TwinlifeFramework/Twinlife.xcodeproj; sourceTree = "<group>"; };
-		4770BA8F2E9D04E90042F374 /* libNotificationMytwinlife.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libNotificationMytwinlife.a; sourceTree = BUILT_PRODUCTS_DIR; };
-		7A79E4FB2B60281300458A97 /* Twinme.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = Twinme.xcodeproj; path = ../TwinmeFramework/Twinme.xcodeproj; sourceTree = "<group>"; };
-		7AB2AA022B600F52006EB6D7 /* Twinme.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = Twinme.xcodeproj; path = ../TwinmeFramework/Twinme.xcodeproj; sourceTree = "<group>"; };
-		8348EA4F249C977C00AB33DA /* NotificationSettings.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NotificationSettings.m; sourceTree = "<group>"; };
-		8348EA51249C977C00AB33DA /* NotificationTools.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NotificationTools.h; sourceTree = "<group>"; };
-		8348EA52249C977C00AB33DA /* NotificationSettings.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NotificationSettings.h; sourceTree = "<group>"; };
-		8348EA54249C977C00AB33DA /* NotificationTools.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NotificationTools.m; sourceTree = "<group>"; };
+		1553F778D6A7952B308D5641 /* libNotification.a */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = archive.ar; path = libNotification.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		183333FDA21FDD8F973E8249 /* Twinlife */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = Twinlife; path = ../TwinlifeFramework/Twinlife.xcodeproj; sourceTree = "<group>"; };
+		27D8684BA6E4200AF4077B0C /* NotificationSettings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NotificationSettings.h; sourceTree = "<group>"; };
+		56CBE87880146C2C3F575B79 /* NotificationTools.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NotificationTools.m; sourceTree = "<group>"; };
+		642EAFC39F248E103E1113D7 /* NotificationTools.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NotificationTools.h; sourceTree = "<group>"; };
+		822F2EE4BBF66C0FE2A6CD9F /* libNotification.a */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = archive.ar; path = libNotification.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		8A240DEF062F06E54EBD8946 /* libNotification.a */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = archive.ar; path = libNotification.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		C79FF401362B44CBF1BC8583 /* libNotification.a */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = archive.ar; path = libNotification.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		C9E185AC1597EB38AEDA37F2 /* libNotification.a */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = archive.ar; path = libNotification.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		E66E54F02ECE43770E1B2A51 /* NotificationSettings.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NotificationSettings.m; sourceTree = "<group>"; };
+		E93A7DC11212953324F34785 /* TwinmeFramework */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = TwinmeFramework; path = ../TwinmeFramework/Twinme.xcodeproj; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
-/* Begin PBXFrameworksBuildPhase section */
-		471A5C692E9D4CF4008F4406 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		471A5C852E9D4D13008F4406 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		471A5C962E9D4D34008F4406 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		471A5CA72E9D4D52008F4406 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		4770BA8A2E9D04E90042F374 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXFrameworksBuildPhase section */
-
 /* Begin PBXGroup section */
-		475FB7002B8CE00B00660BA8 /* Products */ = {
+		30DF107AEB6B657ADA392E7F = {
 			isa = PBXGroup;
 			children = (
-				4770BA962E9D04E90042F374 /* libTwinlifeMytwinlife.a */,
-				4770BA982E9D04E90042F374 /* libTwinlifeMytwinlifePlus.a */,
-				475FB70C2B8CE00B00660BA8 /* libTwinlifeSkred.a */,
-				475FB70A2B8CE00B00660BA8 /* libTwinlifeTwinme.a */,
-				475FB7082B8CE00B00660BA8 /* libTwinlifeTwinmePlus.a */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		7A79E4FA2B60280D00458A97 /* Projects */ = {
-			isa = PBXGroup;
-			children = (
-				7A79E4FB2B60281300458A97 /* Twinme.xcodeproj */,
-			);
-			name = Projects;
-			sourceTree = "<group>";
-		};
-		7A79E4FC2B60281300458A97 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				4770BAA72E9D04E90042F374 /* libTwinmeMytwinlife.a */,
-				4770BAA92E9D04E90042F374 /* libTwinmeMytwinlifePlus.a */,
-				7A79E5092B60281300458A97 /* libTwinmeSkred.a */,
-				7A79E5032B60281300458A97 /* libTwinmeTwinme.a */,
-				7A79E5072B60281300458A97 /* libTwinmeTwinmePlus.a */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		7AB2AA032B600F52006EB6D7 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				4770BA9E2E9D04E90042F374 /* libTwinmeMytwinlife.a */,
-				4770BAA02E9D04E90042F374 /* libTwinmeMytwinlifePlus.a */,
-				7AB2AA102B600F52006EB6D7 /* libTwinmeSkred.a */,
-				7AB2AA0A2B600F52006EB6D7 /* libTwinmeTwinme.a */,
-				7AB2AA0E2B600F52006EB6D7 /* libTwinmeTwinmePlus.a */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		8348EA26249C959800AB33DA = {
-			isa = PBXGroup;
-			children = (
-				7A79E4FA2B60280D00458A97 /* Projects */,
-				7AB2AA022B600F52006EB6D7 /* Twinme.xcodeproj */,
-				8348EA4E249C977C00AB33DA /* Notification */,
-				8348EA30249C959800AB33DA /* Products */,
-				475FB6FF2B8CE00B00660BA8 /* Twinlife.xcodeproj */,
+				34D9961B0333E8704E2E94B0 /* Notification */,
+				AC908E8D066F6157361840E1 /* Products */,
+				4E5D0C6FE15537B02FB8D998 /* Projects */,
 			);
 			sourceTree = "<group>";
 		};
-		8348EA30249C959800AB33DA /* Products */ = {
+		34D9961B0333E8704E2E94B0 /* Notification */ = {
 			isa = PBXGroup;
 			children = (
-				4770BA8F2E9D04E90042F374 /* libNotificationMytwinlife.a */,
-				471A5C6E2E9D4CF4008F4406 /* libNotificationTwinme.a */,
-				471A5C8A2E9D4D13008F4406 /* libNotificationTwinmePlus.a */,
-				471A5C9B2E9D4D34008F4406 /* libNotificationSkred.a */,
-				471A5CAC2E9D4D52008F4406 /* libNotificationMytwinlifePlus.a */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		8348EA4E249C977C00AB33DA /* Notification */ = {
-			isa = PBXGroup;
-			children = (
-				8348EA52249C977C00AB33DA /* NotificationSettings.h */,
-				8348EA4F249C977C00AB33DA /* NotificationSettings.m */,
-				8348EA51249C977C00AB33DA /* NotificationTools.h */,
-				8348EA54249C977C00AB33DA /* NotificationTools.m */,
+				27D8684BA6E4200AF4077B0C /* NotificationSettings.h */,
+				E66E54F02ECE43770E1B2A51 /* NotificationSettings.m */,
+				642EAFC39F248E103E1113D7 /* NotificationTools.h */,
+				56CBE87880146C2C3F575B79 /* NotificationTools.m */,
 			);
 			path = Notification;
 			sourceTree = "<group>";
 		};
+		4E5D0C6FE15537B02FB8D998 /* Projects */ = {
+			isa = PBXGroup;
+			children = (
+				183333FDA21FDD8F973E8249 /* Twinlife */,
+				E93A7DC11212953324F34785 /* TwinmeFramework */,
+			);
+			name = Projects;
+			sourceTree = "<group>";
+		};
+		679BC798FA4DEFF4A848BC13 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				FDA57EB4D5C5A72AB992E586 /* libTwinlifeMytwinlife.a */,
+				914382EB56D619A24517C1E6 /* libTwinlifeMytwinlifePlus.a */,
+				6E30BFF9986272B2AB2463D3 /* libTwinlifeTwinme.a */,
+				E2669FE92037AF8C00ABA41F /* libTwinlifeTwinmePlus.a */,
+				F762B5E1E92E24F68691E564 /* libTwinlifeSkred.a */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AC908E8D066F6157361840E1 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1553F778D6A7952B308D5641 /* libNotification.a */,
+				8A240DEF062F06E54EBD8946 /* libNotification.a */,
+				822F2EE4BBF66C0FE2A6CD9F /* libNotification.a */,
+				C9E185AC1597EB38AEDA37F2 /* libNotification.a */,
+				C79FF401362B44CBF1BC8583 /* libNotification.a */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E8566CCDAA6D061F7A4BEDEE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				60737C41EA7E7B5F6FCDFCC1 /* libTwinmeMytwinlife.a */,
+				356EB69BBEEFFEFD9F193CAF /* libTwinmeMytwinlifePlus.a */,
+				68C6782A9DA9E3BBE1156EC2 /* libTwinmeTwinme.a */,
+				40B4E4D64DCF95F71C3F264F /* libTwinmeTwinmePlus.a */,
+				57D08EE1F591C92F946A30AF /* libTwinmeSkred.a */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
-/* Begin PBXHeadersBuildPhase section */
-		471A5C632E9D4CF4008F4406 /* Headers */ = {
-			isa = PBXHeadersBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				471A5C642E9D4CF4008F4406 /* NotificationTools.h in Headers */,
-				471A5C652E9D4CF4008F4406 /* NotificationSettings.h in Headers */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		471A5C7F2E9D4D13008F4406 /* Headers */ = {
-			isa = PBXHeadersBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				471A5C802E9D4D13008F4406 /* NotificationTools.h in Headers */,
-				471A5C812E9D4D13008F4406 /* NotificationSettings.h in Headers */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		471A5C902E9D4D34008F4406 /* Headers */ = {
-			isa = PBXHeadersBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				471A5C912E9D4D34008F4406 /* NotificationTools.h in Headers */,
-				471A5C922E9D4D34008F4406 /* NotificationSettings.h in Headers */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		471A5CA12E9D4D52008F4406 /* Headers */ = {
-			isa = PBXHeadersBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				471A5CA22E9D4D52008F4406 /* NotificationTools.h in Headers */,
-				471A5CA32E9D4D52008F4406 /* NotificationSettings.h in Headers */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		4770BA842E9D04E90042F374 /* Headers */ = {
-			isa = PBXHeadersBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				4770BA852E9D04E90042F374 /* NotificationTools.h in Headers */,
-				4770BA862E9D04E90042F374 /* NotificationSettings.h in Headers */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXHeadersBuildPhase section */
-
 /* Begin PBXNativeTarget section */
-		471A5C602E9D4CF4008F4406 /* NotificationTwinme */ = {
+		09D64D84E06D85BE6681A1B7 /* NotificationMytwinlifePlus */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 471A5C6B2E9D4CF4008F4406 /* Build configuration list for PBXNativeTarget "NotificationTwinme" */;
+			buildConfigurationList = E5E8DC23C314741BDF198662 /* Build configuration list for PBXNativeTarget "NotificationMytwinlifePlus" */;
 			buildPhases = (
-				471A5C632E9D4CF4008F4406 /* Headers */,
-				471A5C662E9D4CF4008F4406 /* Sources */,
-				471A5C692E9D4CF4008F4406 /* Frameworks */,
-				471A5C6A2E9D4CF4008F4406 /* CopyFiles */,
+				AB572EF9A607815D4F172C7F /* Sources */,
+				854E8521605B680A7D977F03 /* CopyFiles */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				471A5C612E9D4CF4008F4406 /* PBXTargetDependency */,
-			);
-			name = NotificationTwinme;
-			productName = Notification;
-			productReference = 471A5C6E2E9D4CF4008F4406 /* libNotificationTwinme.a */;
-			productType = "com.apple.product-type.library.static";
-		};
-		471A5C7C2E9D4D13008F4406 /* NotificationTwinmePlus */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 471A5C872E9D4D13008F4406 /* Build configuration list for PBXNativeTarget "NotificationTwinmePlus" */;
-			buildPhases = (
-				471A5C7F2E9D4D13008F4406 /* Headers */,
-				471A5C822E9D4D13008F4406 /* Sources */,
-				471A5C852E9D4D13008F4406 /* Frameworks */,
-				471A5C862E9D4D13008F4406 /* CopyFiles */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				471A5C8C2E9D4D29008F4406 /* PBXTargetDependency */,
-			);
-			name = NotificationTwinmePlus;
-			productName = Notification;
-			productReference = 471A5C8A2E9D4D13008F4406 /* libNotificationTwinmePlus.a */;
-			productType = "com.apple.product-type.library.static";
-		};
-		471A5C8D2E9D4D34008F4406 /* NotificationSkred */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 471A5C982E9D4D34008F4406 /* Build configuration list for PBXNativeTarget "NotificationSkred" */;
-			buildPhases = (
-				471A5C902E9D4D34008F4406 /* Headers */,
-				471A5C932E9D4D34008F4406 /* Sources */,
-				471A5C962E9D4D34008F4406 /* Frameworks */,
-				471A5C972E9D4D34008F4406 /* CopyFiles */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				471A5C9D2E9D4D46008F4406 /* PBXTargetDependency */,
-			);
-			name = NotificationSkred;
-			productName = Notification;
-			productReference = 471A5C9B2E9D4D34008F4406 /* libNotificationSkred.a */;
-			productType = "com.apple.product-type.library.static";
-		};
-		471A5C9E2E9D4D52008F4406 /* NotificationMytwinlifePlus */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 471A5CA92E9D4D52008F4406 /* Build configuration list for PBXNativeTarget "NotificationMytwinlifePlus" */;
-			buildPhases = (
-				471A5CA12E9D4D52008F4406 /* Headers */,
-				471A5CA42E9D4D52008F4406 /* Sources */,
-				471A5CA72E9D4D52008F4406 /* Frameworks */,
-				471A5CA82E9D4D52008F4406 /* CopyFiles */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				471A5CAE2E9D4D64008F4406 /* PBXTargetDependency */,
+				811727B5FC52FB1692BBAE9E /* PBXTargetDependency */,
+				9CA2EAE8B38F46B845BB5BE2 /* PBXTargetDependency */,
 			);
 			name = NotificationMytwinlifePlus;
-			productName = Notification;
-			productReference = 471A5CAC2E9D4D52008F4406 /* libNotificationMytwinlifePlus.a */;
+			packageProductDependencies = (
+			);
+			productName = NotificationMytwinlifePlus;
+			productReference = 8A240DEF062F06E54EBD8946 /* libNotification.a */;
 			productType = "com.apple.product-type.library.static";
 		};
-		4770BA812E9D04E90042F374 /* NotificationMytwinlife */ = {
+		254D1BD9125B30DB65F7E1F7 /* NotificationMytwinlife */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 4770BA8C2E9D04E90042F374 /* Build configuration list for PBXNativeTarget "NotificationMytwinlife" */;
+			buildConfigurationList = 9E5013036A7AAF94F5BB6BD3 /* Build configuration list for PBXNativeTarget "NotificationMytwinlife" */;
 			buildPhases = (
-				4770BA842E9D04E90042F374 /* Headers */,
-				4770BA872E9D04E90042F374 /* Sources */,
-				4770BA8A2E9D04E90042F374 /* Frameworks */,
-				4770BA8B2E9D04E90042F374 /* CopyFiles */,
+				38B65E07BDADF7D85E4B739A /* Sources */,
+				D2AE2F6B31915E26693E9662 /* CopyFiles */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				574DAF8B2EBA0EFD000E1F90 /* PBXTargetDependency */,
+				F1576D265FDEAF85EEEC9591 /* PBXTargetDependency */,
+				A0AB1A85F4BCB9A1D3735AF6 /* PBXTargetDependency */,
 			);
 			name = NotificationMytwinlife;
-			productName = Notification;
-			productReference = 4770BA8F2E9D04E90042F374 /* libNotificationMytwinlife.a */;
+			packageProductDependencies = (
+			);
+			productName = NotificationMytwinlife;
+			productReference = 1553F778D6A7952B308D5641 /* libNotification.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+		573429A0CB6211E0795A1AEA /* NotificationTwinme */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D926C94E17AA0EFB0DC90A89 /* Build configuration list for PBXNativeTarget "NotificationTwinme" */;
+			buildPhases = (
+				D0E5A7B3F92CA6B276ED61A5 /* Sources */,
+				B5CCA63E29C9FD8DE8DD8B68 /* CopyFiles */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8AE42B56F4A1793EA1871D32 /* PBXTargetDependency */,
+				01DAFB98574FF531FF5E5505 /* PBXTargetDependency */,
+			);
+			name = NotificationTwinme;
+			packageProductDependencies = (
+			);
+			productName = NotificationTwinme;
+			productReference = C9E185AC1597EB38AEDA37F2 /* libNotification.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+		DE287F67DC98C5FEB3F5244C /* NotificationSkred */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7EBD263FEC15A55053546434 /* Build configuration list for PBXNativeTarget "NotificationSkred" */;
+			buildPhases = (
+				FB4D801045139C87A8D05383 /* Sources */,
+				783585488959198941C0525D /* CopyFiles */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6963853EE1EE5C0E1BDE9299 /* PBXTargetDependency */,
+				E7335DCEA40DB95A0DF25CFF /* PBXTargetDependency */,
+			);
+			name = NotificationSkred;
+			packageProductDependencies = (
+			);
+			productName = NotificationSkred;
+			productReference = 822F2EE4BBF66C0FE2A6CD9F /* libNotification.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+		F6FBDE7FB35AF139F34A0795 /* NotificationTwinmePlus */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 75833C7C33284A3725175289 /* Build configuration list for PBXNativeTarget "NotificationTwinmePlus" */;
+			buildPhases = (
+				157D8BD49A5D2D3F96FDE692 /* Sources */,
+				8BD5D17C7B5D97759010F81E /* CopyFiles */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5CB16C19C350C74DC031F7CF /* PBXTargetDependency */,
+				4D647C557D91BA85FBA97058 /* PBXTargetDependency */,
+			);
+			name = NotificationTwinmePlus;
+			packageProductDependencies = (
+			);
+			productName = NotificationTwinmePlus;
+			productReference = C79FF401362B44CBF1BC8583 /* libNotification.a */;
 			productType = "com.apple.product-type.library.static";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		8348EA27249C959800AB33DA /* Project object */ = {
+		93CA703C5A80884F32820C4D /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 2630;
-				ORGANIZATIONNAME = Twinlife;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
 			};
-			buildConfigurationList = 8348EA2A249C959800AB33DA /* Build configuration list for PBXProject "Notification" */;
-			compatibilityVersion = "Xcode 12.0";
+			buildConfigurationList = 43E8E705E75EA18252F271DA /* Build configuration list for PBXProject "Notification" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				en,
 				Base,
+				en,
 			);
-			mainGroup = 8348EA26249C959800AB33DA;
-			productRefGroup = 8348EA30249C959800AB33DA /* Products */;
+			mainGroup = 30DF107AEB6B657ADA392E7F;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = AC908E8D066F6157361840E1 /* Products */;
 			projectDirPath = "";
 			projectReferences = (
 				{
-					ProductGroup = 475FB7002B8CE00B00660BA8 /* Products */;
-					ProjectRef = 475FB6FF2B8CE00B00660BA8 /* Twinlife.xcodeproj */;
+					ProductGroup = 679BC798FA4DEFF4A848BC13 /* Products */;
+					ProjectRef = 183333FDA21FDD8F973E8249 /* Twinlife */;
 				},
 				{
-					ProductGroup = 7AB2AA032B600F52006EB6D7 /* Products */;
-					ProjectRef = 7AB2AA022B600F52006EB6D7 /* Twinme.xcodeproj */;
-				},
-				{
-					ProductGroup = 7A79E4FC2B60281300458A97 /* Products */;
-					ProjectRef = 7A79E4FB2B60281300458A97 /* Twinme.xcodeproj */;
+					ProductGroup = E8566CCDAA6D061F7A4BEDEE /* Products */;
+					ProjectRef = E93A7DC11212953324F34785 /* TwinmeFramework */;
 				},
 			);
 			projectRoot = "";
 			targets = (
-				4770BA812E9D04E90042F374 /* NotificationMytwinlife */,
-				471A5C602E9D4CF4008F4406 /* NotificationTwinme */,
-				471A5C7C2E9D4D13008F4406 /* NotificationTwinmePlus */,
-				471A5C8D2E9D4D34008F4406 /* NotificationSkred */,
-				471A5C9E2E9D4D52008F4406 /* NotificationMytwinlifePlus */,
+				254D1BD9125B30DB65F7E1F7 /* NotificationMytwinlife */,
+				09D64D84E06D85BE6681A1B7 /* NotificationMytwinlifePlus */,
+				573429A0CB6211E0795A1AEA /* NotificationTwinme */,
+				F6FBDE7FB35AF139F34A0795 /* NotificationTwinmePlus */,
+				DE287F67DC98C5FEB3F5244C /* NotificationSkred */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXReferenceProxy section */
-		475FB7082B8CE00B00660BA8 /* libTwinlifeTwinmePlus.a */ = {
+		356EB69BBEEFFEFD9F193CAF /* libTwinmeMytwinlifePlus.a */ = {
 			isa = PBXReferenceProxy;
 			fileType = archive.ar;
-			path = libTwinlifeTwinmePlus.a;
-			remoteRef = 475FB7072B8CE00B00660BA8 /* PBXContainerItemProxy */;
+			path = libTwinmeMytwinlifePlus.a;
+			remoteRef = 6C77E8EC2BAF60E4FD847E05 /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
-		475FB70A2B8CE00B00660BA8 /* libTwinlifeTwinme.a */ = {
+		40B4E4D64DCF95F71C3F264F /* libTwinmeTwinmePlus.a */ = {
+			isa = PBXReferenceProxy;
+			fileType = archive.ar;
+			path = libTwinmeTwinmePlus.a;
+			remoteRef = 2B81B0A675FC639F8E8312A7 /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		57D08EE1F591C92F946A30AF /* libTwinmeSkred.a */ = {
+			isa = PBXReferenceProxy;
+			fileType = archive.ar;
+			path = libTwinmeSkred.a;
+			remoteRef = 13085A64ECC7FFF223D27E42 /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		60737C41EA7E7B5F6FCDFCC1 /* libTwinmeMytwinlife.a */ = {
+			isa = PBXReferenceProxy;
+			fileType = archive.ar;
+			path = libTwinmeMytwinlife.a;
+			remoteRef = AC88FA833228265FA0AE3239 /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		68C6782A9DA9E3BBE1156EC2 /* libTwinmeTwinme.a */ = {
+			isa = PBXReferenceProxy;
+			fileType = archive.ar;
+			path = libTwinmeTwinme.a;
+			remoteRef = B90C6721053FAF96BE0E0FE8 /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		6E30BFF9986272B2AB2463D3 /* libTwinlifeTwinme.a */ = {
 			isa = PBXReferenceProxy;
 			fileType = archive.ar;
 			path = libTwinlifeTwinme.a;
-			remoteRef = 475FB7092B8CE00B00660BA8 /* PBXContainerItemProxy */;
+			remoteRef = 3D71FAB632457169EEDD8D9E /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
-		475FB70C2B8CE00B00660BA8 /* libTwinlifeSkred.a */ = {
-			isa = PBXReferenceProxy;
-			fileType = archive.ar;
-			path = libTwinlifeSkred.a;
-			remoteRef = 475FB70B2B8CE00B00660BA8 /* PBXContainerItemProxy */;
-			sourceTree = BUILT_PRODUCTS_DIR;
-		};
-		4770BA962E9D04E90042F374 /* libTwinlifeMytwinlife.a */ = {
-			isa = PBXReferenceProxy;
-			fileType = archive.ar;
-			path = libTwinlifeMytwinlife.a;
-			remoteRef = 4770BA952E9D04E90042F374 /* PBXContainerItemProxy */;
-			sourceTree = BUILT_PRODUCTS_DIR;
-		};
-		4770BA982E9D04E90042F374 /* libTwinlifeMytwinlifePlus.a */ = {
+		914382EB56D619A24517C1E6 /* libTwinlifeMytwinlifePlus.a */ = {
 			isa = PBXReferenceProxy;
 			fileType = archive.ar;
 			path = libTwinlifeMytwinlifePlus.a;
-			remoteRef = 4770BA972E9D04E90042F374 /* PBXContainerItemProxy */;
+			remoteRef = B0835FC8927AD7337484028E /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
-		4770BA9E2E9D04E90042F374 /* libTwinmeMytwinlife.a */ = {
+		E2669FE92037AF8C00ABA41F /* libTwinlifeTwinmePlus.a */ = {
 			isa = PBXReferenceProxy;
 			fileType = archive.ar;
-			path = libTwinmeMytwinlife.a;
-			remoteRef = 4770BA9D2E9D04E90042F374 /* PBXContainerItemProxy */;
+			path = libTwinlifeTwinmePlus.a;
+			remoteRef = 5F9992B094FD81D012DE0FE1 /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
-		4770BAA02E9D04E90042F374 /* libTwinmeMytwinlifePlus.a */ = {
+		F762B5E1E92E24F68691E564 /* libTwinlifeSkred.a */ = {
 			isa = PBXReferenceProxy;
 			fileType = archive.ar;
-			path = libTwinmeMytwinlifePlus.a;
-			remoteRef = 4770BA9F2E9D04E90042F374 /* PBXContainerItemProxy */;
+			path = libTwinlifeSkred.a;
+			remoteRef = CA576E99A884240334C30A22 /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
-		4770BAA72E9D04E90042F374 /* libTwinmeMytwinlife.a */ = {
+		FDA57EB4D5C5A72AB992E586 /* libTwinlifeMytwinlife.a */ = {
 			isa = PBXReferenceProxy;
 			fileType = archive.ar;
-			path = libTwinmeMytwinlife.a;
-			remoteRef = 4770BAA62E9D04E90042F374 /* PBXContainerItemProxy */;
-			sourceTree = BUILT_PRODUCTS_DIR;
-		};
-		4770BAA92E9D04E90042F374 /* libTwinmeMytwinlifePlus.a */ = {
-			isa = PBXReferenceProxy;
-			fileType = archive.ar;
-			path = libTwinmeMytwinlifePlus.a;
-			remoteRef = 4770BAA82E9D04E90042F374 /* PBXContainerItemProxy */;
-			sourceTree = BUILT_PRODUCTS_DIR;
-		};
-		7A79E5032B60281300458A97 /* libTwinmeTwinme.a */ = {
-			isa = PBXReferenceProxy;
-			fileType = archive.ar;
-			path = libTwinmeTwinme.a;
-			remoteRef = 7A79E5022B60281300458A97 /* PBXContainerItemProxy */;
-			sourceTree = BUILT_PRODUCTS_DIR;
-		};
-		7A79E5072B60281300458A97 /* libTwinmeTwinmePlus.a */ = {
-			isa = PBXReferenceProxy;
-			fileType = archive.ar;
-			path = libTwinmeTwinmePlus.a;
-			remoteRef = 7A79E5062B60281300458A97 /* PBXContainerItemProxy */;
-			sourceTree = BUILT_PRODUCTS_DIR;
-		};
-		7A79E5092B60281300458A97 /* libTwinmeSkred.a */ = {
-			isa = PBXReferenceProxy;
-			fileType = archive.ar;
-			path = libTwinmeSkred.a;
-			remoteRef = 7A79E5082B60281300458A97 /* PBXContainerItemProxy */;
-			sourceTree = BUILT_PRODUCTS_DIR;
-		};
-		7AB2AA0A2B600F52006EB6D7 /* libTwinmeTwinme.a */ = {
-			isa = PBXReferenceProxy;
-			fileType = archive.ar;
-			path = libTwinmeTwinme.a;
-			remoteRef = 7AB2AA092B600F52006EB6D7 /* PBXContainerItemProxy */;
-			sourceTree = BUILT_PRODUCTS_DIR;
-		};
-		7AB2AA0E2B600F52006EB6D7 /* libTwinmeTwinmePlus.a */ = {
-			isa = PBXReferenceProxy;
-			fileType = archive.ar;
-			path = libTwinmeTwinmePlus.a;
-			remoteRef = 7AB2AA0D2B600F52006EB6D7 /* PBXContainerItemProxy */;
-			sourceTree = BUILT_PRODUCTS_DIR;
-		};
-		7AB2AA102B600F52006EB6D7 /* libTwinmeSkred.a */ = {
-			isa = PBXReferenceProxy;
-			fileType = archive.ar;
-			path = libTwinmeSkred.a;
-			remoteRef = 7AB2AA0F2B600F52006EB6D7 /* PBXContainerItemProxy */;
+			path = libTwinlifeMytwinlife.a;
+			remoteRef = 68C1D11D9C0E8BA9A793C742 /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
 /* End PBXReferenceProxy section */
 
 /* Begin PBXSourcesBuildPhase section */
-		471A5C662E9D4CF4008F4406 /* Sources */ = {
+		157D8BD49A5D2D3F96FDE692 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				471A5C672E9D4CF4008F4406 /* NotificationTools.m in Sources */,
-				471A5C682E9D4CF4008F4406 /* NotificationSettings.m in Sources */,
+				B62CD55A935A2EC31CF0B973 /* NotificationSettings.m in Sources */,
+				3A45EAC47C9BBDA2BE7643ED /* NotificationTools.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		471A5C822E9D4D13008F4406 /* Sources */ = {
+		38B65E07BDADF7D85E4B739A /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				471A5C832E9D4D13008F4406 /* NotificationTools.m in Sources */,
-				471A5C842E9D4D13008F4406 /* NotificationSettings.m in Sources */,
+				2DE6EE92D59CE54DAB5545AB /* NotificationSettings.m in Sources */,
+				318EA1E89C8FF7A7EDB87938 /* NotificationTools.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		471A5C932E9D4D34008F4406 /* Sources */ = {
+		AB572EF9A607815D4F172C7F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				471A5C942E9D4D34008F4406 /* NotificationTools.m in Sources */,
-				471A5C952E9D4D34008F4406 /* NotificationSettings.m in Sources */,
+				A1D49B17A623BF5E6ACC9F20 /* NotificationSettings.m in Sources */,
+				E72B6E6DA8757FE870D189C5 /* NotificationTools.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		471A5CA42E9D4D52008F4406 /* Sources */ = {
+		D0E5A7B3F92CA6B276ED61A5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				471A5CA52E9D4D52008F4406 /* NotificationTools.m in Sources */,
-				471A5CA62E9D4D52008F4406 /* NotificationSettings.m in Sources */,
+				275736AA405E257083801B48 /* NotificationSettings.m in Sources */,
+				429ED234FCB3ADD311B7B9D0 /* NotificationTools.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		4770BA872E9D04E90042F374 /* Sources */ = {
+		FB4D801045139C87A8D05383 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4770BA882E9D04E90042F374 /* NotificationTools.m in Sources */,
-				4770BA892E9D04E90042F374 /* NotificationSettings.m in Sources */,
+				96CB60093CFF89034FB8E9C0 /* NotificationSettings.m in Sources */,
+				1B8DB4259DA109D01A791697 /* NotificationTools.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		471A5C612E9D4CF4008F4406 /* PBXTargetDependency */ = {
+		01DAFB98574FF531FF5E5505 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = TwinmeTwinme;
-			targetProxy = 471A5C622E9D4CF4008F4406 /* PBXContainerItemProxy */;
+			targetProxy = 3C323A9692D4CC8D38E5CC96 /* PBXContainerItemProxy */;
 		};
-		471A5C8C2E9D4D29008F4406 /* PBXTargetDependency */ = {
+		4D647C557D91BA85FBA97058 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = TwinmeTwinmePlus;
-			targetProxy = 471A5C8B2E9D4D29008F4406 /* PBXContainerItemProxy */;
+			targetProxy = 8A8628E0D1BAA98938B7A361 /* PBXContainerItemProxy */;
 		};
-		471A5C9D2E9D4D46008F4406 /* PBXTargetDependency */ = {
+		5CB16C19C350C74DC031F7CF /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			name = TwinmeSkred;
-			targetProxy = 471A5C9C2E9D4D46008F4406 /* PBXContainerItemProxy */;
+			name = TwinlifeTwinmePlus;
+			targetProxy = DB7376B50170E314F986F669 /* PBXContainerItemProxy */;
 		};
-		471A5CAE2E9D4D64008F4406 /* PBXTargetDependency */ = {
+		6963853EE1EE5C0E1BDE9299 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = TwinlifeSkred;
+			targetProxy = 7B724DC1AE374E846B9CDF9F /* PBXContainerItemProxy */;
+		};
+		811727B5FC52FB1692BBAE9E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = TwinlifeMytwinlifePlus;
+			targetProxy = 9807B4647CDF83AA5C7DCB3E /* PBXContainerItemProxy */;
+		};
+		8AE42B56F4A1793EA1871D32 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = TwinlifeTwinme;
+			targetProxy = F1C47F740C38EA07E0DF52E0 /* PBXContainerItemProxy */;
+		};
+		9CA2EAE8B38F46B845BB5BE2 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = TwinmeMytwinlifePlus;
-			targetProxy = 471A5CAD2E9D4D64008F4406 /* PBXContainerItemProxy */;
+			targetProxy = 093E6882F6B2E9B2596A101B /* PBXContainerItemProxy */;
 		};
-		574DAF8B2EBA0EFD000E1F90 /* PBXTargetDependency */ = {
+		A0AB1A85F4BCB9A1D3735AF6 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = TwinmeMytwinlife;
-			targetProxy = 574DAF8A2EBA0EFD000E1F90 /* PBXContainerItemProxy */;
+			targetProxy = 1BBECD17064D175EB2A4AA36 /* PBXContainerItemProxy */;
+		};
+		E7335DCEA40DB95A0DF25CFF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = TwinmeSkred;
+			targetProxy = 8EE0CEAA198D68903B622363 /* PBXContainerItemProxy */;
+		};
+		F1576D265FDEAF85EEEC9591 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = TwinlifeMytwinlife;
+			targetProxy = DFFC4BCE288518563495679B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		471A5C6C2E9D4CF4008F4406 /* Debug */ = {
+		172E9A2BCCE7539EC892513E /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_STYLE = Automatic;
-				EXCLUDED_ARCHS = "";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_PREFIX_HEADER = Prefix.pch;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) TWINME";
 				HEADER_SEARCH_PATHS = (
-					"\"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack\"",
-					"\"${SRCROOT}/../Utils\"",
-					"\"${SRCROOT}/../WebRTCFramework/Headers\"",
-					"\"${SRCROOT}/../Pods/Headers/Public\"",
-					"\"${TARGET_BUILD_DIR}/include\"",
+					"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack",
+					"${SRCROOT}/../Utils",
+					"${SRCROOT}/../WebRTCFramework/Headers",
+					"${SRCROOT}/../Pods/Headers/Public",
+					"${TARGET_BUILD_DIR}/include",
 				);
-				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		471A5C6D2E9D4CF4008F4406 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_STYLE = Automatic;
-				EXCLUDED_ARCHS = "";
-				GCC_PREFIX_HEADER = Prefix.pch;
-				HEADER_SEARCH_PATHS = (
-					"\"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack\"",
-					"\"${SRCROOT}/../Utils\"",
-					"\"${SRCROOT}/../WebRTCFramework/Headers\"",
-					"\"${SRCROOT}/../Pods/Headers/Public\"",
-					"\"${TARGET_BUILD_DIR}/include\"",
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
 				);
-				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				ONLY_ACTIVE_ARCH = NO;
+				OTHER_LDFLAGS = "$(inherited) -ObjC";
+				PRODUCT_NAME = Notification;
+				PUBLIC_HEADERS_FOLDER_PATH = include/Notification;
+				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
-		471A5C882E9D4D13008F4406 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_STYLE = Automatic;
-				EXCLUDED_ARCHS = "";
-				GCC_PREFIX_HEADER = Prefix.pch;
-				HEADER_SEARCH_PATHS = (
-					"\"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack\"",
-					"\"${SRCROOT}/../Utils\"",
-					"\"${SRCROOT}/../WebRTCFramework/Headers\"",
-					"\"${SRCROOT}/../Pods/Headers/Public\"",
-					"\"${TARGET_BUILD_DIR}/include\"",
-				);
-				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		471A5C892E9D4D13008F4406 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_STYLE = Automatic;
-				EXCLUDED_ARCHS = "";
-				GCC_PREFIX_HEADER = Prefix.pch;
-				HEADER_SEARCH_PATHS = (
-					"\"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack\"",
-					"\"${SRCROOT}/../Utils\"",
-					"\"${SRCROOT}/../WebRTCFramework/Headers\"",
-					"\"${SRCROOT}/../Pods/Headers/Public\"",
-					"\"${TARGET_BUILD_DIR}/include\"",
-				);
-				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
-		471A5C992E9D4D34008F4406 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_STYLE = Automatic;
-				EXCLUDED_ARCHS = "";
-				GCC_PREFIX_HEADER = Prefix.pch;
-				HEADER_SEARCH_PATHS = (
-					"\"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack\"",
-					"\"${SRCROOT}/../Utils\"",
-					"\"${SRCROOT}/../WebRTCFramework/Headers\"",
-					"\"${SRCROOT}/../Pods/Headers/Public\"",
-					"\"${TARGET_BUILD_DIR}/include\"",
-				);
-				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		471A5C9A2E9D4D34008F4406 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_STYLE = Automatic;
-				EXCLUDED_ARCHS = "";
-				GCC_PREFIX_HEADER = Prefix.pch;
-				HEADER_SEARCH_PATHS = (
-					"\"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack\"",
-					"\"${SRCROOT}/../Utils\"",
-					"\"${SRCROOT}/../WebRTCFramework/Headers\"",
-					"\"${SRCROOT}/../Pods/Headers/Public\"",
-					"\"${TARGET_BUILD_DIR}/include\"",
-				);
-				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
-		471A5CAA2E9D4D52008F4406 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_STYLE = Automatic;
-				EXCLUDED_ARCHS = "";
-				GCC_PREFIX_HEADER = Prefix.pch;
-				HEADER_SEARCH_PATHS = (
-					"\"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack\"",
-					"\"${SRCROOT}/../Utils\"",
-					"\"${SRCROOT}/../WebRTCFramework/Headers\"",
-					"\"${SRCROOT}/../Pods/Headers/Public\"",
-					"\"${TARGET_BUILD_DIR}/include\"",
-				);
-				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		471A5CAB2E9D4D52008F4406 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_STYLE = Automatic;
-				EXCLUDED_ARCHS = "";
-				GCC_PREFIX_HEADER = Prefix.pch;
-				HEADER_SEARCH_PATHS = (
-					"\"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack\"",
-					"\"${SRCROOT}/../Utils\"",
-					"\"${SRCROOT}/../WebRTCFramework/Headers\"",
-					"\"${SRCROOT}/../Pods/Headers/Public\"",
-					"\"${TARGET_BUILD_DIR}/include\"",
-				);
-				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
-		4770BA8D2E9D04E90042F374 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_STYLE = Automatic;
-				EXCLUDED_ARCHS = "";
-				GCC_PREFIX_HEADER = Prefix.pch;
-				HEADER_SEARCH_PATHS = (
-					"\"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack\"",
-					"\"${SRCROOT}/../Utils\"",
-					"\"${SRCROOT}/../WebRTCFramework/Headers\"",
-					"\"${SRCROOT}/../Pods/Headers/Public\"",
-					"\"${TARGET_BUILD_DIR}/include\"",
-				);
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		4770BA8E2E9D04E90042F374 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_STYLE = Automatic;
-				EXCLUDED_ARCHS = "";
-				GCC_PREFIX_HEADER = Prefix.pch;
-				HEADER_SEARCH_PATHS = (
-					"\"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack\"",
-					"\"${SRCROOT}/../Utils\"",
-					"\"${SRCROOT}/../WebRTCFramework/Headers\"",
-					"\"${SRCROOT}/../Pods/Headers/Public\"",
-					"\"${TARGET_BUILD_DIR}/include\"",
-				);
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
-		8348EA36249C959800AB33DA /* Debug */ = {
+		1C9F1B44BD9DC6CC6660A195 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -976,18 +695,15 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = MU7KFWAKY9;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				EXCLUDED_ARCHS = arm64;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PREPROCESSOR_DEFINITIONS = (
-					"DEBUG=1",
 					"$(inherited)",
+					"DEBUG=1",
 				);
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
@@ -995,18 +711,271 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_NAME = Notification;
-				PUBLIC_HEADERS_FOLDER_PATH = include/Notification;
+				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
 		};
-		8348EA37249C959800AB33DA /* Release */ = {
+		27C08BEE5F8DBC936C3132B9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_PREFIX_HEADER = Prefix.pch;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) SKRED";
+				HEADER_SEARCH_PATHS = (
+					"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack",
+					"${SRCROOT}/../Utils",
+					"${SRCROOT}/../WebRTCFramework/Headers",
+					"${SRCROOT}/../Pods/Headers/Public",
+					"${TARGET_BUILD_DIR}/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				OTHER_LDFLAGS = "$(inherited) -ObjC";
+				PRODUCT_NAME = Notification;
+				PUBLIC_HEADERS_FOLDER_PATH = include/Notification;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		28D078EE655CAD2181959617 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_PREFIX_HEADER = Prefix.pch;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) TWINME_PLUS";
+				HEADER_SEARCH_PATHS = (
+					"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack",
+					"${SRCROOT}/../Utils",
+					"${SRCROOT}/../WebRTCFramework/Headers",
+					"${SRCROOT}/../Pods/Headers/Public",
+					"${TARGET_BUILD_DIR}/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				OTHER_LDFLAGS = "$(inherited) -ObjC";
+				PRODUCT_NAME = Notification;
+				PUBLIC_HEADERS_FOLDER_PATH = include/Notification;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		37F0EF194443EFE6AA346C09 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_PREFIX_HEADER = Prefix.pch;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) MYTWINLIFE";
+				HEADER_SEARCH_PATHS = (
+					"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack",
+					"${SRCROOT}/../Utils",
+					"${SRCROOT}/../WebRTCFramework/Headers",
+					"${SRCROOT}/../Pods/Headers/Public",
+					"${TARGET_BUILD_DIR}/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				OTHER_LDFLAGS = "$(inherited) -ObjC";
+				PRODUCT_NAME = Notification;
+				PUBLIC_HEADERS_FOLDER_PATH = include/Notification;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		3DC0A696436F3F96A6DF9498 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_PREFIX_HEADER = Prefix.pch;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) TWINME";
+				HEADER_SEARCH_PATHS = (
+					"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack",
+					"${SRCROOT}/../Utils",
+					"${SRCROOT}/../WebRTCFramework/Headers",
+					"${SRCROOT}/../Pods/Headers/Public",
+					"${TARGET_BUILD_DIR}/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				OTHER_LDFLAGS = "$(inherited) -ObjC";
+				PRODUCT_NAME = Notification;
+				PUBLIC_HEADERS_FOLDER_PATH = include/Notification;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		89B4CE39C63B2FB4791A0C8D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_PREFIX_HEADER = Prefix.pch;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) TWINME_PLUS";
+				HEADER_SEARCH_PATHS = (
+					"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack",
+					"${SRCROOT}/../Utils",
+					"${SRCROOT}/../WebRTCFramework/Headers",
+					"${SRCROOT}/../Pods/Headers/Public",
+					"${TARGET_BUILD_DIR}/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				OTHER_LDFLAGS = "$(inherited) -ObjC";
+				PRODUCT_NAME = Notification;
+				PUBLIC_HEADERS_FOLDER_PATH = include/Notification;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A431A6DA97466A16B0CA5C57 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_PREFIX_HEADER = Prefix.pch;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) SKRED";
+				HEADER_SEARCH_PATHS = (
+					"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack",
+					"${SRCROOT}/../Utils",
+					"${SRCROOT}/../WebRTCFramework/Headers",
+					"${SRCROOT}/../Pods/Headers/Public",
+					"${TARGET_BUILD_DIR}/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				OTHER_LDFLAGS = "$(inherited) -ObjC";
+				PRODUCT_NAME = Notification;
+				PUBLIC_HEADERS_FOLDER_PATH = include/Notification;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C3A1EB0D558914D55FA29D84 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_PREFIX_HEADER = Prefix.pch;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) MYTWINLIFE_PLUS";
+				HEADER_SEARCH_PATHS = (
+					"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack",
+					"${SRCROOT}/../Utils",
+					"${SRCROOT}/../WebRTCFramework/Headers",
+					"${SRCROOT}/../Pods/Headers/Public",
+					"${TARGET_BUILD_DIR}/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				OTHER_LDFLAGS = "$(inherited) -ObjC";
+				PRODUCT_NAME = Notification;
+				PUBLIC_HEADERS_FOLDER_PATH = include/Notification;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F0EDFD22FB2660F2E5940DBF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_PREFIX_HEADER = Prefix.pch;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) MYTWINLIFE_PLUS";
+				HEADER_SEARCH_PATHS = (
+					"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack",
+					"${SRCROOT}/../Utils",
+					"${SRCROOT}/../WebRTCFramework/Headers",
+					"${SRCROOT}/../Pods/Headers/Public",
+					"${TARGET_BUILD_DIR}/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				OTHER_LDFLAGS = "$(inherited) -ObjC";
+				PRODUCT_NAME = Notification;
+				PUBLIC_HEADERS_FOLDER_PATH = include/Notification;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		F54496B9A7EE1A2A2D19F342 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_PREFIX_HEADER = Prefix.pch;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited) MYTWINLIFE";
+				HEADER_SEARCH_PATHS = (
+					"${SRCROOT}/../Pods/Headers/Public/CocoaLumberjack",
+					"${SRCROOT}/../Utils",
+					"${SRCROOT}/../WebRTCFramework/Headers",
+					"${SRCROOT}/../Pods/Headers/Public",
+					"${TARGET_BUILD_DIR}/include",
+				);
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				OTHER_LDFLAGS = "$(inherited) -ObjC";
+				PRODUCT_NAME = Notification;
+				PUBLIC_HEADERS_FOLDER_PATH = include/Notification;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		FA2BE792CD035B7EC2E2B1E2 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -1041,11 +1010,8 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = MU7KFWAKY9;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				EXCLUDED_ARCHS = arm64;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -1054,75 +1020,75 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				PRODUCT_NAME = Notification;
-				PUBLIC_HEADERS_FOLDER_PATH = include/Notification;
+				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				VALIDATE_PRODUCT = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		471A5C6B2E9D4CF4008F4406 /* Build configuration list for PBXNativeTarget "NotificationTwinme" */ = {
+		43E8E705E75EA18252F271DA /* Build configuration list for PBXProject "Notification" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				471A5C6C2E9D4CF4008F4406 /* Debug */,
-				471A5C6D2E9D4CF4008F4406 /* Release */,
+				1C9F1B44BD9DC6CC6660A195 /* Debug */,
+				FA2BE792CD035B7EC2E2B1E2 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
-		471A5C872E9D4D13008F4406 /* Build configuration list for PBXNativeTarget "NotificationTwinmePlus" */ = {
+		75833C7C33284A3725175289 /* Build configuration list for PBXNativeTarget "NotificationTwinmePlus" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				471A5C882E9D4D13008F4406 /* Debug */,
-				471A5C892E9D4D13008F4406 /* Release */,
+				89B4CE39C63B2FB4791A0C8D /* Debug */,
+				28D078EE655CAD2181959617 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
-		471A5C982E9D4D34008F4406 /* Build configuration list for PBXNativeTarget "NotificationSkred" */ = {
+		7EBD263FEC15A55053546434 /* Build configuration list for PBXNativeTarget "NotificationSkred" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				471A5C992E9D4D34008F4406 /* Debug */,
-				471A5C9A2E9D4D34008F4406 /* Release */,
+				27C08BEE5F8DBC936C3132B9 /* Debug */,
+				A431A6DA97466A16B0CA5C57 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
-		471A5CA92E9D4D52008F4406 /* Build configuration list for PBXNativeTarget "NotificationMytwinlifePlus" */ = {
+		9E5013036A7AAF94F5BB6BD3 /* Build configuration list for PBXNativeTarget "NotificationMytwinlife" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				471A5CAA2E9D4D52008F4406 /* Debug */,
-				471A5CAB2E9D4D52008F4406 /* Release */,
+				37F0EF194443EFE6AA346C09 /* Debug */,
+				F54496B9A7EE1A2A2D19F342 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
-		4770BA8C2E9D04E90042F374 /* Build configuration list for PBXNativeTarget "NotificationMytwinlife" */ = {
+		D926C94E17AA0EFB0DC90A89 /* Build configuration list for PBXNativeTarget "NotificationTwinme" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				4770BA8D2E9D04E90042F374 /* Debug */,
-				4770BA8E2E9D04E90042F374 /* Release */,
+				3DC0A696436F3F96A6DF9498 /* Debug */,
+				172E9A2BCCE7539EC892513E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
-		8348EA2A249C959800AB33DA /* Build configuration list for PBXProject "Notification" */ = {
+		E5E8DC23C314741BDF198662 /* Build configuration list for PBXNativeTarget "NotificationMytwinlifePlus" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				8348EA36249C959800AB33DA /* Debug */,
-				8348EA37249C959800AB33DA /* Release */,
+				C3A1EB0D558914D55FA29D84 /* Debug */,
+				F0EDFD22FB2660F2E5940DBF /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
+			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = 8348EA27249C959800AB33DA /* Project object */;
+	rootObject = 93CA703C5A80884F32820C4D /* Project object */;
 }

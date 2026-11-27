@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2021 twinlife SA.
+ *  Copyright (c) 2021-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -24,6 +24,15 @@ static const int ddLogLevel = DDLogLevelWarning;
 
 @interface AboutCell()
 
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *logoViewWTopConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *logoViewWidthConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *logoViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet UIView *logoView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *logoImageWidthConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *logoImageHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *twinmeImageWidthConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *twinmeImageHeightConstraint;
+@property (weak, nonatomic) IBOutlet UIImageView *twinmeImage;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *infoLabelLeadingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *infoLabelTrailingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *infoLabelTopConstraint;
@@ -50,6 +59,18 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     self.contentView.backgroundColor = [UIColor clearColor];
     
+    self.logoViewWTopConstraint.constant *= Design.HEIGHT_RATIO;
+    self.logoViewWidthConstraint.constant *= Design.WIDTH_RATIO;
+    self.logoViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    
+    self.logoImageWidthConstraint.constant *= Design.WIDTH_RATIO;
+    self.logoImageHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    
+    self.twinmeImageWidthConstraint.constant *= Design.WIDTH_RATIO;
+    self.twinmeImageHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    
+    self.twinmeImage.tintColor = Design.SPLASHSCREEN_LOGO_COLOR;
+
     self.infoLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.infoLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
     self.infoLabelTopConstraint.constant *= Design.HEIGHT_RATIO;

@@ -113,7 +113,7 @@
     self.sampleSpaceFamilyView.layer.shadowOffset = Design.SHADOW_OFFSET;
     self.sampleSpaceFamilyView.layer.shadowRadius = Design.SHADOW_RADIUS;
     self.sampleSpaceFamilyView.layer.shadowColor = Design.SHADOW_COLOR_DEFAULT.CGColor;
-    self.sampleSpaceFamilyView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.sampleSpaceFamilyView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     
     attributedString = [[NSMutableAttributedString alloc] initWithString:TwinmeLocalizedString(@"spaces_view_sample_family", nil) attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_MEDIUM34, NSFontAttributeName, Design.FONT_COLOR_DEFAULT, NSForegroundColorAttributeName, nil]];
     [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:@"\n"]];
@@ -125,7 +125,7 @@
     self.sampleSpaceBusinessView.layer.shadowOffset = Design.SHADOW_OFFSET;
     self.sampleSpaceBusinessView.layer.shadowRadius = Design.SHADOW_RADIUS;
     self.sampleSpaceBusinessView.layer.shadowColor = Design.SHADOW_COLOR_DEFAULT.CGColor;
-    self.sampleSpaceBusinessView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.sampleSpaceBusinessView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     
     attributedString = [[NSMutableAttributedString alloc] initWithString:TwinmeLocalizedString(@"spaces_view_sample_business", nil) attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_MEDIUM34, NSFontAttributeName, Design.FONT_COLOR_DEFAULT, NSForegroundColorAttributeName, nil]];
     [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:@"\n"]];

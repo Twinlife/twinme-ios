@@ -14,7 +14,7 @@
 #import <TwinmeCommon/MainViewController.h>
 
 #import <TwinmeCommon/AbstractBottomSheetView.h>
-#import "AbstractMenuView.h"
+#import <TwinmeCommon/AbstractMenuView.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;

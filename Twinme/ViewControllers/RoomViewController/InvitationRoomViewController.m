@@ -217,7 +217,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.containerViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     self.containerViewTopConstraint.constant *= Design.HEIGHT_RATIO;
     
-    self.containerView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.containerView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.containerView.clipsToBounds = YES;
     
     self.containerView.layer.shadowOpacity = Design.SHADOW_OPACITY;
@@ -631,7 +631,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     self.view.backgroundColor = Design.GREY_BACKGROUND_COLOR;
     self.roomLabel.textColor = Design.FONT_COLOR_DEFAULT;
-    self.containerView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.containerView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.messageLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.saveLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.roomCopyLabel.textColor = Design.FONT_COLOR_DEFAULT;

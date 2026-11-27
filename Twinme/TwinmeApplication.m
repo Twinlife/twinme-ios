@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2016-2024 twinlife SA.
+ *  Copyright (c) 2016-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -26,6 +26,7 @@
 #import <TwinmeCommon/CallService.h>
 #import <TwinmeCommon/CallState.h>
 #import <TwinmeCommon/ApplicationDelegate.h>
+#import <TwinmeCommon/UIReaction.h>
 #import "LastVersion.h"
 #import "LastVersionManager.h"
 #import "CoachMarkManager.h"
@@ -85,6 +86,8 @@ static const int ddLogLevel = DDLogLevelWarning;
 #define LAST_ALERT_BACKUP @"LastAlertBackup"
 #define ICE_TRANSPORT_MODE @"IceTransportMode"
 #define SHARE_INVITATION_MODE @"ShareInvitationMode"
+#define REACTION_ORDER @"ReactionOrder"
+#define SHOW_AUTHENTICATION_SECTION @"ShowAuthenticationSection"
 
 #define DEFAULT_COLOR @"#00AEFF"
 
@@ -149,6 +152,7 @@ static TLBooleanConfigIdentifier *showOnboardingRestore;
 static TLBooleanConfigIdentifier *showOnboardingVerifyBackup;
 static TLBooleanConfigIdentifier *showOnboardingBackupBeta;
 static TLBooleanConfigIdentifier *showWarningEditMessage;
+static TLBooleanConfigIdentifier *showAuthenticationSectionConfig;
 static TLFloatConfigIdentifier *keyboardHeightConfig;
 static TLFloatConfigIdentifier *audioItemRateConfig;
 
@@ -162,6 +166,9 @@ static TLEnumSharedConfigIdentifier *iceTransportModeConfig;
 
 // Share Invitation
 static TLEnumSharedConfigIdentifier *shareInvitationModeConfig;
+
+// Reaction
+static TLStringConfigIdentifier *reactionOrderConfig;
 
 //
 // Interface: TwinmeApplication ()
@@ -182,6 +189,7 @@ static TLEnumSharedConfigIdentifier *shareInvitationModeConfig;
 #define LOG_TAG @"TwinmeApplication"
 
 @implementation TwinmeApplication
+
 @synthesize showConnectedMessage = _showConnectedMessage;
 
 - (instancetype)init {
@@ -241,6 +249,9 @@ static TLEnumSharedConfigIdentifier *shareInvitationModeConfig;
         
         shareInvitationModeConfig = [TLEnumSharedConfigIdentifier defineWithName:SHARE_INVITATION_MODE uuid:@"84214DEC-3392-4880-BC3A-7F8203C2BD2E" defaultValue:ShareInvitationModeAsk];
         
+        reactionOrderConfig = [TLStringConfigIdentifier defineWithName:REACTION_ORDER uuid:@"3E23A857-6C68-4C71-8B8E-81C6D47C3AC2"];
+        [self reactionOrder];
+        
         // Configurations not migrated between devices.
         firstInstallationConfig = [TLIntegerConfigIdentifier defineWithName:FIRST_INSTALLATION defaultValue:0];
         keyboardHeightConfig = [TLFloatConfigIdentifier defineWithName:DEFAULT_KEYBOARD_HEIGHT defaultValue:0];
@@ -271,6 +282,7 @@ static TLEnumSharedConfigIdentifier *shareInvitationModeConfig;
         showOnboardingBackupBeta = [TLBooleanConfigIdentifier defineWithName:SHOW_ONBOARDING_BACKUP_BETA defaultValue:YES];
         showOnboardingShareContact = [TLBooleanConfigIdentifier defineWithName:SHOW_ONBOARDING_SHARE_CONTACT defaultValue:YES];
         showWarningEditMessage = [TLBooleanConfigIdentifier defineWithName:SHOW_WARNING_EDIT_MESSAGE defaultValue:YES];
+        showAuthenticationSectionConfig = [TLBooleanConfigIdentifier defineWithName:SHOW_AUTHENTICATION_SECTION defaultValue:NO];
     }
     
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(contentSizeCategoryDidChangeNotification:) name:UIContentSizeCategoryDidChangeNotification object:nil];
@@ -1063,6 +1075,133 @@ static TLEnumSharedConfigIdentifier *shareInvitationModeConfig;
 - (void)hideGroupCallAnimation {
 
     showGroupCallAnimationConfig.boolValue = NO;
+}
+
+//
+// Authentication Section
+//
+
+- (BOOL)showAuthenticationSection {
+    DDLogVerbose(@"%@ showAuthenticationSection", LOG_TAG);
+
+    return showAuthenticationSectionConfig.boolValue;
+}
+
+- (void)setShowAuthenticationSection:(BOOL)showAuthenticationSection {
+    DDLogVerbose(@"%@ setShowAuthenticationSection: %@", LOG_TAG, showAuthenticationSection ? @"YES" : @"NO");
+
+    showAuthenticationSectionConfig.boolValue = showAuthenticationSection;
+}
+
+//
+// Reaction
+//
+
+- (nonnull NSArray<NSNumber *> *)reactionOrder {
+    DDLogVerbose(@"%@ reactionOrder", LOG_TAG);
+
+    NSMutableArray<NSNumber *> *order = [[NSMutableArray alloc] init];
+    
+    for (NSString *component in [reactionOrderConfig.stringValue componentsSeparatedByString:@"-"]) {
+        NSScanner *scanner = [NSScanner scannerWithString:component];
+        NSInteger value;
+        if ([scanner scanInteger:&value] && scanner.isAtEnd && value >= 0 && value < ReactionTypeCount && ![order containsObject:@(value)]) {
+            [order addObject:@(value)];
+        }
+    }
+    
+    for (NSInteger value = 0; value < ReactionTypeCount; value++) {
+        if (![order containsObject:@(value)]) {
+            [order addObject:@(value)];
+        }
+    }
+    
+    if (!reactionOrderConfig.stringValue) {
+        NSMutableArray<NSString *> *values = [[NSMutableArray alloc] init];
+        for (NSNumber *value in order) {
+            [values addObject:value.stringValue];
+        }
+        reactionOrderConfig.stringValue = [values componentsJoinedByString:@"-"];
+    }
+    
+    return order;
+}
+
+- (void)updateReactionOrder:(NSInteger)reactionType {
+    DDLogVerbose(@"%@ updateReactionOrder: %ld", LOG_TAG, (long)reactionType);
+
+    if (reactionType < 0 || reactionType >= ReactionTypeCount) {
+        return;
+    }
+    
+    NSMutableArray<NSNumber *> *order = [[self reactionOrder] mutableCopy];
+    [order removeObject:@(reactionType)];
+    [order insertObject:@(reactionType) atIndex:0];
+    
+    NSMutableArray<NSString *> *values = [[NSMutableArray alloc] init];
+    for (NSNumber *value in order) {
+        [values addObject:value.stringValue];
+    }
+    reactionOrderConfig.stringValue = [values componentsJoinedByString:@"-"];
+}
+
+- (nonnull NSString *)errorToString:(TLBaseServiceErrorCode)errorCode {
+    
+    NSString *error = TwinmeLocalizedString(@"application_operation_failure", nil);
+    
+    switch (errorCode) {
+        case TLBaseServiceErrorCodeBadRequest:
+        case TLBaseServiceErrorCodeFeatureNotImplemented:
+        case TLBaseServiceErrorCodeFeatureNotSupportedByPeer:
+        case TLBaseServiceErrorCodeItemNotFound:
+        case TLBaseServiceErrorCodeLibraryError:
+        case TLBaseServiceErrorCodeLibraryTooOld:
+        case TLBaseServiceErrorCodeServerError:
+            error = TwinmeLocalizedString(@"application_operation_failure", nil);
+            break;
+            
+        case TLBaseServiceErrorCodeFileNotFound:
+            error = TwinmeLocalizedString(@"application_error_file_not_found", nil);
+            break;
+            
+        case TLBaseServiceErrorCodeFileNotSupported:
+            error = TwinmeLocalizedString(@"application_error_media_not_supported", nil);
+            break;
+            
+        case TLBaseServiceErrorCodeServiceUnavailable:
+            error = TwinmeLocalizedString(@"application_no_service", nil);
+            break;
+            
+        case TLBaseServiceErrorCodeWebrtcError:
+            error = TwinmeLocalizedString(@"application_webrtc_failure", nil);
+            break;
+            
+        case TLBaseServiceErrorCodeNoStorageSpace:
+            error = TwinmeLocalizedString(@"application_error_no_storage_space", nil);
+            break;
+            
+        case TLBaseServiceErrorCodeDatabaseError:
+            error = TwinmeLocalizedString(@"application_database_error", nil);
+            break;
+            
+        case TLBaseServiceErrorCodeTimeoutError:
+            error = TwinmeLocalizedString(@"application_server_timeout", nil);
+            break;
+        
+        case TLBaseServiceErrorCodeNotAuthorizedOperation:
+        case TLBaseServiceErrorCodeNoPermission:
+            error = TwinmeLocalizedString(@"application_not_authorized_operation", nil);
+            break;
+            
+        case TLBaseServiceErrorCodeTwinlifeOffline:
+            error = TwinmeLocalizedString(@"application_not_connected", nil);
+            break;
+            
+        default:
+            break;
+    }
+    
+    return error;
 }
 
 #pragma mark - Private methods

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2021 twinlife SA.
+ *  Copyright (c) 2021-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -10,7 +10,9 @@
 // Interface: DefaultTabCell
 //
 
-@interface DefaultTabCell : UITableViewCell
+#import <TwinmeCommon/AbstractTableViewCell.h>
+
+@interface DefaultTabCell : AbstractTableViewCell
 
 - (void)bind;
 

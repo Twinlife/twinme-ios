@@ -12,8 +12,16 @@
 // Interface: RestoreViewController
 //
 
+@protocol RestoreViewControllerDelegate <NSObject>
+
+- (void)restoreViewControllerDidRequestBackup;
+
+@end
+
 @interface RestoreViewController : AbstractTwinmeViewController
 
-- (void)initWithFileURL:(NSURL *)filePath verifyMode:(BOOL)verifyMode pickFileInApp:(BOOL)pickFileInApp;
+@property (nonatomic, weak, nullable) id<RestoreViewControllerDelegate> delegate;
+
+- (void)initWithFileURL:(nonnull NSURL *)filePath verifyMode:(BOOL)verifyMode pickFileInApp:(BOOL)pickFileInApp;
 
 @end

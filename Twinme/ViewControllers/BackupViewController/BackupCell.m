@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -29,8 +29,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *backupLabelLeadingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *backupLabelTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UILabel *backupLabel;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @end
 
@@ -48,26 +46,20 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     [super awakeFromNib];
     
-    self.backgroundColor = Design.WHITE_COLOR;
-    
-    self.selectionStyle = UITableViewCellSelectionStyleNone;
-    
     self.backupLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.backupLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
     self.backupLabel.font = Design.FONT_REGULAR32;
     self.backupLabel.textColor = Design.FONT_COLOR_DEFAULT;
-    
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 
 - (void)prepareForReuse {
     DDLogVerbose(@"%@ prepareForReuse", LOG_TAG);
     
     [super prepareForReuse];
+    self.separatorView.hidden = NO;
 }
 
-- (void)bindWithBackupInfo:(UIBackupInfo *)backupInfo hiddenSeparator:(BOOL)hiddenSeparator {
+- (void)bindWithBackupInfo:(nonnull UIBackupInfo *)backupInfo {
     DDLogVerbose(@"%@ bindWithBackupInfo: %@", LOG_TAG, backupInfo);
     
     NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] initWithString:@""];
@@ -76,15 +68,12 @@ static const int ddLogLevel = DDLogLevelWarning;
     [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:[backupInfo getDate] attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_REGULAR32, NSFontAttributeName, Design.FONT_COLOR_GREY, NSForegroundColorAttributeName, nil]]];
     
     self.backupLabel.attributedText = attributedString;
-    
-    self.separatorView.hidden = hiddenSeparator;
 }
 
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
 }
 
 @end
-

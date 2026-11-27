@@ -2751,7 +2751,7 @@
         "sq" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Për të rikthyer kopjen rezervë, do t\\'ju duhet të futni 12 fjalët e mësipërme në atë rend për ta dekriptuar atë."
+            "value" : "Për të rikthyer kopjen rezervë, do t'ju duhet të futni 12 fjalët e mësipërme në atë rend për ta dekriptuar atë."
           }
         },
         "sr-Latn" : {
@@ -4299,6 +4299,221 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "複製到剪貼簿"
+          }
+        }
+      }
+    },
+    "backup_view_empty_database_error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد بيانات لحفظها."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Няма данни за архивиране."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neexistují žádná data k zálohování."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der er ingen data at sikkerhedskopiere."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es sind keine Daten vorhanden, die gesichert werden könnten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν υπάρχουν δεδομένα προς δημιουργία αντιγράφου ασφαλείας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no data to back up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay datos que respaldar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هیچ داده‌ای برای پشتیبان‌گیری وجود ندارد."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei varmuuskopioitavaa tietoa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n’y a aucune donnée à sauvegarder."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין נתונים לגיבוי."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बैकअप लेने के लिए कोई डेटा नहीं है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nema podataka za sigurnosno kopiranje."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincs biztonsági mentendő adat."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada data untuk dicadangkan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ci sono dati da ripristinare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップするデータがありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백업할 데이터가 없습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det finnes ingen data å sikkerhetskopiere."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er zijn geen gegevens om een ​​back-up van te maken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak danych do wykonania kopii zapasowej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não existem dados para realizar o backup."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu există date de salvat."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные для резервного копирования отсутствуют."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neexistujú žiadne údaje na zálohovanie."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ni podatkov za varnostno kopiranje."
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuk ka të dhëna për t'u ruajtur në kopje rezervë."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nema podataka za pravljenje rezervne kopije."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det finns inga data att säkerhetskopiera."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yedeklenecek veri bulunmuyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає даних для створення резервної копії."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có dữ liệu để sao lưu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可备份的数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有可備份的資料。"
           }
         }
       }
@@ -10126,7 +10341,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokud chcete přenést účet na nové zařízení a stále máte staré, je vhodnější použít operaci \\\"migrace účtu\\\" namísto obnovení zálohy, protože přenese také konverzace, oznámení a historii."
+            "value" : "Pokud chcete přenést účet na nové zařízení a stále máte staré, je vhodnější použít operaci \"migrace účtu\" namísto obnovení zálohy, protože přenese také konverzace, oznámení a historii."
           }
         },
         "da" : {
@@ -10192,13 +10407,13 @@
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ako želite prenijeti svoj račun na novi uređaj i još uvijek imate stari, preporučljivo je koristiti operaciju \\\"migracije računa\\\" umjesto obnove sigurnosne kopije, jer će ona također prenijeti razgovore, obavijesti i povijest."
+            "value" : "Ako želite prenijeti svoj račun na novi uređaj i još uvijek imate stari, preporučljivo je koristiti operaciju \"migracije računa\" umjesto obnove sigurnosne kopije, jer će ona također prenijeti razgovore, obavijesti i povijest."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ha a fiókját új eszközre szeretné átvinni, és még megvan a régi, akkor célszerűbb a \\\"fiókmigráció\\\" műveletet használni a biztonsági mentés visszaállítása helyett, mert az a beszélgetéseket, értesítéseket és előzményeket is átviszi."
+            "value" : "Ha a fiókját új eszközre szeretné átvinni, és még megvan a régi, akkor célszerűbb a \"fiókmigráció\" műveletet használni a biztonsági mentés visszaállítása helyett, mert az a beszélgetéseket, értesítéseket és előzményeket is átviszi."
           }
         },
         "id" : {
@@ -10252,7 +10467,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dacă doriți să vă transferați contul pe un dispozitiv nou și îl aveți încă pe cel vechi, este de preferat să folosiți operațiunea \\\"migrare cont\\\" în locul restaurării unei copii de rezervă, deoarece va transfera și conversațiile, notificările și istoricul."
+            "value" : "Dacă doriți să vă transferați contul pe un dispozitiv nou și îl aveți încă pe cel vechi, este de preferat să folosiți operațiunea \"migrare cont\" în locul restaurării unei copii de rezervă, deoarece va transfera și conversațiile, notificările și istoricul."
           }
         },
         "ru" : {
@@ -10264,25 +10479,25 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ak chcete preniesť svoj účet na nové zariadenie a stále máte staré, je vhodnejšie použiť operáciu \\\"migrácie účtu\\\" namiesto obnovenia zálohy, pretože prenesie aj konverzácie, oznámenia a históriu."
+            "value" : "Ak chcete preniesť svoj účet na nové zariadenie a stále máte staré, je vhodnejšie použiť operáciu \"migrácie účtu\" namiesto obnovenia zálohy, pretože prenesie aj konverzácie, oznámenia a históriu."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Če želite prenesti svoj račun na novo napravo in imate še staro, je bolje uporabiti operacijo \\\"migracije računa\\\" namesto obnove varnostne kopije, saj bo prenesla tudi pogovore, obvestila in zgodovino."
+            "value" : "Če želite prenesti svoj račun na novo napravo in imate še staro, je bolje uporabiti operacijo \"migracije računa\" namesto obnove varnostne kopije, saj bo prenesla tudi pogovore, obvestila in zgodovino."
           }
         },
         "sq" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nëse dëshironi ta transferoni llogarinë tuaj në një pajisje të re dhe ende e keni të vjetrën, është më mirë të përdorni veprimin \\\"migrim llogarie\\\" në vend të rikthimit të një kopjeje rezervë, pasi do të transferojë gjithashtu bisedat, njoftimet dhe historikun."
+            "value" : "Nëse dëshironi ta transferoni llogarinë tuaj në një pajisje të re dhe ende e keni të vjetrën, është më mirë të përdorni veprimin \"migrim llogarie\" në vend të rikthimit të një kopjeje rezervë, pasi do të transferojë gjithashtu bisedat, njoftimet dhe historikun."
           }
         },
         "sr-Latn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ako želite da prenesete svoj nalog na novi uređaj, a i dalje imate stari, preporučljivo je da koristite operaciju \\\"migracije naloga\\\" umesto vraćanja bekapa, jer će ona takođe preneti razgovore, obaveštenja i istoriju."
+            "value" : "Ako želite da prenesete svoj nalog na novi uređaj, a i dalje imate stari, preporučljivo je da koristite operaciju \"migracije naloga\" umesto vraćanja bekapa, jer će ona takođe preneti razgovore, obaveštenja i istoriju."
           }
         },
         "sv" : {
@@ -10707,7 +10922,7 @@
         "sq" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A jeni i sigurt që dëshironi t\\'i zëvendësoni të dhënat aktuale të llogarisë me të dhënat e mëposhtme nga kopja rezervë?"
+            "value" : "A jeni i sigurt që dëshironi t'i zëvendësoni të dhënat aktuale të llogarisë me të dhënat e mëposhtme nga kopja rezervë?"
           }
         },
         "sr-Latn" : {
@@ -11614,6 +11829,221 @@
         }
       }
     },
+    "restore_view_empty_database_error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملف النسخ الاحتياطي فارغ، وبالتالي لا يمكن استعادته."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архивът е празен и следователно не може да бъде възстановен."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Záloha je prázdná, a proto ji nelze obnovit."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sikkerhedskopien er tom og kan derfor ikke gendannes."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Backup ist leer und kann daher nicht wiederhergestellt werden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το αντίγραφο ασφαλείας είναι κενό και, ως εκ τούτου, δεν είναι δυνατή η επαναφορά του."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup is empty and therefore cannot be restored."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copia de seguridad está vacía y, por tanto, no se puede restaurar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نسخه پشتیبان خالی است و از این رو قابل بازیابی نیست."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varmuuskopio on tyhjä, joten sitä ei voi palauttaa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sauvegarde est vide et ne peut donc être restaurée."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגיבוי ריק, ולכן לא ניתן לשחזר אותו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बैकअप खाली है, इसलिए इसे रीस्टोर नहीं किया जा सकता।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigurnosna kopija je prazna te se stoga ne može vratiti."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A biztonsági mentés üres, ezért nem állítható vissza."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadangan tersebut kosong sehingga tidak dapat dipulihkan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il backup è vuoto e, pertanto, non può essere ripristinato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップが空であるため、復元できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백업이 비어 있어 복원할 수 없습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sikkerhetskopien er tom og kan derfor ikke gjenopprettes."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De back-up is leeg en kan daarom niet worden teruggezet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopia zapasowa jest pusta, w związku z czym nie można jej przywrócić."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O backup está vazio e, por isso, não pode ser restaurado."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia de rezervă este goală și, prin urmare, nu poate fi restaurată."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервная копия пуста, поэтому её невозможно восстановить."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Záloha je prázdna, a preto ju nemožno obnoviť."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varnostna kopija je prazna, zato je ni mogoče obnoviti."
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopja rezervë është bosh dhe, rrjedhimisht, nuk mund të rikthehet."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezervna kopija je prazna, pa se stoga ne može vratiti."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säkerhetskopian är tom och kan därför inte återställas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yedek boş; bu nedenle geri yükleme yapılamaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервна копія порожня, тому її неможливо відновити."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bản sao lưu trống nên không thể khôi phục được."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份为空，因此无法进行还原。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備份為空，因此無法進行還原。"
+          }
+        }
+      }
+    },
     "restore_view_enter_words" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12265,25 +12695,25 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يجب أن يكون ملف النسخ الاحتياطي بصيغة \"twmbckup\"."
+            "value" : "يجب أن يكون ملف النسخ الاحتياطي بصيغة \"twmbckp\"."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файлът на архива трябва да бъде във формат \\\"skrdbckp\\\"."
+            "value" : "Файлът на архива трябва да бъде във формат \"twmbckp\"."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soubor zálohy musí být ve formátu \\\"skrdbckp\\\"."
+            "value" : "Soubor zálohy musí být ve formátu \"twmbckp\"."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Backupfilen skal være i formatet \"twmbckup\"."
+            "value" : "Backupfilen skal være i formatet \"twmbckp\"."
           }
         },
         "de" : {
@@ -12295,157 +12725,157 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το αρχείο αντιγράφου ασφαλείας πρέπει να είναι σε μορφή \\\"skrdbckp\\\"."
+            "value" : "Το αρχείο αντιγράφου ασφαλείας πρέπει να είναι σε μορφή \"twmbckp\"."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The backup file must be in \"twmbckup\" format."
+            "value" : "The backup file must be in \"twmbckp\" format."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El archivo de copia de seguridad debe tener el formato \"twmbckup\"."
+            "value" : "El archivo de copia de seguridad debe tener el formato \"twmbckp\"."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فایل پشتیبان باید با فرمت \"twmbckup\" باشد."
+            "value" : "فایل پشتیبان باید با فرمت \"twmbckp\" باشد."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Varmuuskopiotiedoston on oltava muodossa \"twmbckup\"."
+            "value" : "Varmuuskopiotiedoston on oltava muodossa \"twmbckp\"."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le fichier de backup doit être au format twmbckup."
+            "value" : "Le fichier de backup doit être au format twmbckp."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "קובץ הגיבוי חייב להיות בפורמט \"twmbckup\"."
+            "value" : "קובץ הגיבוי חייב להיות בפורמט \"twmbckp\"."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "बैकअप फ़ाइल \"twmbckup\" फ़ॉर्मेट में होनी चाहिए।"
+            "value" : "बैकअप फ़ाइल \"twmbckp\" फ़ॉर्मेट में होनी चाहिए।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Datoteka sigurnosne kopije mora biti u formatu \\\"skrdbckp\\\"."
+            "value" : "Datoteka sigurnosne kopije mora biti u formatu \"twmbckp\"."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A biztonsági mentés fájlnak \\\"skrdbckp\\\" formátumúnak kell lennie."
+            "value" : "A biztonsági mentés fájlnak \"twmbckp\" formátumúnak kell lennie."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Berkas cadangan harus dalam format \"twmbckup\"."
+            "value" : "Berkas cadangan harus dalam format \"twmbckp\"."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il file di backup deve essere in formato \"twmbckup\"."
+            "value" : "Il file di backup deve essere in formato \"twmbckp\"."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "バックアップファイルは「twmbckup」形式である必要があります。"
+            "value" : "バックアップファイルは「twmbckp」形式である必要があります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "백업 파일은 \"twmbckup\" 형식이어야 합니다."
+            "value" : "백업 파일은 \"twmbckp\" 형식이어야 합니다."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sikkerhetskopien må være i formatet «twmbckup»."
+            "value" : "Sikkerhetskopien må være i formatet «twmbckp»."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het back-upbestand moet de indeling \"twmbckup\" hebben."
+            "value" : "Het back-upbestand moet de indeling \"twmbckp\" hebben."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plik kopii zapasowej musi mieć format „twmbckup”."
+            "value" : "Plik kopii zapasowej musi mieć format „twmbckp”."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O ficheiro de cópia de segurança deve estar no formato \"twmbckup\"."
+            "value" : "O ficheiro de cópia de segurança deve estar no formato \"twmbckp\"."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fișierul de backup trebuie să fie în formatul \\\"skrdbckp\\\"."
+            "value" : "Fișierul de backup trebuie să fie în formatul \"twmbckp\"."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл резервной копии должен быть в формате «twmbckup»."
+            "value" : "Файл резервной копии должен быть в формате «twmbckp»."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Súbor zálohy musí byť vo formáte \\\"skrdbckp\\\"."
+            "value" : "Súbor zálohy musí byť vo formáte \"twmbckp\"."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Datoteka varnostne kopije mora biti v formatu \\\"skrdbckp\\\"."
+            "value" : "Datoteka varnostne kopije mora biti v formatu \"twmbckp\"."
           }
         },
         "sq" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skedari i kopjes rezervë duhet të jetë në formatin \\\"skrdbckp\\\"."
+            "value" : "Skedari i kopjes rezervë duhet të jetë në formatin \"twmbckp\"."
           }
         },
         "sr-Latn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fajl bekapa mora biti u formatu \\\"skrdbckp\\\"."
+            "value" : "Fajl bekapa mora biti u formatu \"twmbckp\"."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Säkerhetskopieringsfilen måste vara i formatet \"twmbckup\"."
+            "value" : "Säkerhetskopieringsfilen måste vara i formatet \"twmbckp\"."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yedekleme dosyası \"twmbckup\" biçiminde olmalıdır."
+            "value" : "Yedekleme dosyası \"twmbckp\" biçiminde olmalıdır."
           }
         },
         "uk" : {
@@ -12457,19 +12887,19 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tệp sao lưu phải ở định dạng \"twmbckup\"."
+            "value" : "Tệp sao lưu phải ở định dạng \"twmbckp\"."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "备份文件必须为“twmbckup”格式。"
+            "value" : "备份文件必须为“twmbckp”格式。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "備份檔案必須為“twmbckup”格式。"
+            "value" : "備份檔案必須為“twmbckp”格式。"
           }
         }
       }
@@ -13287,7 +13717,7 @@
         "sq" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Për të rikthyer një kopje rezervë, do t\\'ju duhet të futni serinë prej 12 fjalësh që lejon dekriptimin e saj."
+            "value" : "Për të rikthyer një kopje rezervë, do t'ju duhet të futni serinë prej 12 fjalësh që lejon dekriptimin e saj."
           }
         },
         "sr-Latn" : {

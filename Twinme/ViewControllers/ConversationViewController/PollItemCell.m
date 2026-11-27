@@ -15,18 +15,18 @@
 
 #import "PollItemCell.h"
 
-#import "AnnotationCell.h"
-#import "AnnotationCountCell.h"
+#import <TwinmeCommon/AnnotationCell.h>
+#import <TwinmeCommon/AnnotationCountCell.h>
 
 #import "PollItem.h"
 #import "PollChoiceCell.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 #import "UIPollResult.h"
 
 #import <TwinmeCommon/Design.h>
-#import "DecoratedLabel.h"
+#import <TwinmeCommon/DecoratedLabel.h>
 #import "UIView+Toast.h"
-#import "EphemeralView.h"
+#import <TwinmeCommon/EphemeralView.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -37,8 +37,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 static NSString *POLL_CHOICE_CELL_IDENTIFIER = @"PollChoiceCellIdentifier";
 static NSString *ANNOTATION_CELL_IDENTIFIER = @"AnnotationCellIdentifier";
 static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentifier";
-
-static const CGFloat DESIGN_CHOICE_HEIGHT = 80;
 
 //
 // Interface: PollItemCell ()
@@ -87,6 +85,7 @@ static const CGFloat DESIGN_CHOICE_HEIGHT = 80;
 @property (nonatomic) CGFloat topRightRadius;
 @property (nonatomic) CGFloat bottomRightRadius;
 @property (nonatomic) CGFloat bottomLeftRadius;
+@property (nonatomic) CGFloat annotationCollectionViewHeightValue;
 @property (nonatomic) BOOL isDeleteAnimationStarted;
 
 @property (weak, nonatomic) UIFont *messageFont;
@@ -171,6 +170,8 @@ static const CGFloat DESIGN_CHOICE_HEIGHT = 80;
     
     self.annotationCollectionViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.annotationCollectionViewWidthConstraint.constant *= Design.WIDTH_RATIO;
+    
+    self.annotationCollectionViewHeightValue = self.annotationCollectionViewHeightConstraint.constant;
     
     UICollectionViewFlowLayout* viewFlowLayout = [[UICollectionViewFlowLayout alloc] init];
     [viewFlowLayout setScrollDirection:UICollectionViewScrollDirectionHorizontal];
@@ -261,10 +262,13 @@ static const CGFloat DESIGN_CHOICE_HEIGHT = 80;
     if (item.likeDescriptorAnnotations.count > 0 || item.forwarded || [item isEditedtem]) {
         self.annotationCollectionView.hidden = NO;
         self.annotationCollectionViewWidthConstraint.constant = [self annotationCollectionWidth];
-        [self.annotationCollectionView reloadData];
+        self.annotationCollectionViewHeightConstraint.constant = self.annotationCollectionViewHeightValue;
     } else {
         self.annotationCollectionView.hidden = YES;
+        self.annotationCollectionViewHeightConstraint.constant = 0;
     }
+    
+    [self.annotationCollectionView reloadData];
     
     self.contentDeleteView.hidden = YES;
     
@@ -559,7 +563,7 @@ static const CGFloat DESIGN_CHOICE_HEIGHT = 80;
         }
         
         return annotationCell;
-    } else {
+    } else if (indexPath.row < self.item.likeDescriptorAnnotations.count) {
         AnnotationWithCount *descriptorAnnotation = [self.item.likeDescriptorAnnotations objectAtIndex:indexPath.row];
         if (descriptorAnnotation.count == 1) {
             AnnotationCell *annotationCell = [collectionView dequeueReusableCellWithReuseIdentifier:ANNOTATION_CELL_IDENTIFIER forIndexPath:indexPath];
@@ -572,6 +576,8 @@ static const CGFloat DESIGN_CHOICE_HEIGHT = 80;
             [annotationCountCell bindWithAnnotation:descriptorAnnotation.annotation count:descriptorAnnotation.count descriptorId:self.item.descriptorId isPeerItem:NO];
             return annotationCountCell;
         }
+    } else {
+        return [collectionView dequeueReusableCellWithReuseIdentifier:ANNOTATION_CELL_IDENTIFIER forIndexPath:indexPath];
     }
 }
 

@@ -12,7 +12,7 @@
 
 #import <Utils/NSString+Utils.h>
 
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 #import <TwinmeCommon/Design.h>
 #import "PeerClearItem.h"

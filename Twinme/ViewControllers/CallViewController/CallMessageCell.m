@@ -11,7 +11,7 @@
 #import "CallMessageCell.h"
 
 #import <TwinmeCommon/Design.h>
-#import "DecoratedLabel.h"
+#import <TwinmeCommon/DecoratedLabel.h>
 
 #import <Utils/NSString+Utils.h>
 #import "UIView+Toast.h"

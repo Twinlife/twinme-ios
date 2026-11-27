@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -11,10 +11,13 @@
 #import "AddContactCell.h"
 
 #import <TwinmeCommon/Design.h>
+#import <TwinmeCommon/UIColor+Hex.h>
 
 //
 // Interface: AddContactCell ()
 //
+
+static CGFloat DESIGN_ROUNDED_VIEW_INSET = 16;
 
 @interface AddContactCell ()
 
@@ -29,8 +32,6 @@
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *nameLabelBottomConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *nameLabelHeightConstraint;
 @property (weak, nonatomic) IBOutlet UILabel *nameLabel;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *accessoryImageViewTrailingConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *accessoryImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *accessoryImageView;
@@ -50,14 +51,13 @@
     
     [super awakeFromNib];
     
-    self.backgroundColor = Design.WHITE_COLOR;
+    [self configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
     
     self.addRoundedViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.addRoundedViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
     
-    self.addRoundedView.backgroundColor = Design.MAIN_COLOR;
     self.addRoundedView.layer.cornerRadius = self.addRoundedViewHeightConstraint.constant * 0.5f;
     
     self.addImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
@@ -72,14 +72,30 @@
     self.nameLabelHeightConstraint.constant *= Design.HEIGHT_RATIO;
     
     self.nameLabel.font = Design.FONT_MEDIUM32;
-    self.nameLabel.textColor = Design.FONT_COLOR_DEFAULT;
-    
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
     
     self.accessoryImageViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
     self.accessoryImageViewHeightConstraint.constant = Design.ACCESSORY_HEIGHT;
-    self.accessoryImageView.tintColor = Design.ACCESSORY_COLOR;
+    
+    if (@available(iOS 26.0, *)) {
+        self.addRoundedView.backgroundColor = [UIColor clearColor];
+        UIVisualEffect *closeEffect = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
+        UIVisualEffectView *closeEffectView = [[UIVisualEffectView alloc] initWithEffect:closeEffect];
+        closeEffectView.backgroundColor = [UIColor colorWithHexString:Design.DEFAULT_COLOR alpha:1.0];
+        closeEffectView.frame = self.addRoundedView.bounds;
+        closeEffectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        closeEffectView.userInteractionEnabled = NO;
+        closeEffectView.layer.cornerRadius = self.addRoundedViewHeightConstraint.constant * 0.5;
+        closeEffectView.clipsToBounds = YES;
+        [self.addRoundedView insertSubview:closeEffectView atIndex:0];
+        self.nameLabel.textColor = [UIColor whiteColor];
+        self.accessoryImageView.tintColor = [UIColor whiteColor];
+    } else {
+        self.addRoundedView.backgroundColor = Design.MAIN_COLOR;
+        self.addRoundedView.layer.cornerRadius = self.addRoundedViewHeightConstraint.constant * 0.5f;
+        self.addRoundedView.clipsToBounds = YES;
+        self.nameLabel.textColor = Design.FONT_COLOR_DEFAULT;
+        self.accessoryImageView.tintColor = Design.ACCESSORY_COLOR;
+    }
 }
 
 - (void)prepareForReuse {
@@ -89,23 +105,42 @@
 
 - (void)bindWithTitle:(NSString *)title subTitle:(NSString *)subTitle icon:(UIImage *)icon {
     
+    UIColor *titleColor = Design.FONT_COLOR_DEFAULT;
+    UIColor *subTitleColor = Design.FONT_COLOR_GREY;
+    
+    if (@available(iOS 26.0, *)) {
+        titleColor = [UIColor whiteColor];
+        subTitleColor = [UIColor whiteColor];
+    }
+    
     NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] initWithString:@""];
-    [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:title attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_MEDIUM32, NSFontAttributeName, Design.FONT_COLOR_DEFAULT, NSForegroundColorAttributeName, nil]]];
+    [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:title attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_MEDIUM32, NSFontAttributeName, titleColor, NSForegroundColorAttributeName, nil]]];
     [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:@"\n"]];
-    [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:subTitle attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_MEDIUM28, NSFontAttributeName, Design.FONT_COLOR_GREY, NSForegroundColorAttributeName, nil]]];
+    [attributedString appendAttributedString:[[NSMutableAttributedString alloc] initWithString:subTitle attributes:[NSDictionary dictionaryWithObjectsAndKeys:Design.FONT_MEDIUM28, NSFontAttributeName, subTitleColor, NSForegroundColorAttributeName, nil]]];
     
     self.nameLabel.attributedText = attributedString;
     
     self.addImageView.image = [icon imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
     [self.addImageView setTintColor:[UIColor whiteColor]];
     
+    if (self.displayMode == AbstractTableViewCellContainerDisplayModeInset) {
+        CGFloat inset = DESIGN_ROUNDED_VIEW_INSET * Design.WIDTH_RATIO;
+        self.addRoundedViewLeadingConstraint.constant = inset;
+        self.nameLabelLeadingConstraint.constant = inset;
+        self.accessoryImageViewTrailingConstraint.constant = inset;
+    }
+    
     [self updateColor];
 }
 
 - (void)updateColor {
-    
-    self.backgroundColor = Design.WHITE_COLOR;
-    self.accessoryImageView.tintColor = Design.ACCESSORY_COLOR;
+        
+    if (@available(iOS 26.0, *)) {
+        self.accessoryImageView.tintColor = [UIColor whiteColor];
+    } else {
+        [self configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        self.accessoryImageView.tintColor = Design.ACCESSORY_COLOR;
+    }
 }
-@end
 
+@end

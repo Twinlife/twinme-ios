@@ -31,8 +31,8 @@
 #import <TwinmeCommon/ApplicationDelegate.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
-#import "AlertMessageView.h"
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/AlertMessageView.h>
+#import <TwinmeCommon/DefaultConfirmView.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -312,7 +312,7 @@ static const CGFloat DESIGN_CANCEL_HEIGHT = 140;
     
     AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
     alertMessageView.alertMessageViewDelegate = self;
-    [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"add_contact_view_scan_error_revoked_link", nil)];
+    [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"add_contact_view_scan_error_expired_link", nil)];
     [self.view addSubview:alertMessageView];
     [alertMessageView showAlertView];
 }
@@ -473,7 +473,7 @@ static const CGFloat DESIGN_CANCEL_HEIGHT = 140;
     
     self.actionView.hidden = YES;
     self.actionView.userInteractionEnabled = YES;
-    self.actionView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.actionView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.actionView.layer.maskedCorners = kCALayerMinXMinYCorner | kCALayerMaxXMinYCorner;
     self.actionView.layer.cornerRadius = 40 * Design.HEIGHT_RATIO;
     self.actionView.clipsToBounds = YES;
@@ -868,7 +868,7 @@ static const CGFloat DESIGN_CANCEL_HEIGHT = 140;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.actionView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.actionView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.messageLabel.textColor = Design.FONT_COLOR_GREY;
     self.nameLeftLabel.textColor = Design.FONT_COLOR_DEFAULT;
     self.nameRightLabel.textColor = Design.FONT_COLOR_DEFAULT;

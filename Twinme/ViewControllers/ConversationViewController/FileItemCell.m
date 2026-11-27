@@ -19,15 +19,15 @@
 
 #import "FileItemCell.h"
 
-#import "AnnotationCell.h"
-#import "AnnotationCountCell.h"
+#import <TwinmeCommon/AnnotationCell.h>
+#import <TwinmeCommon/AnnotationCountCell.h>
 
 #import "FileItem.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 #import <TwinmeCommon/AsyncImageLoader.h>
 #import <TwinmeCommon/AsyncVideoLoader.h>
-#import "DecoratedLabel.h"
+#import <TwinmeCommon/DecoratedLabel.h>
 #import <TwinmeCommon/Design.h>
 
 #import "UIView+Toast.h"
@@ -107,6 +107,7 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
 @property (nonatomic) CGFloat topRightRadius;
 @property (nonatomic) CGFloat bottomRightRadius;
 @property (nonatomic) CGFloat bottomLeftRadius;
+@property (nonatomic) CGFloat annotationCollectionViewHeightValue;
 @property (nonatomic) BOOL isDeleteAnimationStarted;
 
 
@@ -240,6 +241,8 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
     self.annotationCollectionViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.annotationCollectionViewWidthConstraint.constant *= Design.WIDTH_RATIO;
     
+    self.annotationCollectionViewHeightValue = self.annotationCollectionViewHeightConstraint.constant;
+    
     UICollectionViewFlowLayout* viewFlowLayout = [[UICollectionViewFlowLayout alloc] init];
     [viewFlowLayout setScrollDirection:UICollectionViewScrollDirectionHorizontal];
     [viewFlowLayout setMinimumInteritemSpacing:0];
@@ -318,11 +321,14 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
     if (item.likeDescriptorAnnotations.count > 0 || item.forwarded) {
         self.annotationCollectionView.hidden = NO;
         self.annotationCollectionViewWidthConstraint.constant = [self annotationCollectionWidth];
-        [self.annotationCollectionView reloadData];
+        self.annotationCollectionViewHeightConstraint.constant = self.annotationCollectionViewHeightValue;
     } else {
         self.annotationCollectionView.hidden = YES;
+        self.annotationCollectionViewHeightConstraint.constant = 0;
     }
     
+    [self.annotationCollectionView reloadData];
+
     self.contentDeleteView.hidden = YES;
     
     self.titleFileLabel.text = self.namedFileDescriptor.name;
@@ -336,7 +342,7 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
         self.typeFileImageView.image = [UIImage imageNamed:@"FileIconExcel"];
     } else if ([extension isEqualToString:@"ppt"] || [extension isEqualToString:@"pptx"]) {
         self.typeFileImageView.image = [UIImage imageNamed:@"FileIconPowerPoint"];
-    } else if ([extension isEqualToString:@"mp3"] || [extension isEqualToString:@"wav"] || [extension isEqualToString:@"ogg"] || [extension isEqualToString:@"wav"] || [extension isEqualToString:@"aac"]) {
+    } else if ([extension isEqualToString:@"mp3"] || [extension isEqualToString:@"wav"] || [extension isEqualToString:@"ogg"] || [extension isEqualToString:@"m4a"] || [extension isEqualToString:@"aac"]) {
         self.typeFileImageView.image = [UIImage imageNamed:@"MusicPlaceholder"];
     } else {
         self.typeFileImageView.image = [UIImage imageNamed:@"ToolbarFileGrey"];
@@ -651,7 +657,7 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
         AnnotationCell *annotationCell = [collectionView dequeueReusableCellWithReuseIdentifier:ANNOTATION_CELL_IDENTIFIER forIndexPath:indexPath];
         [annotationCell bindWithForwardedAnnotation:NO];
         return annotationCell;
-    } else {
+    } else if (indexPath.row < self.item.likeDescriptorAnnotations.count) {
         AnnotationWithCount *descriptorAnnotation = [self.item.likeDescriptorAnnotations objectAtIndex:indexPath.row];
 
         if (descriptorAnnotation.count == 1) {
@@ -665,6 +671,8 @@ static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentif
             [annotationCountCell bindWithAnnotation:descriptorAnnotation.annotation count:descriptorAnnotation.count descriptorId:self.item.descriptorId isPeerItem:NO];
             return annotationCountCell;
         }
+    } else {
+        return [collectionView dequeueReusableCellWithReuseIdentifier:ANNOTATION_CELL_IDENTIFIER forIndexPath:indexPath];
     }
 }
 

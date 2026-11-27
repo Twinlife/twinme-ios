@@ -29,7 +29,7 @@
 #import "LastCallsViewController.h"
 #import "ExportViewController.h"
 #import "TypeCleanupViewController.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 #import "ConversationFilesViewController.h"
 #import "ConversationNotificationsViewController.h"
 #import "SettingsGroupViewController.h"
@@ -41,7 +41,7 @@
 #import <TwinmeCommon/TwinmeNavigationController.h>
 
 #import "ShowMemberCell.h"
-#import "UIContact.h"
+#import <TwinmeCommon/UIContact.h>
 
 #import "InsideBorderView.h"
 #import "SlideContactView.h"
@@ -49,7 +49,7 @@
 #import "DeviceAuthorization.h"
 #import "UIView+Toast.h"
 #import "UIPremiumFeature.h"
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertMessageView.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -630,7 +630,7 @@ static int MAX_GROUP_MEMBER = 5;
     
     [self.membersView setBorder:Design.SEPARATOR_COLOR_GREY borderWidth:Design.SEPARATOR_HEIGHT width:screenWidth  height:self.membersViewHeightConstraint.constant left:false right:false top:true bottom:true];
     self.membersView.userInteractionEnabled = true;
-    self.membersView.backgroundColor = Design.WHITE_COLOR;
+    self.membersView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     
     UITapGestureRecognizer *membersViewGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleMembersTapGesture:)];
     [self.membersView addGestureRecognizer:membersViewGestureRecognizer];
@@ -665,7 +665,7 @@ static int MAX_GROUP_MEMBER = 5;
     [self.membersCollectionView setUserInteractionEnabled:NO];
     [self.membersCollectionView setCollectionViewLayout:viewFlowLayout];
     self.membersCollectionView.dataSource = self;
-    self.membersCollectionView.backgroundColor = Design.WHITE_COLOR;
+    self.membersCollectionView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     [self.membersCollectionView registerNib:[UINib nibWithNibName:@"ShowMemberCell" bundle:nil] forCellWithReuseIdentifier:MEMBER_CELL_IDENTIFIER];
     
     self.configurationTitleLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
@@ -926,17 +926,21 @@ static int MAX_GROUP_MEMBER = 5;
 - (void)handleVideoTapGesture:(UITapGestureRecognizer *)sender {
     DDLogVerbose(@"%@ handleVideoTapGesture: %@", LOG_TAG, sender);
     
-    if (self.group && sender.state == UIGestureRecognizerStateEnded && !self.twinmeApplication.inCall) {
-        [self showPremiumFeatureAlertView];
+    if (!self.group || sender.state != UIGestureRecognizerStateEnded || self.twinmeApplication.inCall) {
+        return;
     }
+    
+    [self showPremiumFeatureAlertView];
 }
 
 - (void)handleAudioTapGesture:(UITapGestureRecognizer *)sender {
     DDLogVerbose(@"%@ handleAudioTapGesture: %@", LOG_TAG, sender);
     
-    if (self.group && sender.state == UIGestureRecognizerStateEnded && !self.twinmeApplication.inCall) {
-        [self showPremiumFeatureAlertView];
+    if (!self.group || sender.state != UIGestureRecognizerStateEnded || self.twinmeApplication.inCall) {
+        return;
     }
+    
+    [self showPremiumFeatureAlertView];
 }
 
 - (void)showPremiumFeatureAlertView {
@@ -967,7 +971,7 @@ static int MAX_GROUP_MEMBER = 5;
             AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
             alertMessageView.alertMessageViewDelegate = self;
             [alertMessageView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:TwinmeLocalizedString(@"group_member_view_admin_not_authorize", nil)];
-            [self.tabBarController.view addSubview:alertMessageView];
+            [self.navigationController.view addSubview:alertMessageView];
             [alertMessageView showAlertView];
         } else {
             AddGroupMemberViewController *addGroupMemberViewController = [self.storyboard instantiateViewControllerWithIdentifier:@"AddGroupMemberViewController"];
@@ -1217,7 +1221,7 @@ static int MAX_GROUP_MEMBER = 5;
     AlertMessageView *alertMessageView = [[AlertMessageView alloc] init];
     alertMessageView.alertMessageViewDelegate = self;
     [alertMessageView initWithTitle:TwinmeLocalizedString(@"show_call_view_schedule_call", nil) message:message];
-    [self.tabBarController.view addSubview:alertMessageView];
+    [self.navigationController.view addSubview:alertMessageView];
     [alertMessageView showAlertView];
 }
 

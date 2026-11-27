@@ -644,7 +644,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     self.saveLabel.text = TwinmeLocalizedString(@"application_save", nil);
     
     self.removeViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
-    self.removeView.backgroundColor = Design.BACKGROUND_COLOR_WHITE_OPACITY11;
+    self.removeView.backgroundColor = [UIColor clearColor];
     UITapGestureRecognizer *removeViewGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleRemoveTapGesture:)];
     [self.removeView addGestureRecognizer:removeViewGestureRecognizer];
     
@@ -657,7 +657,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     self.overlayView.backgroundColor = Design.OVERLAY_COLOR;
     self.overlayView.hidden = YES;
     self.overlayView.userInteractionEnabled = YES;
-    [self.tabBarController.view addSubview:self.overlayView];
+    [self.navigationController.view addSubview:self.overlayView];
     
     UITapGestureRecognizer *tapOverlayGesture = [[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(handleOverlayTapGesture:)];
     [self.overlayView addGestureRecognizer:tapOverlayGesture];
@@ -665,7 +665,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     self.menuPhotoView = [[MenuPhotoView alloc] init];
     self.menuPhotoView.hidden = YES;
     self.menuPhotoView.menuPhotoViewDelegate = self;
-    [self.tabBarController.view addSubview:self.menuPhotoView];
+    [self.navigationController.view addSubview:self.menuPhotoView];
     
     [self updateRoom];
 }

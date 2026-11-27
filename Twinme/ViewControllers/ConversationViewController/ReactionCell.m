@@ -10,7 +10,7 @@
 
 #import "ReactionCell.h"
 
-#import "UIReaction.h"
+#import <TwinmeCommon/UIReaction.h>
 #import <TwinmeCommon/Design.h>
 
 #if 0
@@ -27,6 +27,8 @@ static const int ddLogLevel = DDLogLevelWarning;
 
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *reactionViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIImageView *reactionView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *selectedViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet UIView *selectedView;
 
 @end
 
@@ -45,12 +47,19 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.backgroundColor = [UIColor clearColor];
     self.contentView.backgroundColor = [UIColor clearColor];
     self.reactionViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    
+    self.selectedViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.selectedView.hidden = YES;
+    self.selectedView.clipsToBounds = YES;
+    self.selectedView.layer.cornerRadius = self.selectedViewHeightConstraint.constant * 0.5f;
+    self.selectedView.backgroundColor = Design.GREY_BACKGROUND_COLOR;
 }
 
-- (void)bindWithReaction:(UIReaction *)uiReaction {
+- (void)bindWithReaction:(UIReaction *)uiReaction selected:(BOOL)selected {
     DDLogVerbose(@"%@ bindWithReaction: %@", LOG_TAG, uiReaction);
         
     self.reactionView.image = uiReaction.reactionImage;
+    self.selectedView.hidden = !selected;
     
     [self updateColor];
 }
@@ -58,6 +67,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 - (void)updateColor {
     
     self.backgroundColor = [UIColor clearColor];
+    self.selectedView.backgroundColor = Design.GREY_BACKGROUND_COLOR;
 }
 
 @end

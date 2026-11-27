@@ -10,7 +10,7 @@
 
 #import <Utils/NSString+Utils.h>
 
-#import "Item.h"
+#import <TwinmeCommon/Item.h>
 
 //
 // Interface: UIFileSection ()

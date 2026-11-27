@@ -16,42 +16,58 @@
                 <rect key="frame" x="0.0" y="0.0" width="750" height="120"/>
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
-                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text=".label" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="jth-8D-1iN">
-                        <rect key="frame" x="82" y="0.0" width="645" height="120"/>
-                        <fontDescription key="fontDescription" type="system" pointSize="44"/>
-                        <nil key="textColor"/>
-                        <nil key="highlightedColor"/>
-                    </label>
-                    <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="AllowedCopyIcon" translatesAutoresizingMaskIntoConstraints="NO" id="xIx-jW-aiZ">
-                        <rect key="frame" x="26" y="42" width="30" height="36"/>
-                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
-                        <constraints>
-                            <constraint firstAttribute="height" constant="36" id="J7a-IF-kMd"/>
-                            <constraint firstAttribute="width" secondItem="xIx-jW-aiZ" secondAttribute="height" multiplier="5:6" id="TOe-pB-HWM"/>
-                        </constraints>
-                    </imageView>
-                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="GS6-hT-cUH">
-                        <rect key="frame" x="0.0" y="119" width="750" height="1"/>
-                        <color key="backgroundColor" red="0.95294117649999999" green="0.95686274510000002" blue="0.97254901959999995" alpha="1" colorSpace="calibratedRGB"/>
-                        <constraints>
-                            <constraint firstAttribute="height" constant="1" id="dIH-IQ-wcb"/>
-                        </constraints>
+                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CXV-000-001">
+                        <rect key="frame" x="0.0" y="0.0" width="750" height="120"/>
+                        <subviews>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text=".label" textAlignment="natural" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="jth-8D-1iN">
+                                <rect key="frame" x="82" y="0.0" width="645" height="120"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="44"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="AllowedCopyIcon" translatesAutoresizingMaskIntoConstraints="NO" id="xIx-jW-aiZ">
+                                <rect key="frame" x="26" y="42" width="30" height="36"/>
+                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="calibratedWhite"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="36" id="J7a-IF-kMd"/>
+                                    <constraint firstAttribute="width" secondItem="xIx-jW-aiZ" secondAttribute="height" multiplier="5:6" id="TOe-pB-HWM"/>
+                                </constraints>
+                            </imageView>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="GS6-hT-cUH">
+                                <rect key="frame" x="0.0" y="119" width="750" height="1"/>
+                                <color key="backgroundColor" red="0.95294117649999999" green="0.95686274510000002" blue="0.97254901959999995" alpha="1" colorSpace="calibratedRGB"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="1" id="dIH-IQ-wcb"/>
+                                </constraints>
+                            </view>
+                    </subviews>
+                    <constraints>
+                        <constraint firstItem="GS6-hT-cUH" firstAttribute="leading" secondItem="CXV-000-001" secondAttribute="leading" id="8yW-wc-b4w"/>
+                        <constraint firstAttribute="trailing" secondItem="GS6-hT-cUH" secondAttribute="trailing" id="DZm-9w-iz0"/>
+                        <constraint firstItem="jth-8D-1iN" firstAttribute="height" secondItem="CXV-000-001" secondAttribute="height" id="XUc-BB-kvG"/>
+                        <constraint firstItem="GS6-hT-cUH" firstAttribute="centerX" secondItem="CXV-000-001" secondAttribute="centerX" id="XdE-Nh-cjp"/>
+                        <constraint firstAttribute="trailing" secondItem="jth-8D-1iN" secondAttribute="trailing" constant="23" id="o8q-6i-MPK"/>
+                        <constraint firstItem="jth-8D-1iN" firstAttribute="centerY" secondItem="CXV-000-001" secondAttribute="centerY" id="pJL-Si-Pzg"/>
+                        <constraint firstItem="jth-8D-1iN" firstAttribute="leading" secondItem="xIx-jW-aiZ" secondAttribute="trailing" constant="26" id="q7e-ea-Mnv"/>
+                        <constraint firstItem="xIx-jW-aiZ" firstAttribute="leading" secondItem="CXV-000-001" secondAttribute="leading" constant="26" id="qXy-zA-6ph"/>
+                        <constraint firstItem="xIx-jW-aiZ" firstAttribute="centerY" secondItem="CXV-000-001" secondAttribute="centerY" id="srH-jC-V57"/>
+                        <constraint firstAttribute="bottom" secondItem="GS6-hT-cUH" secondAttribute="bottom" id="tPM-rx-Hjr"/>
+                    </constraints>
                     </view>
                 </subviews>
                 <constraints>
-                    <constraint firstItem="GS6-hT-cUH" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" id="8yW-wc-b4w"/>
-                    <constraint firstAttribute="trailing" secondItem="GS6-hT-cUH" secondAttribute="trailing" id="DZm-9w-iz0"/>
-                    <constraint firstItem="jth-8D-1iN" firstAttribute="height" secondItem="H2p-sc-9uM" secondAttribute="height" id="XUc-BB-kvG"/>
-                    <constraint firstItem="GS6-hT-cUH" firstAttribute="centerX" secondItem="H2p-sc-9uM" secondAttribute="centerX" id="XdE-Nh-cjp"/>
-                    <constraint firstAttribute="trailing" secondItem="jth-8D-1iN" secondAttribute="trailing" constant="23" id="o8q-6i-MPK"/>
-                    <constraint firstItem="jth-8D-1iN" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="pJL-Si-Pzg"/>
-                    <constraint firstItem="jth-8D-1iN" firstAttribute="leading" secondItem="xIx-jW-aiZ" secondAttribute="trailing" constant="26" id="q7e-ea-Mnv"/>
-                    <constraint firstItem="xIx-jW-aiZ" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="26" id="qXy-zA-6ph"/>
-                    <constraint firstItem="xIx-jW-aiZ" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="srH-jC-V57"/>
-                    <constraint firstAttribute="bottom" secondItem="GS6-hT-cUH" secondAttribute="bottom" id="tPM-rx-Hjr"/>
+                    <constraint firstItem="CXV-000-001" firstAttribute="top" secondItem="H2p-sc-9uM" secondAttribute="top" id="CXV-000-002"/>
+                    <constraint firstItem="CXV-000-001" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" id="CXV-000-003"/>
+                    <constraint firstAttribute="bottom" secondItem="CXV-000-001" secondAttribute="bottom" id="CXV-000-004"/>
+                    <constraint firstAttribute="trailing" secondItem="CXV-000-001" secondAttribute="trailing" id="CXV-000-005"/>
                 </constraints>
             </tableViewCellContentView>
             <connections>
+                <outlet property="containerView" destination="CXV-000-001" id="CXV-000-006"/>
+                <outlet property="containerTopConstraint" destination="CXV-000-002" id="CXV-000-007"/>
+                <outlet property="containerLeadingConstraint" destination="CXV-000-003" id="CXV-000-008"/>
+                <outlet property="containerBottomConstraint" destination="CXV-000-004" id="CXV-000-009"/>
+                <outlet property="containerTrailingConstraint" destination="CXV-000-005" id="CXV-000-010"/>
                 <outlet property="allowCopyImageView" destination="xIx-jW-aiZ" id="gZG-o6-yjY"/>
                 <outlet property="allowCopyImageViewHeightConstraint" destination="J7a-IF-kMd" id="AbJ-TD-sEP"/>
                 <outlet property="allowCopyImageViewLeadingConstraint" destination="qXy-zA-6ph" id="EKX-hg-MlK"/>

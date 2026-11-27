@@ -21,7 +21,7 @@
 
 #import "NotificationCell.h"
 #import "UINotification.h"
-#import "UIReaction.h"
+#import <TwinmeCommon/UIReaction.h>
 
 #import <TwinmeCommon/Design.h>
 #import "NotificationViewController.h"

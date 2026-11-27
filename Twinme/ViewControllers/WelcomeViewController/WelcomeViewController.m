@@ -24,7 +24,7 @@
 #import <TwinmeCommon/MainViewController.h>
 #import <TwinmeCommon/TwinmeNavigationController.h>
 
-#import "TTTAttributedLabel.h"
+#import <TwinmeCommon/TTTAttributedLabel.h>
 #import "WebViewController.h"
 #import "AccountMigrationScannerViewController.h"
 

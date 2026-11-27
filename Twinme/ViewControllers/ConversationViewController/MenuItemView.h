@@ -11,13 +11,14 @@
 //
 
 #import "RoundedShadowView.h"
-#import "Item.h"
+#import <TwinmeCommon/Item.h>
 
 typedef enum {
     MenuTypeText,
     MenuTypeImage,
     MenuTypeAudio,
     MenuTypeVideo,
+    MenuTypeMedias,
     MenuTypeFile,
     MenuTypePoll,
     MenuTypeInvitation,
@@ -37,7 +38,7 @@ typedef enum {
     ActionTypeSelectMore
 } ActionType;
 
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 
 @interface MenuItemView : UIView
 

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019-2022 twinlife SA.
+ *  Copyright (c) 2019-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -35,8 +35,6 @@ static const int ddLogLevel = DDLogLevelWarning;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *dateInfoLabelWidthConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *dateInfoTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UILabel *dateInfoLabel;
-@property (weak, nonatomic) IBOutlet NSLayoutConstraint *separatorViewHeightConstraint;
-@property (weak, nonatomic) IBOutlet UIView *separatorView;
 
 @end
 
@@ -54,7 +52,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     
     self.iconViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.iconViewLeadingConstraint.constant *= Design.HEIGHT_RATIO;
@@ -72,9 +69,6 @@ static const int ddLogLevel = DDLogLevelWarning;
     if ([[UIApplication sharedApplication] userInterfaceLayoutDirection] == UIUserInterfaceLayoutDirectionRightToLeft) {
         self.dateInfoLabel.textAlignment = NSTextAlignmentLeft;
     }
-    
-    self.separatorViewHeightConstraint.constant = Design.SEPARATOR_HEIGHT;
-    self.separatorView.backgroundColor = Design.SEPARATOR_COLOR_GREY;
 }
 
 - (void)prepareForReuse {
@@ -82,8 +76,8 @@ static const int ddLogLevel = DDLogLevelWarning;
     [super prepareForReuse];
 }
 
-- (void)bindWithItem:(Item *)item infoItemType:(InfoItemType)infoItemType conversationViewController:(ConversationViewController *)conversationViewController {
-    DDLogVerbose(@"%@ bindWithItem: %@ infoItemType: %d conversationViewController: %@", LOG_TAG, item, infoItemType, conversationViewController);
+- (void)bindWithItem:(Item *)item infoItemType:(InfoItemType)infoItemType {
+    DDLogVerbose(@"%@ bindWithItem: %@ infoItemType: %d", LOG_TAG, item, infoItemType);
    
     self.dateInfoLabel.text = @"";
     

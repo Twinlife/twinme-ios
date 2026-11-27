@@ -6,7 +6,7 @@
  *   Fabrice Trescartes (Fabrice.Trescartes@twin.life)
  */
 
-#import "Item.h"
+#import <TwinmeCommon/Item.h>
 
 @class TLClearDescriptor;
 

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019-2024 twinlife SA.
+ *  Copyright (c) 2019-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -19,7 +19,7 @@
 #import "InfoItemViewController.h"
 #import "MessageSettingsViewController.h"
 
-#import "Item.h"
+#import <TwinmeCommon/Item.h>
 #import "TimeItem.h"
 #import "MessageItem.h"
 #import "PeerMessageItem.h"
@@ -86,15 +86,15 @@
 #import "PeerShareContactItemCell.h"
 #import "AnnotationInfoCell.h"
 #import "SettingsItemCell.h"
+#import "SubSectionCell.h"
 
 #import "SwitchView.h"
 #import "UIAnnotation.h"
-#import "UIReaction.h"
+#import <TwinmeCommon/UIReaction.h>
 
 #import <TwinmeCommon/AsyncManager.h>
 #import <TwinmeCommon/Design.h>
 #import <TwinmeCommon/InfoItemService.h>
-#import <TwinmeCommon/SettingsSectionHeaderCell.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -133,8 +133,8 @@ static NSString *PEER_INVITATION_CONTACT_ITEM_CELL_IDENTIFIER = @"PeerInvitation
 static NSString *CLEAR_ITEM_CELL_IDENTIFIER = @"ClearItemCellIdentifier";
 static NSString *PEER_CLEAR_ITEM_CELL_IDENTIFIER = @"PeerClearItemCellIdentifier";
 static NSString *ANNOTATION_INFO_CELL_IDENTIFIER = @"AnnotationInfoCellIdentifier";
-static NSString *HEADER_SETTINGS_CELL_IDENTIFIER = @"HeaderSettingsCellIdentifier";
 static NSString *SETTINGS_CELL_IDENTIFIER = @"SettingsCellIdentifier";
+static NSString *SUBSECTION_CELL_IDENTIFIER = @"SubSectionCellIdentifier";
 
 static CGFloat DESIGN_LEADING_DEFAULT_VALUE = 26.f;
 
@@ -609,14 +609,20 @@ static CGFloat DESIGN_LEADING_DEFAULT_VALUE = 26.f;
         case ItemTypeInfoDate: {
             InfoDateItem *infoDateItem = (InfoDateItem *)item;
             InfoDateItemCell *infoDateItemCell = (InfoDateItemCell *)[self.infoTableView dequeueReusableCellWithIdentifier:INFO_DATE_ITEM_CELL_IDENTIFIER forIndexPath:indexPath];
-            [infoDateItemCell bindWithItem:self.item infoDateItem:infoDateItem conversationViewController:self.conversationViewController];
+            [infoDateItemCell bindWithItem:self.item infoDateItem:infoDateItem];
+            [infoDateItemCell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [infoDateItemCell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            [self applyContainerPositionForCell:infoDateItemCell atRow:indexPath.row];
             return infoDateItemCell;
         }
             
         case ItemTypeInfoDeleted:
         case ItemTypeInfoEphemeral: {
             InfoIconItemCell *infoIconItemCell = (InfoIconItemCell *)[self.infoTableView dequeueReusableCellWithIdentifier:INFO_ICON_ITEM_CELL_IDENTIFIER forIndexPath:indexPath];
-            [infoIconItemCell bindWithItem:self.item infoItemType:item.type == ItemTypeInfoDeleted ? InfoItemTypeDeleted : InfoItemTypeEphemeral conversationViewController:self.conversationViewController];
+            [infoIconItemCell bindWithItem:self.item infoItemType:item.type == ItemTypeInfoDeleted ? InfoItemTypeDeleted : InfoItemTypeEphemeral];
+            [infoIconItemCell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [infoIconItemCell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            [self applyContainerPositionForCell:infoIconItemCell atRow:indexPath.row];
             return infoIconItemCell;
         }
             
@@ -631,10 +637,17 @@ static CGFloat DESIGN_LEADING_DEFAULT_VALUE = 26.f;
                 cell.settingsActionDelegate = self;
                 [cell bindWithTitle:TwinmeLocalizedString(@"conversation_view_send_menu_allow_copy", nil) subTitle:nil  icon:self.item.copyAllowed ? [UIImage imageNamed:@"SendOptionCopyAllowedIcon"]:[UIImage imageNamed:@"SendOptionCopyIcon"] stateSwitch:self.item.copyAllowed tagSwitch:0 hiddenSwitch:NO disableSwitch:NO backgroundColor:Design.WHITE_COLOR hiddenSeparator:NO];
                 [cell updateMargins:DESIGN_LEADING_DEFAULT_VALUE * Design.WIDTH_RATIO];
+                [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+                [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+                [self applyContainerPositionForCell:cell atRow:indexPath.row];
+                
                 return cell;
             } else {
                 CopyItemCell *copyItemCell = (CopyItemCell *)[self.infoTableView dequeueReusableCellWithIdentifier:COPY_ITEM_CELL_IDENTIFIER forIndexPath:indexPath];
                 [copyItemCell bindWithItem:self.item];
+                [copyItemCell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+                [copyItemCell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+                [self applyContainerPositionForCell:copyItemCell atRow:indexPath.row];
                 return copyItemCell;
             }
         }
@@ -643,6 +656,9 @@ static CGFloat DESIGN_LEADING_DEFAULT_VALUE = 26.f;
             
             InfoFileItemCell *infoFileItemCell = (InfoFileItemCell *)[self.infoTableView dequeueReusableCellWithIdentifier:INFO_FILE_ITEM_CELL_IDENTIFIER forIndexPath:indexPath];
             [infoFileItemCell bindWithItem:self.item originator:[self.conversationViewController getOriginator]];
+            [infoFileItemCell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [infoFileItemCell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            [self applyContainerPositionForCell:infoFileItemCell atRow:indexPath.row];
             return infoFileItemCell;
         }
             
@@ -662,22 +678,24 @@ static CGFloat DESIGN_LEADING_DEFAULT_VALUE = 26.f;
                 hideSeparator = YES;
             }
             
-            [annotationInfoCell bindWithAnnotation:infoAnnotationItem.annotation hideSeparator:hideSeparator backgroundColor:Design.WHITE_COLOR];
+            [annotationInfoCell bindWithAnnotation:infoAnnotationItem.annotation hideSeparator:hideSeparator backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [annotationInfoCell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [annotationInfoCell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+            [self applyContainerPositionForCell:annotationInfoCell atRow:indexPath.row];
             return annotationInfoCell;
         }
             
         case ItemTypeInfoSection: {
-            
-            SettingsSectionHeaderCell *settingsSectionHeaderCell = (SettingsSectionHeaderCell *)[tableView dequeueReusableCellWithIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
-            if (!settingsSectionHeaderCell) {
-                settingsSectionHeaderCell = [[SettingsSectionHeaderCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+            SubSectionCell *cell = [tableView dequeueReusableCellWithIdentifier:SUBSECTION_CELL_IDENTIFIER];
+            if (!cell) {
+                cell = [[SubSectionCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:SUBSECTION_CELL_IDENTIFIER];
             }
             
             InfoSectionItem *infoSectionItem = (InfoSectionItem *)item;
 
-            [settingsSectionHeaderCell bindWithTitle:infoSectionItem.title backgroundColor:Design.LIGHT_GREY_BACKGROUND_COLOR hideSeparator:YES uppercaseString:YES];
+            [cell bindWithTitle:infoSectionItem.title.uppercaseString hideSeparator:YES];
             
-            return settingsSectionHeaderCell;
+            return cell;
         }
             
         default:
@@ -688,6 +706,39 @@ static CGFloat DESIGN_LEADING_DEFAULT_VALUE = 26.f;
 }
 
 #pragma mark - Private methods
+
+- (BOOL)isRoundedCell:(Item *)item {
+    DDLogVerbose(@"%@ isRoundedCell: %@", LOG_TAG, item);
+
+    switch (item.type) {
+        case ItemTypeInfoDate:
+        case ItemTypeInfoCopy:
+        case ItemTypeInfoFile:
+        case ItemTypeInfoAnnotation:
+        case ItemTypeInfoEphemeral:
+        case ItemTypeInfoDeleted:
+            return YES;
+
+        default:
+            return NO;
+    }
+}
+
+- (void)applyContainerPositionForCell:(AbstractTableViewCell *)cell atRow:(NSInteger)row {
+    DDLogVerbose(@"%@ applyContainerPositionForCell: %@ atRow: %ld", LOG_TAG, cell, (long)row);
+
+    NSInteger firstRow = row;
+    while (firstRow > 0 && [self isRoundedCell:[self.items objectAtIndex:firstRow - 1]]) {
+        firstRow--;
+    }
+
+    NSInteger lastRow = row;
+    while (lastRow + 1 < self.items.count && [self isRoundedCell:[self.items objectAtIndex:lastRow + 1]]) {
+        lastRow++;
+    }
+
+    [cell applyContainerPositionForRow:row firstRow:firstRow lastRow:lastRow];
+}
 
 - (void)initViews {
     DDLogVerbose(@"%@ initViews", LOG_TAG);
@@ -733,7 +784,7 @@ static CGFloat DESIGN_LEADING_DEFAULT_VALUE = 26.f;
     [self.infoTableView registerNib:[UINib nibWithNibName:@"ClearItemCell" bundle:nil] forCellReuseIdentifier:CLEAR_ITEM_CELL_IDENTIFIER];
     [self.infoTableView registerNib:[UINib nibWithNibName:@"PeerClearItemCell" bundle:nil] forCellReuseIdentifier:PEER_CLEAR_ITEM_CELL_IDENTIFIER];
     [self.infoTableView registerNib:[UINib nibWithNibName:@"AnnotationInfoCell" bundle:nil] forCellReuseIdentifier:ANNOTATION_INFO_CELL_IDENTIFIER];
-    [self.infoTableView registerNib:[UINib nibWithNibName:@"SettingsSectionHeaderCell" bundle:nil] forCellReuseIdentifier:HEADER_SETTINGS_CELL_IDENTIFIER];
+    [self.infoTableView registerNib:[UINib nibWithNibName:@"SubSectionCell" bundle:nil] forCellReuseIdentifier:SUBSECTION_CELL_IDENTIFIER];
     [self.infoTableView registerNib:[UINib nibWithNibName:@"SettingsItemCell" bundle:nil] forCellReuseIdentifier:SETTINGS_CELL_IDENTIFIER];
 }
 

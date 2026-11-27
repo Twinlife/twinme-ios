@@ -17,7 +17,7 @@
 #import "SettingsValueItemCell.h"
 #import "SettingsItemCell.h"
 #import "UIConversation.h"
-#import "UIContact.h"
+#import <TwinmeCommon/UIContact.h>
 #import "SwitchView.h"
 
 #import <TwinmeCommon/Design.h>
@@ -188,7 +188,7 @@ typedef enum {
         }
        
         cell.forceDarkMode = self.forceDarkMode;
-        [cell bindWithTitle:title value:value icon:icon];
+        [cell bindWithTitle:title value:value icon:icon backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
         
         return cell;
     } else {
@@ -217,7 +217,7 @@ typedef enum {
             switchState = self.notificationReaction;
         }
                 
-        [cell bindWithTitle:title subTitle:nil  icon:icon stateSwitch:switchState tagSwitch:tag hiddenSwitch:NO disableSwitch:disableSwitch backgroundColor:Design.POPUP_BACKGROUND_COLOR hiddenSeparator:hideSeparator];
+        [cell bindWithTitle:title subTitle:nil  icon:icon stateSwitch:switchState tagSwitch:tag hiddenSwitch:NO disableSwitch:disableSwitch backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR hiddenSeparator:hideSeparator];
         
         return cell;
     }
@@ -261,7 +261,7 @@ typedef enum {
     self.tableViewHeightConstraint.constant = Design.SETTING_CELL_HEIGHT * (MenuConversationShorcutCount - 1) + (DESIGN_HEADER_HEIGHT * Design.HEIGHT_RATIO);
 
     self.tableView.scrollEnabled = NO;
-    self.tableView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.tableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     self.tableView.delegate = self;
     self.tableView.dataSource = self;
@@ -281,7 +281,7 @@ typedef enum {
     
     self.tableViewHeightConstraint.constant = Design.SETTING_CELL_HEIGHT * countSettingsCellHeight + (DESIGN_HEADER_HEIGHT * Design.HEIGHT_RATIO);
     [self.tableView reloadData];
-    self.tableView.backgroundColor = Design.POPUP_BACKGROUND_COLOR;
+    self.tableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
 }
 
 #pragma mark - Private methods

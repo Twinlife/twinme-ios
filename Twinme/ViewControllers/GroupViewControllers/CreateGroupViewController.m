@@ -26,7 +26,7 @@
 #import <TwinmeCommon/GroupService.h>
 
 #import "ShowMemberCell.h"
-#import "UIContact.h"
+#import <TwinmeCommon/UIContact.h>
 
 #import "ShowGroupViewController.h"
 #import <TwinmeCommon/TwinmeNavigationController.h>
@@ -35,7 +35,7 @@
 #import "InsideBorderView.h"
 #import "DeviceAuthorization.h"
 #import "SwitchView.h"
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertMessageView.h>
 #import "MenuPhotoView.h"
 
 #if 0
@@ -629,7 +629,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
         
     [self.membersView setBorder:Design.SEPARATOR_COLOR_GREY borderWidth:Design.SEPARATOR_HEIGHT width:self.membersViewWidthConstraint.constant  height:self.membersViewHeightConstraint.constant left:NO right:NO top:YES bottom:YES];
     self.membersView.userInteractionEnabled = YES;
-    self.membersView.backgroundColor = Design.WHITE_COLOR;
+    self.membersView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     
     UITapGestureRecognizer *membersViewGestureRecognizer = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleInvitationTapGesture:)];
     [self.membersView addGestureRecognizer:membersViewGestureRecognizer];
@@ -666,7 +666,7 @@ static UIColor *DESIGN_AVATAR_PLACEHOLDER_COLOR;
     [self.membersCollectionView setUserInteractionEnabled:NO];
     [self.membersCollectionView setCollectionViewLayout:viewFlowLayout];
     self.membersCollectionView.dataSource = self;
-    self.membersCollectionView.backgroundColor = Design.WHITE_COLOR;
+    self.membersCollectionView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
     [self.membersCollectionView registerNib:[UINib nibWithNibName:@"ShowMemberCell" bundle:nil] forCellWithReuseIdentifier:MEMBER_CELL_IDENTIFIER];
     self.membersCollectionView.hidden = YES;
     

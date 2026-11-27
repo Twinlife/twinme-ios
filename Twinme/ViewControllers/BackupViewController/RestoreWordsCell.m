@@ -92,7 +92,7 @@ static const CGFloat DESIGN_COMPLETION_HEIGHT = 80;
     self.currentWord = -1;
     
     self.selectionStyle = UITableViewCellSelectionStyleNone;
-    self.contentView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
+    self.contentView.backgroundColor = Design.WHITE_COLOR;
     
     self.messageLabelLeadingConstraint.constant *= Design.WIDTH_RATIO;
     self.messageLabelTrailingConstraint.constant *= Design.WIDTH_RATIO;
@@ -369,8 +369,8 @@ static const CGFloat DESIGN_COMPLETION_HEIGHT = 80;
 - (void)updateColor {
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
-    self.contentView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
-    self.wordsCollectionView.backgroundColor = Design.LIGHT_GREY_BACKGROUND_COLOR;
+    self.contentView.backgroundColor = Design.WHITE_COLOR;
+    self.wordsCollectionView.backgroundColor = Design.WHITE_COLOR;
     
     self.wordTextField.attributedPlaceholder = [[NSAttributedString alloc] initWithString:TwinmeLocalizedString(@"application_search_hint", nil) attributes:[NSDictionary dictionaryWithObject:Design.PLACEHOLDER_COLOR forKey:NSForegroundColorAttributeName]];
 }

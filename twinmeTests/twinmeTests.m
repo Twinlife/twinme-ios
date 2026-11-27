@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2021-2023 twinlife SA.
+ *  Copyright (c) 2021-2026 twinlife SA.
  *
  *  All Rights Reserved.
  *
@@ -21,7 +21,6 @@
 #import <Twinlife/TLConnectivityService.h>
 #import <Twinlife/TLConversationService.h>
 #import <Twinlife/TLNotificationService.h>
-#import <Twinlife/TLPeerConnectionService.h>
 #import <Twinlife/TLRepositoryService.h>
 #import <Twinlife/TLTwincodeFactoryService.h>
 #import <Twinlife/TLTwincodeInboundService.h>
@@ -29,7 +28,6 @@
 #import <Twinlife/TLImageService.h>
 #import <Twinlife/TLTwinlifeContext.h>
 #import <Twinlife/TLJobService.h>
-#import <Twinlife/TLPeerConnectionService.h>
 #import <Twinlife/TLApplication.h>
 #import <Twinlife/TLAssertion.h>
 

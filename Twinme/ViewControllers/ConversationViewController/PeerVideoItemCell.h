@@ -6,7 +6,7 @@
  *   Fabrice Trescartes (fabrice.trescartes@twin.life)
  */
 
-#import "ItemCell.h"
+#import <TwinmeCommon/ItemCell.h>
 
 //
 // Interface: PeerVideoItemCell

@@ -18,6 +18,6 @@
 
 @property (nonnull) TLContactShareDescriptor *contactShareDescriptor;
 
-- (void)setup:(NSString *)leftName rightName:(NSString *)rightName contactName:(NSString *)contactName leftAvatar:(UIImage *)leftAvatar rightAvatar:(UIImage *)rightAvatar;
+- (void)setup:(nonnull NSString *)leftName rightName:(nonnull NSString *)rightName contactName:(nonnull NSString *)contactName leftAvatar:(nonnull UIImage *)leftAvatar rightAvatar:(nonnull UIImage *)rightAvatar;
 
 @end

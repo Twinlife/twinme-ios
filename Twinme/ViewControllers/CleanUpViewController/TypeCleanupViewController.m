@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -106,7 +106,10 @@ static NSString *TWINME_SETTINGS_CELL_IDENTIFIER = @"TwinmeSettingsCellIdentifie
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
     DDLogVerbose(@"%@ numberOfSectionsInTableView: %@", LOG_TAG, tableView);
     
-    return 1;
+    if ([self showResetConversation]) {
+        return 2;
+    }
+    return 3;
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath  {
@@ -122,22 +125,19 @@ static NSString *TWINME_SETTINGS_CELL_IDENTIFIER = @"TwinmeSettingsCellIdentifie
 - (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ heightForHeaderInSection: %ld", LOG_TAG, tableView, (long)section);
     
-    return CGFLOAT_MIN;
+    return section == 0 ? Design.EMPTY_HEADER_LARGE_HEIGHT : CGFLOAT_MIN;
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForFooterInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ heightForFooterInSection: %ld", LOG_TAG, tableView, (long)section);
     
-    return CGFLOAT_MIN;
+    return Design.FOOTER_HEIGHT;
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
     DDLogVerbose(@"%@ tableView: %@ numberOfRowsInSection: %ld", LOG_TAG, tableView, (long)section);
     
-    if ([self showResetConversation]) {
-        return 4;
-    }
-    return 6;
+    return 2;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
@@ -170,17 +170,20 @@ static NSString *TWINME_SETTINGS_CELL_IDENTIFIER = @"TwinmeSettingsCellIdentifie
         NSString *title = @"";
         UIColor *color = Design.FONT_COLOR_DEFAULT;
         BOOL hiddenAccessory = NO;
-        if (indexPath.row == 0) {
+        if (indexPath.section == 0) {
             title = TwinmeLocalizedString(@"cleanup_view_local_cleanup", nil);
-        } else if (indexPath.row == 2) {
+        } else if (indexPath.section == 1) {
             title = TwinmeLocalizedString(@"cleanup_view_both_clean", nil);
-        }  else if (indexPath.row == 4) {
+        }  else {
             title = TwinmeLocalizedString(@"main_view_reset_conversation_title", nil);
             color = Design.DELETE_COLOR_RED;
             hiddenAccessory = YES;
         }
         
         [cell bindWithTitle:title hiddenAccessory:hiddenAccessory disableSetting:NO color:color];
+        [cell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
+        [cell applyContainerPosition:AbstractTableViewCellContainerPositionSingle];
         
         return cell;
     }
@@ -199,15 +202,15 @@ static NSString *TWINME_SETTINGS_CELL_IDENTIFIER = @"TwinmeSettingsCellIdentifie
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     DDLogVerbose(@"%@ tableView: %@ didSelectRowAtIndexPath: %@", LOG_TAG, tableView, indexPath);
     
-    if (self.resetConversationConfirmView) {
+    if (self.resetConversationConfirmView || [self isInformationPath:indexPath]) {
         return;
     }
     
-    if (![self isInformationPath:indexPath] && indexPath.row != 4) {
+    if (indexPath.section != 2) {
         
         CleanUpViewController *cleanupViewController = (CleanUpViewController *)[[UIStoryboard storyboardWithName:@"iPhone" bundle:nil] instantiateViewControllerWithIdentifier:@"CleanUpViewController"];
         
-        if (indexPath.row == 0) {
+        if (indexPath.section == 0) {
             cleanupViewController.cleanUpType = CleanUpTypeLocal;
         } else {
             cleanupViewController.cleanUpType = CleanUpTypeBoth;
@@ -224,7 +227,7 @@ static NSString *TWINME_SETTINGS_CELL_IDENTIFIER = @"TwinmeSettingsCellIdentifie
         }
         
         [self.navigationController pushViewController:cleanupViewController animated:YES];
-    } else if (indexPath.row == 4) {
+    } else {
         if (self.group) {
             [self.resetConversationService getImageWithGroup:self.group withBlock:^(UIImage *image) {
                 [self openResetConversationConfirmView:image];
@@ -308,14 +311,14 @@ static NSString *TWINME_SETTINGS_CELL_IDENTIFIER = @"TwinmeSettingsCellIdentifie
     self.resetConversationConfirmView = [[ResetConversationConfirmView alloc] init];
     self.resetConversationConfirmView.bottomSheetViewDelegate = self;
     [self.resetConversationConfirmView initWithTitle:TwinmeLocalizedString(@"deleted_account_view_warning", nil) message:alertMessage avatar:avatar icon:[UIImage imageNamed:@"ActionBarDelete"]];
-    [self.tabBarController.view addSubview:self.resetConversationConfirmView];
+    [self.navigationController.view addSubview:self.resetConversationConfirmView];
     [self.resetConversationConfirmView showConfirmView];
 }
 
 - (BOOL)isInformationPath:(NSIndexPath *)indexPath {
     DDLogVerbose(@"%@ isInformationPath: %@", LOG_TAG, indexPath);
     
-    if (indexPath.row == 1 || indexPath.row == 3 || indexPath.row == 5) {
+    if (indexPath.row == 1) {
         return YES;
     }
     

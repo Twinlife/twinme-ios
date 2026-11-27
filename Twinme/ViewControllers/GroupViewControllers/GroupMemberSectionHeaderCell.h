@@ -12,6 +12,6 @@
 
 @interface GroupMemberSectionHeaderCell : UITableViewCell
 
-@property (nonatomic) IBOutlet UILabel *titleLabel;
+- (void)bindWithTitle:(NSString *)title;
 
 @end

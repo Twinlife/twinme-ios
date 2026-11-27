@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -18,8 +18,11 @@
 
 #import <TwinmeCommon/AbstractTwinmeViewController.h>
 
+@class TLDescriptorId;
+
 @interface FullScreenMediaViewController : AbstractTwinmeViewController
 
-- (void)initWithItems:(NSMutableArray *)items atIndex:(int)index conversationId:(NSUUID *)conversationId originator:(id<TLOriginator>)originator;
+- (void)initWithItems:(NSMutableArray *)items descriptorId:(TLDescriptorId *)descriptorId
+        conversationId:(NSUUID *)conversationId originator:(id<TLOriginator>)originator;
 
 @end

@@ -75,7 +75,7 @@ static int BOLD_VALUE = -2;
     return  [dateFormatter stringFromDate:date];
 }
 
-+ (NSString *)formatCallTimeInterval:(NSTimeInterval)interval {
++ (NSString *)formatCallDateInterval:(NSTimeInterval)interval {
     
     NSDate *date = [NSDate dateWithTimeIntervalSince1970:interval];
     NSCalendar *calendar = [NSCalendar currentCalendar];
@@ -96,17 +96,18 @@ static int BOLD_VALUE = -2;
         [dateFormatter setDateStyle:NSDateFormatterShortStyle];
     }
     
-    NSString *dateToString = [dateFormatter stringFromDate:date];
+    return [dateFormatter stringFromDate:date];
+}
+
++ (NSString *)formatCallTimeInterval:(NSTimeInterval)interval {
     
+    NSDate *date = [NSDate dateWithTimeIntervalSince1970:interval];
+    NSDateFormatter *dateFormatter = [[NSDateFormatter alloc]init];
+    dateFormatter.locale = [NSLocale currentLocale];
     [dateFormatter setDateStyle:NSDateFormatterNoStyle];
     [dateFormatter setTimeStyle:NSDateFormatterShortStyle];
-    NSString *timeToString = [dateFormatter stringFromDate:date];
     
-    if ([dateToString isEqualToString:@""]) {
-        return timeToString;
-    } else {
-        return [NSString stringWithFormat:@"%@\n%@", dateToString, timeToString];
-    }
+    return [dateFormatter stringFromDate:date];
 }
 
 + (NSString *)formatBackupTimeInterval:(NSTimeInterval)interval isLastBackup:(BOOL)isLastBackup {

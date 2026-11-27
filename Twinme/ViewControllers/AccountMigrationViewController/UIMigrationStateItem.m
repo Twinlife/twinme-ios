@@ -136,10 +136,13 @@ static const CGFloat DESIGN_TRANSFER_INFO_LINE_SPACING = 6.f;
         case MigrationStateItemTypeTerminated:
             if (state == TLAccountMigrationStateCheckDatabase) {
                 self.migrationStateItemState = MigrationStateItemStateInProgress;
+                self.attributedSubTitle = nil;
             } else if (state < TLAccountMigrationStateCheckDatabase) {
                 self.migrationStateItemState = MigrationStateItemStatePending;
+                self.attributedSubTitle = nil;
             } else if (state == TLAccountMigrationStateTerminated) {
                 self.migrationStateItemState = MigrationStateItemStateDone;
+                self.subTitle = TwinmeLocalizedString(@"account_migration_view_success_message", nil);
             }
             break;
             
@@ -206,7 +209,7 @@ static const CGFloat DESIGN_TRANSFER_INFO_LINE_SPACING = 6.f;
             self.title = TwinmeLocalizedString(@"account_migration_view_state_canceled", nil);
             self.subTitle = TwinmeLocalizedString(@"account_migration_view_cancel_message", nil);;
         } else {
-            self.title = TwinmeLocalizedString(@"account_migration_view_success_message", nil);
+            self.title = TwinmeLocalizedString(@"100%", nil);
             self.subTitle = TwinmeLocalizedString(@"account_migration_view_close_message", nil);
         }
     } else if (state == TLAccountMigrationStateError) {
@@ -218,7 +221,7 @@ static const CGFloat DESIGN_TRANSFER_INFO_LINE_SPACING = 6.f;
             self.subTitle = [NSString stringWithFormat:@"%@ \n %ld", TwinmeLocalizedString(@"cleanup_view_error", nil), (long)status.errorCode];
         }
     } else if (state == TLAccountMigrationStateStopped) {
-        self.title = TwinmeLocalizedString(@"account_migration_view_success_message", nil);
+        self.title = TwinmeLocalizedString(@"100%", nil);
         self.subTitle = TwinmeLocalizedString(@"account_migration_view_close_message", nil);
     } else {
         CGFloat progressPercent = status.progress;

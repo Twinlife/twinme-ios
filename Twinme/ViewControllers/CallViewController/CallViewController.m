@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2014-2024 twinlife SA.
+ *  Copyright (c) 2014-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -53,8 +53,8 @@
 #import "DeviceAuthorization.h"
 #import "ZoomSlider.h"
 #import "CallAnimationView.h"
-#import "AlertView.h"
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertView.h>
+#import <TwinmeCommon/AlertMessageView.h>
 #import "CallQualityView.h"
 #import "InvitationCodeConfirmView.h"
 #import "CoachMarkViewController.h"
@@ -71,9 +71,9 @@
 #import "PremiumFeatureConfirmView.h"
 #import "UIPremiumFeature.h"
 #import "UIView+Toast.h"
-#import "UIColor+Hex.h"
+#import <TwinmeCommon/UIColor+Hex.h>
 #import <TwinmeCommon/OnboardingConfirmView.h>
-#import "DefaultConfirmView.h"
+#import <TwinmeCommon/DefaultConfirmView.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -213,7 +213,6 @@ static NSInteger ONBOARDING_REMOTE_CAMERA = 1;
 @property (nonatomic) BOOL uiInitialized;
 @property (nonatomic) id<TLOriginator> originator;
 @property (nonatomic) BOOL isCallStartedInVideo;
-@property (nonatomic) BOOL videoBell;
 @property (nonatomic) BOOL localVideoTrackAdded;
 @property (nonatomic) BOOL reverseVideo;
 @property (nonatomic) NSString *contactName;
@@ -398,8 +397,8 @@ static NSInteger ONBOARDING_REMOTE_CAMERA = 1;
     [super viewWillAppear:animated];
     
     self.navigationController.navigationBarHidden = YES;
-    
-    if (CALL_IS_ACTIVE(callStatus)) {
+        
+    if (CALL_IS_ACTIVE(callStatus) || CALL_IS_ON_HOLD(callStatus)) {
         [self setMenuVisible:YES];
         [self addCallParticipantAnimation];
         [self startChronometer];
@@ -499,7 +498,7 @@ static NSInteger ONBOARDING_REMOTE_CAMERA = 1;
     [notificationCenter addObserver:self selector:@selector(onCameraControlZoomUpdate:) name:CallEventCameraControlZoomUpdate object:nil];
 }
 
-- (void)startCallWithOriginator:(nonnull id<TLOriginator>)originator videoBell:(BOOL)videoBell isVideoCall:(BOOL)isVideoCall isCertifyCall:(BOOL)isCertifyCall {
+- (void)startCallWithOriginator:(nonnull id<TLOriginator>)originator isVideoCall:(BOOL)isVideoCall isCertifyCall:(BOOL)isCertifyCall {
     DDLogVerbose(@"%@ startCallWithOriginator: %@", LOG_TAG, originator);
     
     self.originator = originator;
@@ -527,7 +526,7 @@ static NSInteger ONBOARDING_REMOTE_CAMERA = 1;
     [notificationCenter addObserver:self selector:@selector(onMessageCallsMerged:) name:CallEventMessageCallsMerged object:nil];
     [notificationCenter addObserver:self selector:@selector(onCameraControlZoomUpdate:) name:CallEventCameraControlZoomUpdate object:nil];
     
-    [self.callService startCallWithOriginator:originator mode:videoBell ? CallStatusOutgoingVideoBell: isVideoCall ? CallStatusOutgoingVideoCall : CallStatusOutgoingCall viewController:self];
+    [self.callService startCallWithOriginator:originator mode:isVideoCall ? CallStatusOutgoingVideoCall : CallStatusOutgoingCall viewController:self];
 }
 
 - (IBAction)accept:(id)sender {
@@ -561,7 +560,7 @@ static NSInteger ONBOARDING_REMOTE_CAMERA = 1;
     [self.menuView.hangupButton setEnabled:NO];
     
     CallStatus callStatus = [self.callService callStatus];
-    if (CALL_IS_ACTIVE(callStatus)) {
+    if (CALL_IS_ACTIVE(callStatus) || CALL_IS_ON_HOLD(callStatus)) {
         [self terminateCallWithTerminateReason:TLPeerConnectionServiceTerminateReasonSuccess isHoldCall:!self.callHoldView.isHidden];
     } else {
         [self terminateCallWithTerminateReason:TLPeerConnectionServiceTerminateReasonCancel isHoldCall:!self.callHoldView.isHidden];
@@ -798,7 +797,7 @@ static NSInteger ONBOARDING_REMOTE_CAMERA = 1;
     }
     
     CallStatus callStatus = [call status];
-    if (CALL_IS_ACTIVE(callStatus)) {
+    if (CALL_IS_ACTIVE(callStatus) || CALL_IS_ON_HOLD(callStatus)) {
         ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
         MainViewController *mainViewController = delegate.mainViewController;
         [mainViewController initCallFloatingViewWithCall:call];
@@ -1160,7 +1159,7 @@ static NSInteger ONBOARDING_REMOTE_CAMERA = 1;
         if (self.reverseVideo && [self.participant isVideoMute]) {
             self.reverseVideo = NO;
         }
-        
+
         [self updateView:[self.callService callStatus]];
     }
 }
@@ -2155,8 +2154,8 @@ static NSInteger ONBOARDING_REMOTE_CAMERA = 1;
         [self initNoParticipantView];
         self.noParticipantsView.hidden = NO;
     }
-
-    if (CALL_IS_ACTIVE(callStatus)) {
+    
+    if (CALL_IS_ACTIVE(callStatus) || CALL_IS_ON_HOLD(callStatus)) {
         [self updateModeInCall];
         self.callInfoView.hidden = YES;
     } else if (CALL_IS_ACCEPTED(callStatus)) {
@@ -2183,16 +2182,6 @@ static NSInteger ONBOARDING_REMOTE_CAMERA = 1;
             self.messageLabel.text = TwinmeLocalizedString(@"audio_call_view_calling", nil);
         }
         self.menuView.hidden = NO;
-        self.callInfoView.hidden = YES;
-    } else if (callStatus == CallStatusInVideoBell) {
-        if (self.isVideoCall) {
-            self.messageLabel.text = TwinmeLocalizedString(@"video_call_view_calling", nil);
-        } else {
-            self.messageLabel.text = TwinmeLocalizedString(@"audio_call_view_calling", nil);
-        }
-        self.answerCallView.hidden = YES;
-        self.declineView.hidden = YES;
-        self.cancelView.hidden = NO;
         self.callInfoView.hidden = YES;
     } else if (callStatus == CallStatusWaiting) {
         self.noParticipantsView.hidden = YES;
@@ -2440,20 +2429,22 @@ static NSInteger ONBOARDING_REMOTE_CAMERA = 1;
         
         for (TLDescriptor *descriptor in [call getDescriptors]) {
             
-            BOOL isLocal = ![call isPeerDescriptor:descriptor];
-            NSString *name = @"";
-            
-            if (isLocal) {
-                name = self.originator.identityName;
-            } else if ([participantsName objectForKey:descriptor.descriptorId.twincodeOutboundId]) {
-                name = [participantsName objectForKey:descriptor.descriptorId.twincodeOutboundId];
+            if ([descriptor isKindOfClass:[TLObjectDescriptor class]]) {
+                BOOL isLocal = ![call isPeerDescriptor:descriptor];
+                NSString *name = @"";
+                
+                if (isLocal) {
+                    name = self.originator.identityName;
+                } else if ([participantsName objectForKey:descriptor.descriptorId.twincodeOutboundId]) {
+                    name = [participantsName objectForKey:descriptor.descriptorId.twincodeOutboundId];
+                }
+                
+                if (!isLocal && descriptor.readTimestamp == 0) {
+                    unreadMessage = YES;
+                }
+                
+                [self.conversationView addDescriptor:descriptor isLocal:![call isPeerDescriptor:descriptor] needsReload:NO name:name];
             }
-            
-            if (!isLocal && descriptor.readTimestamp == 0) {
-                unreadMessage = YES;
-            }
-            
-            [self.conversationView addDescriptor:descriptor isLocal:![call isPeerDescriptor:descriptor] needsReload:NO name:name];
         }
         
         self.unreadMessageView.hidden = ![self.conversationView hasDescriptors];
@@ -2558,7 +2549,7 @@ static NSInteger ONBOARDING_REMOTE_CAMERA = 1;
         }
     }
     
-    return NO;;
+    return NO;
 }
 
 - (BOOL)isStreamingSupported {
@@ -2963,7 +2954,7 @@ static NSInteger ONBOARDING_REMOTE_CAMERA = 1;
         }
         
         CallStatus callStatus = [call status];
-        if (CALL_IS_ACTIVE(callStatus) || CALL_IS_ACCEPTED(callStatus)) {
+        if (CALL_IS_ACTIVE(callStatus) || CALL_IS_ON_HOLD(callStatus) || CALL_IS_ACCEPTED(callStatus)) {
             ApplicationDelegate *delegate = (ApplicationDelegate *)[[UIApplication sharedApplication] delegate];
             MainViewController *mainViewController = delegate.mainViewController;
             [mainViewController initCallFloatingViewWithCall:call];
@@ -2991,7 +2982,7 @@ static NSInteger ONBOARDING_REMOTE_CAMERA = 1;
     DDLogVerbose(@"%@ setMenuVisible: %@", LOG_TAG, visible ? @"YES" : @"NO");
     
     CallStatus callStatus = [self.callService callStatus];
-    if (!CALL_IS_ACTIVE(callStatus)) {
+    if (!CALL_IS_ACTIVE(callStatus) && !CALL_IS_ON_HOLD(callStatus)) {
         return;
     }
     

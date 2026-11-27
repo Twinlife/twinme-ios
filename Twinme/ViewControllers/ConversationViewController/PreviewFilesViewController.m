@@ -18,7 +18,7 @@
 #import <Utils/NSString+Utils.h>
 
 #import "PreviewFilesViewController.h"
-#import "ConversationViewController.h"
+#import <TwinmeCommon/ConversationViewController.h>
 #import "FullScreenImageCell.h"
 #import "FullScreenVideoCell.h"
 #import "PreviewAddCell.h"
@@ -27,7 +27,7 @@
 #import "UIPreviewFile.h"
 #import "UIPreviewInfo.h"
 #import "UIPreviewMedia.h"
-#import "AlertMessageView.h"
+#import <TwinmeCommon/AlertMessageView.h>
 #import <Twinme/UIImage+Resize.h>
 
 #import "UIImage+Animated.h"
@@ -900,7 +900,7 @@ static CGFloat DESIGN_THUMBNAIL_SIZE = 120;
             }
         } else {
             NSString *fileName = documentInteractionController.name;
-            NSString *fileExtension = [url pathExtension];
+            NSString *fileExtension = [url pathExtension].lowercaseString;
             UIImage *fileIcon;
         
             if ([fileExtension.lowercaseString isEqualToString:@"pdf"]) {
@@ -911,8 +911,8 @@ static CGFloat DESIGN_THUMBNAIL_SIZE = 120;
                 fileIcon = [UIImage imageNamed:@"FileIconExcel"];
             } else if ([fileExtension isEqualToString:@"ppt"] || [fileExtension isEqualToString:@"pptx"]) {
                 fileIcon = [UIImage imageNamed:@"FileIconPowerpoint"];
-            } else if ([[documentInteractionController icons] count] > 0) {
-                fileIcon = [[documentInteractionController icons] objectAtIndex:0];
+            } else if ([fileExtension isEqualToString:@"mp3"] || [fileExtension isEqualToString:@"wav"] || [fileExtension isEqualToString:@"ogg"] || [fileExtension isEqualToString:@"m4a"] || [fileExtension isEqualToString:@"aac"]) {
+                fileIcon = [UIImage imageNamed:@"MusicPlaceholder"];
             } else {
                 fileIcon = [UIImage imageNamed:@"ToolbarFileGrey"];
             }

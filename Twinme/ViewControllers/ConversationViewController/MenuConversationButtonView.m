@@ -37,6 +37,9 @@ static CGFloat DESIGN_INPUT_BAR_MARGIN = 10;
 @property (weak, nonatomic) IBOutlet UIImageView *menuImageView;
 @property (weak, nonatomic) IBOutlet UIImageView *closeImageView;
 
+@property (strong, nonatomic) UIView *contentView;
+@property (nonatomic) BOOL setupConstraints;
+
 @end
 
 //
@@ -49,11 +52,29 @@ static CGFloat DESIGN_INPUT_BAR_MARGIN = 10;
 
 - (instancetype)init {
     DDLogVerbose(@"%@ init", LOG_TAG);
-    
-    NSArray *objects = [[NSBundle mainBundle] loadNibNamed:@"MenuConversationButtonView" owner:self options:nil];
-    self = [objects objectAtIndex:0];
+
+    self = [self initWithFrame:CGRectZero];
+    return self;
+}
+
+- (instancetype)initWithFrame:(CGRect)frame {
+    DDLogVerbose(@"%@ initWithFrame: %@", LOG_TAG, NSStringFromCGRect(frame));
+
+    self = [super initWithFrame:frame];
     if (self) {
-        [self initViews];
+        self.setupConstraints = YES;
+        [self loadContentView];
+    }
+    return self;
+}
+
+- (instancetype)initWithCoder:(NSCoder *)coder {
+    DDLogVerbose(@"%@ initWithCoder: %@", LOG_TAG, coder);
+
+    self = [super initWithCoder:coder];
+    if (self) {
+        self.setupConstraints = NO;
+        [self loadContentView];
     }
     return self;
 }
@@ -69,17 +90,19 @@ static CGFloat DESIGN_INPUT_BAR_MARGIN = 10;
 
 - (void)initViews {
     DDLogVerbose(@"%@ initViews", LOG_TAG);
-    
-    self.translatesAutoresizingMaskIntoConstraints = NO;
-    
+
     CGFloat recordViewHeight = Design.FONT_REGULAR32.lineHeight + (DESIGN_HEIGHT_INSET * Design.HEIGHT_RATIO * 2) + DESIGN_INPUT_BAR_MARGIN;
-    
-    NSLayoutConstraint *heightConstraint = [NSLayoutConstraint constraintWithItem:self attribute:NSLayoutAttributeHeight relatedBy:NSLayoutRelationEqual toItem:nil attribute:NSLayoutAttributeNotAnAttribute multiplier:1.0 constant:recordViewHeight];
-    NSLayoutConstraint *widthConstraint = [NSLayoutConstraint constraintWithItem:self attribute:NSLayoutAttributeWidth relatedBy:NSLayoutRelationEqual toItem:nil attribute:NSLayoutAttributeNotAnAttribute multiplier:1.0 constant:DESIGN_LEFT_INSET + recordViewHeight];
-    
-    [self addConstraint:heightConstraint];
-    [self addConstraint:widthConstraint];
-    
+
+    if (self.setupConstraints) {
+        self.translatesAutoresizingMaskIntoConstraints = NO;
+
+        NSLayoutConstraint *heightConstraint = [NSLayoutConstraint constraintWithItem:self attribute:NSLayoutAttributeHeight relatedBy:NSLayoutRelationEqual toItem:nil attribute:NSLayoutAttributeNotAnAttribute multiplier:1.0 constant:recordViewHeight];
+        NSLayoutConstraint *widthConstraint = [NSLayoutConstraint constraintWithItem:self attribute:NSLayoutAttributeWidth relatedBy:NSLayoutRelationEqual toItem:nil attribute:NSLayoutAttributeNotAnAttribute multiplier:1.0 constant:DESIGN_LEFT_INSET + recordViewHeight];
+
+        [self addConstraint:heightConstraint];
+        [self addConstraint:widthConstraint];
+    }
+
     self.menuViewHeightConstraint.constant = Design.FONT_REGULAR32.lineHeight + (DESIGN_HEIGHT_INSET * Design.HEIGHT_RATIO * 2);
         
     self.menuView.userInteractionEnabled = YES;
@@ -92,6 +115,29 @@ static CGFloat DESIGN_INPUT_BAR_MARGIN = 10;
     self.menuImageView.tintColor = [UIColor whiteColor];
     
     self.closeImageView.tintColor = Design.BLACK_COLOR;
+}
+
+- (void)loadContentView {
+    DDLogVerbose(@"%@ loadContentView", LOG_TAG);
+
+    if (self.contentView) {
+        return;
+    }
+
+    NSArray *objects = [[NSBundle mainBundle] loadNibNamed:@"MenuConversationButtonView" owner:self options:nil];
+    self.contentView = [objects firstObject];
+    self.contentView.translatesAutoresizingMaskIntoConstraints = NO;
+    self.contentView.backgroundColor = [UIColor clearColor];
+    [self addSubview:self.contentView];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [self.contentView.topAnchor constraintEqualToAnchor:self.topAnchor],
+        [self.contentView.leadingAnchor constraintEqualToAnchor:self.leadingAnchor],
+        [self.contentView.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
+        [self.contentView.bottomAnchor constraintEqualToAnchor:self.bottomAnchor]
+    ]];
+
+    [self initViews];
 }
 
 @end
