@@ -33,6 +33,21 @@
                             <constraint firstItem="7b5-Uy-uNA" firstAttribute="centerY" secondItem="tn4-eR-mDE" secondAttribute="centerY" id="jp0-2u-asS"/>
                         </constraints>
                     </scrollView>
+                    <collectionView hidden="YES" clipsSubviews="YES" contentMode="scaleToFill" scrollEnabled="YES" showsHorizontalScrollIndicator="NO" translatesAutoresizingMaskIntoConstraints="NO" id="xAi-an-1c1">
+                        <rect key="frame" x="12" y="1128" width="240" height="64"/>
+                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <constraints>
+                            <constraint firstAttribute="width" constant="240" id="xAi-an-wid"/>
+                            <constraint firstAttribute="height" constant="64" id="xAi-an-hgt"/>
+                        </constraints>
+                        <collectionViewFlowLayout key="collectionViewLayout" scrollDirection="horizontal" minimumLineSpacing="0.0" minimumInteritemSpacing="0.0" id="xAi-an-flw">
+                            <size key="itemSize" width="64" height="64"/>
+                            <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                            <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                            <inset key="sectionInset" minX="0.0" minY="0.0" maxX="0.0" maxY="0.0"/>
+                        </collectionViewFlowLayout>
+                        <cells/>
+                    </collectionView>
                 </subviews>
             </view>
             <constraints>
@@ -40,8 +55,15 @@
                 <constraint firstAttribute="leading" secondItem="tn4-eR-mDE" secondAttribute="leading" id="SjW-s0-bRN"/>
                 <constraint firstAttribute="bottom" secondItem="tn4-eR-mDE" secondAttribute="bottom" id="ueq-zd-Dt2"/>
                 <constraint firstAttribute="trailing" secondItem="tn4-eR-mDE" secondAttribute="trailing" id="vQl-HI-MHx"/>
+                <constraint firstItem="xAi-an-1c1" firstAttribute="leading" secondItem="gTV-IL-0wX" secondAttribute="leading" constant="12" id="xAi-an-led"/>
+                <constraint firstAttribute="bottom" secondItem="xAi-an-1c1" secondAttribute="bottom" constant="142" id="xAi-an-btm"/>
             </constraints>
             <connections>
+                <outlet property="annotationCollectionView" destination="xAi-an-1c1" id="xAi-an-out"/>
+                <outlet property="annotationCollectionViewBottomConstraint" destination="xAi-an-btm" id="xAi-an-bot"/>
+                <outlet property="annotationCollectionViewHeightConstraint" destination="xAi-an-hgt" id="xAi-an-heo"/>
+                <outlet property="annotationCollectionViewLeadingConstraint" destination="xAi-an-led" id="xAi-an-leo"/>
+                <outlet property="annotationCollectionViewWidthConstraint" destination="xAi-an-wid" id="xAi-an-wio"/>
                 <outlet property="imageView" destination="7b5-Uy-uNA" id="ygM-X7-zr7"/>
                 <outlet property="scrollView" destination="tn4-eR-mDE" id="rji-ff-9KF"/>
             </connections>

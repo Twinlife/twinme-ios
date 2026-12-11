@@ -10,19 +10,21 @@
 // Protocol: FullScreenMediaDelegate
 //
 
+@class TLDescriptorId;
+
 @protocol FullScreenMediaDelegate <NSObject>
 
 - (void)didTapContent;
+
+- (void)didTapAnnotationWithDescriptorId:(nonnull TLDescriptorId *)descriptorId;
 
 @end
 
 #import <TwinmeCommon/AbstractTwinmeViewController.h>
 
-@class TLDescriptorId;
-
 @interface FullScreenMediaViewController : AbstractTwinmeViewController
 
-- (void)initWithItems:(NSMutableArray *)items descriptorId:(TLDescriptorId *)descriptorId
+- (void)initWithItems:(nonnull NSMutableArray *)items descriptorId:(TLDescriptorId *)descriptorId
         conversationId:(NSUUID *)conversationId originator:(id<TLOriginator>)originator;
 
 @end

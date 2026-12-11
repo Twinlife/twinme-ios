@@ -90,6 +90,21 @@
                             <constraint firstAttribute="height" constant="280" id="edZ-K1-9NK"/>
                         </constraints>
                     </view>
+                    <collectionView hidden="YES" clipsSubviews="YES" contentMode="scaleToFill" scrollEnabled="YES" showsHorizontalScrollIndicator="NO" translatesAutoresizingMaskIntoConstraints="NO" id="xVi-an-1c1">
+                        <rect key="frame" x="12" y="978" width="240" height="64"/>
+                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <constraints>
+                            <constraint firstAttribute="width" constant="240" id="xVi-an-wid"/>
+                            <constraint firstAttribute="height" constant="64" id="xVi-an-hgt"/>
+                        </constraints>
+                        <collectionViewFlowLayout key="collectionViewLayout" scrollDirection="horizontal" minimumLineSpacing="0.0" minimumInteritemSpacing="0.0" id="xVi-an-flw">
+                            <size key="itemSize" width="64" height="64"/>
+                            <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                            <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                            <inset key="sectionInset" minX="0.0" minY="0.0" maxX="0.0" maxY="0.0"/>
+                        </collectionViewFlowLayout>
+                        <cells/>
+                    </collectionView>
                 </subviews>
             </view>
             <viewLayoutGuide key="safeArea" id="SEy-5g-ep8"/>
@@ -100,8 +115,15 @@
                 <constraint firstItem="SEy-5g-ep8" firstAttribute="trailing" secondItem="J9T-f9-osL" secondAttribute="trailing" id="XTA-3Q-E0S"/>
                 <constraint firstItem="XwK-jk-AeB" firstAttribute="leading" secondItem="SEy-5g-ep8" secondAttribute="leading" constant="34" id="i6X-4S-VSd"/>
                 <constraint firstItem="J9T-f9-osL" firstAttribute="bottom" secondItem="gTV-IL-0wX" secondAttribute="bottom" id="l5N-vZ-N9Y"/>
+                <constraint firstItem="xVi-an-1c1" firstAttribute="leading" secondItem="gTV-IL-0wX" secondAttribute="leading" constant="12" id="xVi-an-led"/>
+                <constraint firstAttribute="bottom" secondItem="xVi-an-1c1" secondAttribute="bottom" constant="292" id="xVi-an-btm"/>
             </constraints>
             <connections>
+                <outlet property="annotationCollectionView" destination="xVi-an-1c1" id="xVi-an-out"/>
+                <outlet property="annotationCollectionViewBottomConstraint" destination="xVi-an-btm" id="xVi-an-bot"/>
+                <outlet property="annotationCollectionViewHeightConstraint" destination="xVi-an-hgt" id="xVi-an-heo"/>
+                <outlet property="annotationCollectionViewLeadingConstraint" destination="xVi-an-led" id="xVi-an-leo"/>
+                <outlet property="annotationCollectionViewWidthConstraint" destination="xVi-an-wid" id="xVi-an-wio"/>
                 <outlet property="actionContainerLeadingConstraint" destination="WNg-h2-qKg" id="M1Q-7R-Yhs"/>
                 <outlet property="actionContainerTrailingConstraint" destination="XvY-fD-J6d" id="8tv-GA-5pi"/>
                 <outlet property="actionContainerView" destination="Q8v-Xp-V2a" id="GgX-gK-uZX"/>

@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2023 twinlife SA.
+ *  Copyright (c) 2023-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -22,7 +22,11 @@
 
 - (void)bindWithItem:(nonnull Item *)item;
 
+- (void)reloadAnnotations;
+
 - (void)bindWithPreviewMedia:(nonnull UIPreviewMedia *)previewMedia;
+
+- (void)updateAnnotationsVisibility:(BOOL)hidden;
 
 - (void)playVideoWithAudioSession:(nonnull AudioSessionManager *)audioSession isMuted:(BOOL)isMuted;
 

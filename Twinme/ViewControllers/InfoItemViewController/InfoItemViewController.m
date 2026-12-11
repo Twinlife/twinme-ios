@@ -678,7 +678,7 @@ static CGFloat DESIGN_LEADING_DEFAULT_VALUE = 26.f;
                 hideSeparator = YES;
             }
             
-            [annotationInfoCell bindWithAnnotation:infoAnnotationItem.annotation hideSeparator:hideSeparator backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+            [annotationInfoCell bindWithAnnotation:infoAnnotationItem.annotation hideSeparator:hideSeparator backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR nameColor:Design.FONT_COLOR_DEFAULT];
             [annotationInfoCell configureContainerWithBackgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
             [annotationInfoCell applyContainerDisplayMode:AbstractTableViewCellContainerDisplayModeInset];
             [self applyContainerPositionForCell:annotationInfoCell atRow:indexPath.row];

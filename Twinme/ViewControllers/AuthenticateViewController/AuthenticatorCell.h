@@ -8,10 +8,14 @@
 
 #import <TwinmeCommon/AbstractTableViewCell.h>
 
-@class TLAuthenticator;
+@class UIAuthenticator;
+
+//
+// Interface: AuthenticatorCell
+//
 
 @interface AuthenticatorCell : AbstractTableViewCell
 
-- (void)bindWithAuthenticator:(nonnull TLAuthenticator *)authenticator;
+- (void)bindWithAuthenticator:(nonnull UIAuthenticator *)authenticator hideSeparator:(BOOL)hideSeparator;
 
 @end

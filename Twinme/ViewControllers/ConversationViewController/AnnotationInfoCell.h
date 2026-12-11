@@ -16,6 +16,6 @@
 
 @interface AnnotationInfoCell : AbstractTableViewCell
 
-- (void)bindWithAnnotation:(UIAnnotation *)uiAnnotation hideSeparator:(BOOL)hideSeparator backgroundColor:(UIColor *)backgroundColor;
+- (void)bindWithAnnotation:(UIAnnotation *)uiAnnotation hideSeparator:(BOOL)hideSeparator backgroundColor:(UIColor *)backgroundColor nameColor:(UIColor *)nameColor;
 
 @end

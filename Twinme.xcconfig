@@ -12,8 +12,8 @@
 #include? "Pods/Target Support Files/Pods-twinme/Pods-twinme.debug.xcconfig"
 #include? "Pods/Target Support Files/Pods-twinme-plus/Pods-twinme-plus.debug.xcconfig"
 
-VERSION_NUMBER=36.2
+VERSION_NUMBER=36.3
 
-BUILD_NUMBER=378
+BUILD_NUMBER=379
 
 GCC_PREPROCESSOR_DEFINITIONS=$(inherited) TWINME

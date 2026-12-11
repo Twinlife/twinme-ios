@@ -125,7 +125,7 @@ static NSString *SECTION_HEADER_CELL_IDENTIFIER = @"SectionHeaderCellIdentifier"
         
         UIAnnotation *uiAnnotation = [[UIAnnotation alloc]initWithType:TLDescriptorAnnotationTypePoll reaction:nil name:item.title avatar:item.avatar value:-1];
         BOOL hideSeparator = indexPath.row + 1 == self.results.count ? YES : NO;
-        [cell bindWithAnnotation:uiAnnotation hideSeparator:hideSeparator backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+        [cell bindWithAnnotation:uiAnnotation hideSeparator:hideSeparator backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR nameColor:Design.FONT_COLOR_DEFAULT];
                 
         return cell;
     }

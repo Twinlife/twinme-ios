@@ -1,5 +1,5 @@
 target 'twinme' do
-platform :ios, '12.0'
+platform :ios, '15.0'
 
 pod 'CocoaLumberjack', :path => 'Pods/CocoaLumberjack', inhibit_warnings: true
 pod 'KissXML', :path => 'Pods/KissXML', inhibit_warnings: true

@@ -64,7 +64,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     self.selectionStyle = UITableViewCellSelectionStyleNone;
     
     self.contentView.backgroundColor = [UIColor clearColor];
-
+    
     self.avatarViewHeightConstraint.constant = Design.AVATAR_HEIGHT;
     self.avatarViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
     
@@ -91,14 +91,14 @@ static const int ddLogLevel = DDLogLevelWarning;
     }
 }
 
-- (void)bindWithAnnotation:(UIAnnotation *)uiAnnotation hideSeparator:(BOOL)hideSeparator backgroundColor:(UIColor *)backgroundColor {
+- (void)bindWithAnnotation:(UIAnnotation *)uiAnnotation hideSeparator:(BOOL)hideSeparator backgroundColor:(UIColor *)backgroundColor nameColor:(UIColor *)nameColor {
     DDLogVerbose(@"%@ bindWithAnnotation: %@", LOG_TAG, uiAnnotation);
     
     [self configureContainerWithBackgroundColor:backgroundColor];
     self.nameLabel.text = uiAnnotation.name;
     self.avatarView.image = uiAnnotation.avatar;
     self.nameLabel.font = Design.FONT_REGULAR30;
-    self.nameLabel.textColor = Design.FONT_COLOR_DEFAULT;
+    self.nameLabel.textColor = nameColor;
     
     if (uiAnnotation.annotationType == TLDescriptorAnnotationTypeLike && uiAnnotation.uiReaction) {
         self.annotationImageView.image = uiAnnotation.uiReaction.reactionImage;

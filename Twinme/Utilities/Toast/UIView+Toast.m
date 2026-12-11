@@ -280,18 +280,22 @@ static const NSString * CSToastQueueKey             = @"CSToastQueueKey";
     
     CGRect messageRect = CGRectZero;
     
-    // Wrapper width uses the longerWidth or the image width, whatever is larger. Same logic applies to the wrapper height.
-    CGFloat wrapperWidth = 600 * Design.WIDTH_RATIO;
-    CGFloat wrapperHeight = 90 * Design.HEIGHT_RATIO;
-    
-    wrapperView.frame = CGRectMake(0.0, 0.0, wrapperWidth, wrapperHeight);
-    
-    if(messageLabel != nil) {
-        messageRect.origin.x = wrapperView.frame.origin.x + ((wrapperView.frame.size.width -(wrapperView.frame.size.width * style.maxWidthPercentage)) / 2);
-        messageRect.origin.y = wrapperView.frame.origin.y + ((wrapperView.frame.size.height -(wrapperView.frame.size.height * style.maxHeightPercentage)) / 2);
-        messageRect.size.width = (wrapperView.frame.size.width * style.maxWidthPercentage);
-        messageRect.size.height = (wrapperView.frame.size.height * style.maxHeightPercentage);
+    CGFloat wrapperWidth = MIN(600 * Design.WIDTH_RATIO, MAX(0, self.bounds.size.width - 2 * style.horizontalPadding));
+    CGFloat minimumHeight = 90 * Design.HEIGHT_RATIO;
+    CGFloat contentInset = minimumHeight * (1 - style.maxHeightPercentage) / 2;
+    CGFloat maximumHeight = self.bounds.size.height * style.maxHeightPercentage;
+    CGFloat wrapperHeight = minimumHeight;
+
+    if (messageLabel != nil) {
+        messageRect.size.width = wrapperWidth * style.maxWidthPercentage;
+        CGSize messageSize = [messageLabel sizeThatFits:CGSizeMake(messageRect.size.width, CGFLOAT_MAX)];
+        wrapperHeight = MIN(MAX(minimumHeight, ceil(messageSize.height) + 2 * contentInset), maximumHeight);
+        messageRect.size.height = MIN(ceil(messageSize.height), MAX(0, wrapperHeight - 2 * contentInset));
+        messageRect.origin.x = (wrapperWidth - messageRect.size.width) / 2;
+        messageRect.origin.y = (wrapperHeight - messageRect.size.height) / 2;
     }
+
+    wrapperView.frame = CGRectMake(0.0, 0.0, wrapperWidth, wrapperHeight);
     
     if(titleLabel != nil) {
         titleLabel.frame = titleRect;

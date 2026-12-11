@@ -37,7 +37,6 @@ static NSString *DAY_CELL_IDENTIFIER = @"DayCellIdentifier";
 - (void)awakeFromNib {
     [super awakeFromNib];
         
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
     self.cellSize = 0;
     
     self.collectionView.dataSource = self;
@@ -115,7 +114,6 @@ static NSString *DAY_CELL_IDENTIFIER = @"DayCellIdentifier";
 
 - (void)updateColor {
     
-    self.contentView.backgroundColor = Design.WHITE_COLOR;
 }
 
 @end

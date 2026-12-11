@@ -31,6 +31,7 @@
 		036F7F0D2660EDC9CE4E85E5 /* MenuRoomMemberView.m in Sources */ = {isa = PBXBuildFile; fileRef = 466F33C63245E5A0511BE630 /* MenuRoomMemberView.m */; };
 		03CB04207B7670F1FB31C9C2 /* twinme_audio_call.caf in Resources */ = {isa = PBXBuildFile; fileRef = 9A79DB3A1A96E10BEA4276B5 /* twinme_audio_call.caf */; };
 		04335BADA5CE7A5FECA1D63D /* ConversationFilesSectionCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 75FB73C1993D0E4F132DE4F9 /* ConversationFilesSectionCell.m */; };
+		0476EA21990954BD9280E0E4 /* libwebrtc.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F4D47DB5F3DB7B7AE907B2FE /* libwebrtc.xcframework */; };
 		047A686AC45BE4EEE7219B28 /* UIPollResult.m in Sources */ = {isa = PBXBuildFile; fileRef = C781D1E3F1B26DEB308EED05 /* UIPollResult.m */; };
 		047FFD48787718FA69800ABA /* StreamingMusicCell.m in Sources */ = {isa = PBXBuildFile; fileRef = E30D7590EC10F4F2CF6AB0D8 /* StreamingMusicCell.m */; };
 		04AC56798C5F67E80B2E7405 /* InfoIconItemCell.m in Sources */ = {isa = PBXBuildFile; fileRef = FE49A5DD7E24E845F870BEF8 /* InfoIconItemCell.m */; };
@@ -80,6 +81,7 @@
 		09E3FF6344DE95FF65249C59 /* SuccessAuthentifiedRelationView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 06FDEFAB43BC8501A17C0543 /* SuccessAuthentifiedRelationView.xib */; };
 		0A27AE4C8F81F6A169085F3E /* privacy_policy_pl.html in Resources */ = {isa = PBXBuildFile; fileRef = 34CA5FB8EDC056EA9E4455B0 /* privacy_policy_pl.html */; };
 		0A355E5B2B71319B0D02956C /* MediaItemView.m in Sources */ = {isa = PBXBuildFile; fileRef = 9E1606B6C51A6EF352BBF24A /* MediaItemView.m */; };
+		0A413BD3D786F66B53B28969 /* libwebrtc.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F4D47DB5F3DB7B7AE907B2FE /* libwebrtc.xcframework */; };
 		0ACB8D4A84B928C87940EF5B /* ReplyView.m in Sources */ = {isa = PBXBuildFile; fileRef = EA4CEF3AD25CEA5E453FD0F6 /* ReplyView.m */; };
 		0AE954165AF9F5CA449EB3D3 /* SearchContentMessageCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 3502BBED18945FB1816647EF /* SearchContentMessageCell.m */; };
 		0AFB0F421853EE7041312494 /* TypingAvatarCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 96234F6D39BBD9C135C7366E /* TypingAvatarCell.m */; };
@@ -87,7 +89,6 @@
 		0B3D7341AA05397386A5CC1E /* MenuIconCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 26429300A5B8479CD5406F5D /* MenuIconCell.m */; };
 		0B4221BF5BDC5024410E2F8B /* CallCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = C29E51830060B45BD1B18DB8 /* CallCell.xib */; };
 		0B60116AD714EA50F2B3B3C6 /* MigrationStateCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 622E4B5BF3867AAF4BAE54FF /* MigrationStateCell.m */; };
-		0B699F3B1A36104FDDD0A06A /* libwebrtc_objc.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F9584F6F855056837543B07E /* libwebrtc_objc.a */; };
 		0B6DF7F0E94C8D6BDDEA07C1 /* MenuRoomMemberView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 08160863CD409C875FC05AA5 /* MenuRoomMemberView.xib */; };
 		0B8F57251B516F5AB8E57BBB /* MessageSettingsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 995D6AD6BC4D08068DA926E8 /* MessageSettingsViewController.m */; };
 		0B93A9E44328871E85C59D6F /* MenuAddContactView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 422A44C05A88AA9390DE0353 /* MenuAddContactView.xib */; };
@@ -433,6 +434,7 @@
 		3F802045ED13A6CC30510187 /* FatalErrorViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 0AE8B67EB0FE251D0118C221 /* FatalErrorViewController.m */; };
 		3F864A7A564A113B1CF35F48 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = EF100D771550007549E30056 /* PrivacyInfo.xcprivacy */; };
 		3F9EF1258B96BA7C9F9B5445 /* CreatePollViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = C5337D881365DD6DE83EC84E /* CreatePollViewController.m */; };
+		4020ED7A3B0332F39A25B478 /* UIAuthenticator.m in Sources */ = {isa = PBXBuildFile; fileRef = 9541511282DF78BA6CE8E498 /* UIAuthenticator.m */; };
 		403E00977167AAE78F60F15D /* ShareContactConfirmView.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D8D95A8C9746B46A6038ADD /* ShareContactConfirmView.m */; };
 		405A42C97820814210B948A6 /* AlertMessageView.xib in Resources */ = {isa = PBXBuildFile; fileRef = FA6F29201F00DA3FE7787B82 /* AlertMessageView.xib */; };
 		4062B7C8CAA306C05855C6E0 /* AnnotationsView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7AA325ADAB8A135F4FDC3228 /* AnnotationsView.xib */; };
@@ -506,6 +508,7 @@
 		4A33F18862D57DD0830E0CCA /* help_ar.html in Resources */ = {isa = PBXBuildFile; fileRef = 5C6E054B593E93E740454860 /* help_ar.html */; };
 		4A3ADA0FC16446B4840F29A2 /* CoachMarkViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 0479B05327FC29F38B00350D /* CoachMarkViewController.m */; };
 		4AC511B6B1F8E4A8ACBCB3CC /* DiagnosticsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 4FCC7E2AEDE671E3E8F10BDF /* DiagnosticsViewController.m */; };
+		4AD026DF95B86B6A2AB13F44 /* libwebrtc.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F4D47DB5F3DB7B7AE907B2FE /* libwebrtc.xcframework */; };
 		4AF546984D274F23F601372D /* UIMenuItemAction.m in Sources */ = {isa = PBXBuildFile; fileRef = 29313291EF711202C475763D /* UIMenuItemAction.m */; };
 		4AF956EAEAF5B9B7561776B9 /* TwinmeSlider.m in Sources */ = {isa = PBXBuildFile; fileRef = 37FA04A38F054EC7BEF3DBAB /* TwinmeSlider.m */; };
 		4B164EAE5710B758383CF076 /* UIConfigExternalCall.m in Sources */ = {isa = PBXBuildFile; fileRef = DD7165D0E580DD6F7E83CA1F /* UIConfigExternalCall.m */; };
@@ -740,7 +743,6 @@
 		6C2379BFFA7C70579B39FE5D /* RoomMemberCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 3FD41C92B65C7534C2FE9824 /* RoomMemberCell.xib */; };
 		6C57A98FA82D60828A29255E /* terms_of_service_fi.html in Resources */ = {isa = PBXBuildFile; fileRef = 59882548C49CE94422AA046A /* terms_of_service_fi.html */; };
 		6C620C1804080BFAB1FBC83B /* FullScreenVideoCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 9798324E0C6613E06BE2296D /* FullScreenVideoCell.m */; };
-		6C95305E0087F7B2B48659F4 /* libwebrtc_objc.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F9584F6F855056837543B07E /* libwebrtc_objc.a */; };
 		6CDECCA0FA51FE3952F9F722 /* PeerInvitationContactItem.m in Sources */ = {isa = PBXBuildFile; fileRef = F30BC899014170E471FF1C36 /* PeerInvitationContactItem.m */; };
 		6D1F6DF5FFB4694548D6A153 /* MenuCallCapabilitiesView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 15EE4353A6EB4A3B0AB65375 /* MenuCallCapabilitiesView.xib */; };
 		6D287A8B280732D86CADF6E7 /* RoomMemberCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 561800968A226E67408ADF4A /* RoomMemberCell.m */; };
@@ -924,6 +926,7 @@
 		8375AEDCD3E60826FA2EF7D9 /* ShareContactViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 3E1CAAD932DE2397ED7925E7 /* ShareContactViewController.m */; };
 		8379B2D74777604BCED19F7B /* terms_of_service_da.html in Resources */ = {isa = PBXBuildFile; fileRef = CDC6784433AE6F0CBB72D54E /* terms_of_service_da.html */; };
 		838B2596870BA2A9F4F5300E /* TransferCallViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5051F65601772BD5C5439ACD /* TransferCallViewController.m */; };
+		83BFB4053629C5AE821DB7CF /* libwebrtc.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F4D47DB5F3DB7B7AE907B2FE /* libwebrtc.xcframework */; };
 		83F94F20FE7F69F4F6412052 /* twinme_video_call.caf in Resources */ = {isa = PBXBuildFile; fileRef = 293C86BAF23D9FE36B955F47 /* twinme_video_call.caf */; };
 		843156049B1FAA82E2519F8B /* mario_video_call_ringtone.caf in Resources */ = {isa = PBXBuildFile; fileRef = FD49E84633CDD1D9B3698709 /* mario_video_call_ringtone.caf */; };
 		844201C0FAC8C7B65F77388C /* FullScreenImageCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 3EF8D90450C8B66B12859A11 /* FullScreenImageCell.m */; };
@@ -941,7 +944,6 @@
 		8548EE2F946FFB8EE665B704 /* AnnotationsView.m in Sources */ = {isa = PBXBuildFile; fileRef = 8B43914E71ECDE7088BDB976 /* AnnotationsView.m */; };
 		85C7577F5045AEAED09C0920 /* SubscriptionHeaderCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 86E4DFADDAEDB5CCC2FD3205 /* SubscriptionHeaderCell.xib */; };
 		8618DE6FC8A142F141F7CE70 /* PreviewItem.m in Sources */ = {isa = PBXBuildFile; fileRef = E11B554C6C1F777F602C419A /* PreviewItem.m */; };
-		862D00123A86C1D40B05D4E7 /* libwebrtc_objc.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F9584F6F855056837543B07E /* libwebrtc_objc.a */; };
 		862E162E1F50C72271069A8F /* NotificationsSettingsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 424B10C5C1A91AECB2AA9336 /* NotificationsSettingsViewController.m */; };
 		86322E3A228C39CFEAC06B28 /* InvitationItemCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 008475FCA1023F21AC1C8776 /* InvitationItemCell.xib */; };
 		86651425ACD6FA735D2EA3F6 /* libPods-twinme.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 27FE64B299E70AE55544F6AB /* libPods-twinme.a */; };
@@ -1017,20 +1019,18 @@
 		8F80B0805F5E111FF9AAA4D1 /* PeerCallItem.m in Sources */ = {isa = PBXBuildFile; fileRef = 442422843EE1A7FDE5B444FE /* PeerCallItem.m */; };
 		8F8EE1A4BBB72DE1E59698AE /* MigrationDeviceView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5D781C89CE59AB0724E21929 /* MigrationDeviceView.xib */; };
 		8FDA0220BD0FA1445906B694 /* ShareContactItem.m in Sources */ = {isa = PBXBuildFile; fileRef = 2201C4BFC53737E5B26F5255 /* ShareContactItem.m */; };
-		909C4FC66FAD9DCF5F3FBB80 /* libwebrtc_objc.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F9584F6F855056837543B07E /* libwebrtc_objc.a */; };
 		90A61084C626BF2F576A1058 /* twinmeTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 639B9D7D7BCCF80F2BBF5B00 /* twinmeTests.m */; };
 		90B066D4F1D52134A120495F /* CallParticipantLocaleView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 5C33162115A81A8A751A981D /* CallParticipantLocaleView.xib */; };
 		90D1FFD4CD746863A7603E6C /* MediaCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 972B30A6F06969F03087D050 /* MediaCell.xib */; };
-		9103B5FA53A2613F64FF8743 /* libwebrtc_objc.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F9584F6F855056837543B07E /* libwebrtc_objc.a */; };
 		914CF46E00BC44C73B29D710 /* MenuPhotoView.m in Sources */ = {isa = PBXBuildFile; fileRef = EE201633B585A4E1E57A73ED /* MenuPhotoView.m */; };
 		9177ABDE3FB605A27A2FE58C /* terms_of_service_fa.html in Resources */ = {isa = PBXBuildFile; fileRef = 68953E430B663CD1CC94C3CB /* terms_of_service_fa.html */; };
 		917A39159666F27E7BE7FA57 /* ApplicationDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 5C4A1E88C9B35F777FD14287 /* ApplicationDelegate.m */; };
 		91CD2A60DC75EA0956488FAE /* DeleteAccountViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 742F0B5DE018FB6ACA7298E3 /* DeleteAccountViewController.m */; };
 		91DEB422D4A276F5B266C81F /* ShareExtensionContactCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 8A0A3A272383E06D48A2A25E /* ShareExtensionContactCell.xib */; };
+		91E06C5DEF3E010CE4A87AAA /* libwebrtc.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F4D47DB5F3DB7B7AE907B2FE /* libwebrtc.xcframework */; };
 		92155299C2ED9BB8F90A93CA /* UIHelpItem.m in Sources */ = {isa = PBXBuildFile; fileRef = DDEDCAD758B086A5E8C00819 /* UIHelpItem.m */; };
 		922975EF6760538CEBD4B56C /* MessageItemCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 75DDA2CB6DFF98280E9D3568 /* MessageItemCell.xib */; };
 		9286A713F06DF383357A97FA /* TimeItemCell.m in Sources */ = {isa = PBXBuildFile; fileRef = CC0F47C7EE859118276AA0DC /* TimeItemCell.m */; };
-		92A948C2E7BF28D2AEE91029 /* libwebrtc_objc.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F9584F6F855056837543B07E /* libwebrtc_objc.a */; };
 		9326AEDBAC5F51054F40A777 /* ProxyCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 1D8DA9F33A1644C70C423FE9 /* ProxyCell.m */; };
 		935963EDC332D46E861307C0 /* help_nl.html in Resources */ = {isa = PBXBuildFile; fileRef = F4FEF520E0152F77EBFB95A5 /* help_nl.html */; };
 		9367B917CED569916AF248AE /* AboutViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = BB9DFD02DDFA3937D1F4E6E6 /* AboutViewController.m */; };
@@ -1204,7 +1204,6 @@
 		AC0E907F7695F44B73E0D772 /* MainService.m in Sources */ = {isa = PBXBuildFile; fileRef = 807F62989BBB9B7525366DE8 /* MainService.m */; };
 		AC4AA7FD1A55E3861701FD0B /* UIPreviewFile.m in Sources */ = {isa = PBXBuildFile; fileRef = 60982B3CDF0E136AB05EAA9C /* UIPreviewFile.m */; };
 		AC4B5E98E7F5C2526910D616 /* MenuReactionView.xib in Resources */ = {isa = PBXBuildFile; fileRef = FAEE3291E7997AF8A2E955C3 /* MenuReactionView.xib */; };
-		AC60773F9A6D253C14D08B01 /* libwebrtc_objc.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F9584F6F855056837543B07E /* libwebrtc_objc.a */; };
 		AC7A5A5DD89B901CE1C7A15B /* nature_video.caf in Resources */ = {isa = PBXBuildFile; fileRef = 4CD3030C87554E6A7D948C4F /* nature_video.caf */; };
 		AC7F5F37501E1F9D6219B09C /* MenuItemView.xib in Resources */ = {isa = PBXBuildFile; fileRef = C1DB09ACA695BFDBCE9AEDED /* MenuItemView.xib */; };
 		AC80A6AEB78D5FC85923E007 /* LinkItem.m in Sources */ = {isa = PBXBuildFile; fileRef = F10B1CED1C9F9422F5EE54B2 /* LinkItem.m */; };
@@ -1588,6 +1587,7 @@
 		E5080548ADAD090F50C6B3A9 /* PeerVideoItem.m in Sources */ = {isa = PBXBuildFile; fileRef = DE7C584FAEED8557F7B53DD2 /* PeerVideoItem.m */; };
 		E52022228394BBB44DD7B5E5 /* MenuSelectColorView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 1687E88FC0F736787676A26E /* MenuSelectColorView.xib */; };
 		E562B170C2D6C1853FE10D48 /* SettingsSectionHeaderView.xib in Resources */ = {isa = PBXBuildFile; fileRef = DEFE8A8E187AD8343CF26112 /* SettingsSectionHeaderView.xib */; };
+		E5647D14AF35AD31F690C523 /* UIAuthenticator.m in Sources */ = {isa = PBXBuildFile; fileRef = 9541511282DF78BA6CE8E498 /* UIAuthenticator.m */; };
 		E5672E262A67530E3F7FB3AA /* SettingsItemCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9F64E5F50ADE411AFCB5C6AC /* SettingsItemCell.xib */; };
 		E567E269FB5BD186AA863697 /* AcceptGroupInvitationViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = FABFC24AFBD0F3EA15B39873 /* AcceptGroupInvitationViewController.m */; };
 		E56927B1E3251494AF1B9C79 /* ShowMemberCell.m in Sources */ = {isa = PBXBuildFile; fileRef = A1BB2B8BB864CB8174C870C9 /* ShowMemberCell.m */; };
@@ -1602,6 +1602,8 @@
 		E7BE1CDC33617E9737D5278F /* MenuItemView.xib in Resources */ = {isa = PBXBuildFile; fileRef = C1DB09ACA695BFDBCE9AEDED /* MenuItemView.xib */; };
 		E7C678118DE7C6A5D26A3752 /* CoachMarkManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 9D9B06F87FD23A0B32DD6A5C /* CoachMarkManager.m */; };
 		E7CA68022074E60B66A85680 /* libTwinmeCommonTwinme.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6C6F34E46C8AAC49678F12CF /* libTwinmeCommonTwinme.a */; };
+		E7DE4E7828C8F3AAB7CF4819 /* libwebrtc.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F4D47DB5F3DB7B7AE907B2FE /* libwebrtc.xcframework */; };
+		E82E826C8BCF9A5691BF0296 /* libwebrtc.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F4D47DB5F3DB7B7AE907B2FE /* libwebrtc.xcframework */; };
 		E83EC7FB60C7ADEEDB247BB2 /* privacy_policy_fr.html in Resources */ = {isa = PBXBuildFile; fileRef = A8E94E0891300188DC74AF21 /* privacy_policy_fr.html */; };
 		E84BD060E21BAE476B6F300E /* LocalizableBackup.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F1E9F56684AB26DAF7C70DCE /* LocalizableBackup.xcstrings */; };
 		E8E08DCF7D352867EA4D7725 /* AppearanceColorCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 59C687E7C2E4794FE0B78370 /* AppearanceColorCell.m */; };
@@ -2872,6 +2874,7 @@
 		94C550851006852578CA37D4 /* silence.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = silence.mp3; sourceTree = "<group>"; };
 		95048F3B633A8395A29557AE /* help_en.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = help_en.html; sourceTree = "<group>"; };
 		953B6BA1C8B189AFC25393AD /* Mytwinlife.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Mytwinlife.entitlements; sourceTree = "<group>"; };
+		9541511282DF78BA6CE8E498 /* UIAuthenticator.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = UIAuthenticator.m; sourceTree = "<group>"; };
 		9572656C92A71671D75CF61A /* PollAddChoiceCell.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PollAddChoiceCell.h; sourceTree = "<group>"; };
 		959BF68C5335ABCBC3A91178 /* PremiumFeatureConfirmView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PremiumFeatureConfirmView.m; sourceTree = "<group>"; };
 		959F85C35C0C40106D779828 /* NotificationErrorView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = NotificationErrorView.xib; sourceTree = "<group>"; };
@@ -3059,6 +3062,7 @@
 		BB36CC334869E8D940A80AB3 /* ResetInvitationConfirmView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ResetInvitationConfirmView.m; sourceTree = "<group>"; };
 		BB5396E56FB685F67C0DA7DE /* help_de.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = help_de.html; sourceTree = "<group>"; };
 		BB779CA4728C63B9B71A50DD /* PeerMediasItem.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PeerMediasItem.h; sourceTree = "<group>"; };
+		BB960B7ED171D009FFA169B0 /* UIAuthenticator.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = UIAuthenticator.h; sourceTree = "<group>"; };
 		BB9DFD02DDFA3937D1F4E6E6 /* AboutViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AboutViewController.m; sourceTree = "<group>"; };
 		BBD1916CF9A30AECB84594D8 /* SearchContentMessageCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = SearchContentMessageCell.xib; sourceTree = "<group>"; };
 		BBDE59D3A83E2696EAC14220 /* PeerCallItemCell.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = PeerCallItemCell.h; sourceTree = "<group>"; };
@@ -3340,6 +3344,7 @@
 		F494DFC51697F845F4A829C5 /* CopyableContent.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CopyableContent.h; sourceTree = "<group>"; };
 		F495C2F17921798ED18A70A5 /* tool.cfg */ = {isa = PBXFileReference; path = tool.cfg; sourceTree = "<group>"; };
 		F49BC4573D6464E7EA66816A /* TimeItem.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TimeItem.m; sourceTree = "<group>"; };
+		F4D47DB5F3DB7B7AE907B2FE /* libwebrtc.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = libwebrtc.xcframework; path = WebRTCFramework/libwebrtc.xcframework; sourceTree = "<group>"; };
 		F4E97E109A624C7594AD4FD3 /* help_ko.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = help_ko.html; sourceTree = "<group>"; };
 		F4FEF520E0152F77EBFB95A5 /* help_nl.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = help_nl.html; sourceTree = "<group>"; };
 		F5361910784F320ACD0488B4 /* MessageItem.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MessageItem.h; sourceTree = "<group>"; };
@@ -3364,7 +3369,6 @@
 		F902DAF3B59B3A3C4EA01343 /* DefaultTabCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = DefaultTabCell.xib; sourceTree = "<group>"; };
 		F9204DCA1D2BDD2746ECEEF4 /* ClearItem.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ClearItem.m; sourceTree = "<group>"; };
 		F93A73329A207EB00852EE88 /* WordCompletionView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WordCompletionView.m; sourceTree = "<group>"; };
-		F9584F6F855056837543B07E /* libwebrtc_objc.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libwebrtc_objc.a; path = "WebRTCFramework/out/Release-iphoneos/libwebrtc_objc.a"; sourceTree = "<group>"; };
 		F97C2ECE7016CBE2F50F08EF /* privacy_policy_es.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = privacy_policy_es.html; sourceTree = "<group>"; };
 		F9AD87FD996355B773B85461 /* DiagnosticCell.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DiagnosticCell.m; sourceTree = "<group>"; };
 		F9CA17C276855E2375975CD9 /* InfoDateItemCell.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = InfoDateItemCell.m; sourceTree = "<group>"; };
@@ -3408,7 +3412,7 @@
 				F8981D3C0BCF4185E7412DAF /* libTwinlifeMytwinlife.a in Frameworks */,
 				7DA987897092597E9FCB3CC3 /* libTwinmeMytwinlife.a in Frameworks */,
 				60463C3AAD431BFFA694ABC0 /* libUtils.a in Frameworks */,
-				0B699F3B1A36104FDDD0A06A /* libwebrtc_objc.a in Frameworks */,
+				E82E826C8BCF9A5691BF0296 /* libwebrtc.xcframework in Frameworks */,
 				208814D487B875C5C16DE815 /* Foundation.framework in Frameworks */,
 				A4BA5C606C56A7F0E82D3023 /* VideoToolbox.framework in Frameworks */,
 				E1AC09B2EBCF2EED2E69A550 /* GLKit.framework in Frameworks */,
@@ -3425,7 +3429,7 @@
 				88C5324E32560D22AD683888 /* libTwinmeCommonMytwinlife.a in Frameworks */,
 				8B7541F933F3271365678340 /* libNotificationMytwinlife.a in Frameworks */,
 				54DCA692CEE237C7659C155E /* libUtils.a in Frameworks */,
-				9103B5FA53A2613F64FF8743 /* libwebrtc_objc.a in Frameworks */,
+				0A413BD3D786F66B53B28969 /* libwebrtc.xcframework in Frameworks */,
 				E70BF3B583BEC9CD8B425570 /* Foundation.framework in Frameworks */,
 				84A12518265D938742C34EB7 /* UIKit.framework in Frameworks */,
 				69EA6D830F588B21E431D4F9 /* CoreGraphics.framework in Frameworks */,
@@ -3444,7 +3448,7 @@
 				9C435A60E60E3A7D3C8F271D /* libTwinlifeTwinme.a in Frameworks */,
 				E1CCDEEFB56C190C10E4E9FC /* libTwinmeTwinme.a in Frameworks */,
 				BF85AEBB5BC50222E3A92C74 /* libUtils.a in Frameworks */,
-				909C4FC66FAD9DCF5F3FBB80 /* libwebrtc_objc.a in Frameworks */,
+				91E06C5DEF3E010CE4A87AAA /* libwebrtc.xcframework in Frameworks */,
 				19FAF7278C92DEB597E9C9F7 /* Foundation.framework in Frameworks */,
 				A03B3A72C6A1C8EFF5E92E42 /* VideoToolbox.framework in Frameworks */,
 				886019B91B2E2AD128DF8C4F /* GLKit.framework in Frameworks */,
@@ -3460,7 +3464,7 @@
 				00AD01B0DC085EA8A87A0C97 /* libTwinmeTwinme.a in Frameworks */,
 				48C10D2ABF972FA702C8E9AC /* libNotificationTwinme.a in Frameworks */,
 				6A266CD634D8F579C5429473 /* libUtils.a in Frameworks */,
-				6C95305E0087F7B2B48659F4 /* libwebrtc_objc.a in Frameworks */,
+				E7DE4E7828C8F3AAB7CF4819 /* libwebrtc.xcframework in Frameworks */,
 				2B1F96AEED32B508E20F1E21 /* Foundation.framework in Frameworks */,
 				0503CF719E67B52B624E3F5B /* UIKit.framework in Frameworks */,
 				655C43153BB2E83E17A45B94 /* CoreData.framework in Frameworks */,
@@ -3479,7 +3483,7 @@
 				CC62B2F8EE1170C254B162EA /* libTwinmeMytwinlife.a in Frameworks */,
 				CA8FC36D04C0BB34761303E3 /* libTwinmeCommonMytwinlife.a in Frameworks */,
 				A284595FDC2FD339B7F6147B /* libNotificationMytwinlife.a in Frameworks */,
-				92A948C2E7BF28D2AEE91029 /* libwebrtc_objc.a in Frameworks */,
+				4AD026DF95B86B6A2AB13F44 /* libwebrtc.xcframework in Frameworks */,
 				FBE59EAE9A88B7B8F835673A /* Foundation.framework in Frameworks */,
 				009DCCFE42501D11F4127C43 /* UIKit.framework in Frameworks */,
 				AB5C62DE5B084EAD7F0F4B2B /* CoreData.framework in Frameworks */,
@@ -3499,7 +3503,7 @@
 				E7CA68022074E60B66A85680 /* libTwinmeCommonTwinme.a in Frameworks */,
 				6B1A5FBFD2EDF1864DCCC0F5 /* libNotificationTwinme.a in Frameworks */,
 				781C353D63CCEFB47A99F517 /* libUtils.a in Frameworks */,
-				AC60773F9A6D253C14D08B01 /* libwebrtc_objc.a in Frameworks */,
+				83BFB4053629C5AE821DB7CF /* libwebrtc.xcframework in Frameworks */,
 				0B23978A9005CCA7D50BE987 /* Foundation.framework in Frameworks */,
 				F8096DE116A02A3A0AF0705A /* UIKit.framework in Frameworks */,
 				4EAE15C3F0EEC15CAD16D332 /* CoreGraphics.framework in Frameworks */,
@@ -3520,7 +3524,7 @@
 				778A03803EB72990BC4974DE /* libTwinmeMytwinlife.a in Frameworks */,
 				7F5BAAF6AE24032B5C23C537 /* libNotificationMytwinlife.a in Frameworks */,
 				AA53F044765C11B61FE8F9D0 /* libUtils.a in Frameworks */,
-				862D00123A86C1D40B05D4E7 /* libwebrtc_objc.a in Frameworks */,
+				0476EA21990954BD9280E0E4 /* libwebrtc.xcframework in Frameworks */,
 				40EFE9FAA7E1D04B5245E96D /* Foundation.framework in Frameworks */,
 				3DF95141B103B9EADDA3C9D2 /* UIKit.framework in Frameworks */,
 				BB7553E9F8662F674EE4199D /* CoreData.framework in Frameworks */,
@@ -3816,7 +3820,7 @@
 				ADE94A208DF340DBE0BEF661 /* GLKit.framework */,
 				7F728F872BF5F2FC957C93D9 /* ImageIO.framework */,
 				27FE64B299E70AE55544F6AB /* libPods-twinme.a */,
-				F9584F6F855056837543B07E /* libwebrtc_objc.a */,
+				F4D47DB5F3DB7B7AE907B2FE /* libwebrtc.xcframework */,
 				73F111DAB77495DF495C1D91 /* LinkPresentation.framework */,
 				D119E0748B714C88C43A026B /* Network.framework */,
 				C6A26D47695C61398C35D77D /* UIKit.framework */,
@@ -5226,6 +5230,8 @@
 				26F6D26833E786B9120D135C /* AuthenticatorRequestViewController.m */,
 				4CC18C489D73CA26DB54FC5F /* AuthenticatorViewController.h */,
 				ABCD61C892247AE9D9ECD5AC /* AuthenticatorViewController.m */,
+				BB960B7ED171D009FFA169B0 /* UIAuthenticator.h */,
+				9541511282DF78BA6CE8E498 /* UIAuthenticator.m */,
 			);
 			path = AuthenticateViewController;
 			sourceTree = "<group>";
@@ -5404,7 +5410,7 @@
 			);
 			sourceTree = "<group>";
 		};
-		"TEMP_2EFB497A-A740-478E-B9DD-2ED2CBDEBEB8" /* twinme-ios */ = {
+		"TEMP_56AC8C30-38C2-45EB-9C22-617A38688EE2" /* twinme-ios */ = {
 			isa = PBXGroup;
 			children = (
 				F3D7EAC1B7BA177B92810F95 /* Twinme.xcconfig */,
@@ -6992,6 +6998,7 @@
 				5B15695336F2A44D35EC5295 /* UIActionConversation.m in Sources */,
 				40F2D23F734053E75DCB6122 /* UIAnnotation.m in Sources */,
 				46C9630E41455C04A7D646E1 /* UIAppInfo.m in Sources */,
+				E5647D14AF35AD31F690C523 /* UIAuthenticator.m in Sources */,
 				A655232B7D027B1284DB07FD /* UIBackupContent.m in Sources */,
 				84FC0CC4D4151501300E9E81 /* UIBackupInfo.m in Sources */,
 				7330C7E019808CEDB5EC4E6F /* UIBackupWord.m in Sources */,
@@ -7456,6 +7463,7 @@
 				A140F9113E676D7A4516373F /* UIActionConversation.m in Sources */,
 				40982E9871041274F3DF9B09 /* UIAnnotation.m in Sources */,
 				5C31D36B191A2DA63A3FB5F1 /* UIAppInfo.m in Sources */,
+				4020ED7A3B0332F39A25B478 /* UIAuthenticator.m in Sources */,
 				F9CF2618A266272A3ADA67AF /* UIBackupContent.m in Sources */,
 				D0CA197E56078AB3A00C1DDE /* UIBackupInfo.m in Sources */,
 				7C54684997F8EED7E3C65CDB /* UIBackupWord.m in Sources */,
@@ -7787,7 +7795,7 @@
 				CURRENT_PROJECT_VERSION = 254;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"\"WebRTCFramework/out/Release-iphoneos\"",
+					"\"WebRTCFramework\"",
 				);
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				HEADER_SEARCH_PATHS = (
@@ -7802,7 +7810,6 @@
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/FMDB\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/KissXML\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/SQLCipher\"",
-					"\"${SRCROOT}/WebRTCFramework/out/Release-iphoneos\"",
 				);
 				MARKETING_VERSION = 17.2;
 				ONLY_ACTIVE_ARCH = YES;
@@ -7830,7 +7837,7 @@
 				CURRENT_PROJECT_VERSION = 254;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"\"WebRTCFramework/out/Release-iphoneos\"",
+					"\"WebRTCFramework\"",
 				);
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Twinme/Twinme-Prefix.pch";
@@ -7846,7 +7853,6 @@
 					"\"$PODS_CONFIGURATION_BUILD_DIR/CocoaLumberjack\"",
 					"\"$PODS_CONFIGURATION_BUILD_DIR/FMDB\"",
 					"\"$PODS_CONFIGURATION_BUILD_DIR/KissXML\"",
-					"\"${SRCROOT}/WebRTCFramework/out/Release-iphoneos\"",
 				);
 				MARKETING_VERSION = 17.2;
 				ONLY_ACTIVE_ARCH = YES;
@@ -7876,7 +7882,7 @@
 				CURRENT_PROJECT_VERSION = 254;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"\"WebRTCFramework/out/Release-iphoneos\"",
+					"\"WebRTCFramework\"",
 				);
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				HEADER_SEARCH_PATHS = (
@@ -7891,7 +7897,6 @@
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/FMDB\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/KissXML\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/SQLCipher\"",
-					"\"${SRCROOT}/WebRTCFramework/out/Release-iphoneos\"",
 				);
 				MARKETING_VERSION = 17.2;
 				ONLY_ACTIVE_ARCH = YES;
@@ -7919,7 +7924,7 @@
 				CURRENT_PROJECT_VERSION = 254;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"\"WebRTCFramework/out/Release-iphoneos\"",
+					"\"WebRTCFramework\"",
 				);
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				HEADER_SEARCH_PATHS = (
@@ -7934,7 +7939,6 @@
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/FMDB\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/KissXML\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/SQLCipher\"",
-					"\"${SRCROOT}/WebRTCFramework/out/Release-iphoneos\"",
 				);
 				MARKETING_VERSION = 17.2;
 				OTHER_LDFLAGS = (
@@ -7961,7 +7965,7 @@
 				CURRENT_PROJECT_VERSION = 254;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"\"WebRTCFramework/out/Release-iphoneos\"",
+					"\"WebRTCFramework\"",
 				);
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Twinme/Twinme-Prefix.pch";
@@ -7977,7 +7981,6 @@
 					"\"$PODS_CONFIGURATION_BUILD_DIR/CocoaLumberjack\"",
 					"\"$PODS_CONFIGURATION_BUILD_DIR/FMDB\"",
 					"\"$PODS_CONFIGURATION_BUILD_DIR/KissXML\"",
-					"\"${SRCROOT}/WebRTCFramework/out/Release-iphoneos\"",
 				);
 				MARKETING_VERSION = 17.2;
 				ONLY_ACTIVE_ARCH = YES;
@@ -8007,7 +8010,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"\"WebRTCFramework/out/Release-iphoneos\"",
+					"\"WebRTCFramework\"",
 				);
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Twinme/Twinme-Prefix.pch";
@@ -8022,7 +8025,6 @@
 					"\"$PODS_CONFIGURATION_BUILD_DIR/CocoaLumberjack\"",
 					"\"$PODS_CONFIGURATION_BUILD_DIR/FMDB\"",
 					"\"$PODS_CONFIGURATION_BUILD_DIR/KissXML\"",
-					"\"${SRCROOT}/WebRTCFramework/out/Release-iphoneos\"",
 				);
 				MARKETING_VERSION = 17.2;
 				ONLY_ACTIVE_ARCH = YES;
@@ -8052,7 +8054,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"\"WebRTCFramework/out/Release-iphoneos\"",
+					"\"WebRTCFramework\"",
 				);
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Twinme/Twinme-Prefix.pch";
@@ -8067,7 +8069,6 @@
 					"\"$PODS_CONFIGURATION_BUILD_DIR/CocoaLumberjack\"",
 					"\"$PODS_CONFIGURATION_BUILD_DIR/FMDB\"",
 					"\"$PODS_CONFIGURATION_BUILD_DIR/KissXML\"",
-					"\"${SRCROOT}/WebRTCFramework/out/Release-iphoneos\"",
 				);
 				MARKETING_VERSION = 17.2;
 				ONLY_ACTIVE_ARCH = YES;
@@ -8125,6 +8126,7 @@
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -8200,6 +8202,7 @@
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -8239,7 +8242,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"\"WebRTCFramework/out/Release-iphoneos\"",
+					"\"WebRTCFramework\"",
 				);
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				HEADER_SEARCH_PATHS = (
@@ -8254,7 +8257,6 @@
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/FMDB\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/KissXML\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/SQLCipher\"",
-					"\"${SRCROOT}/WebRTCFramework/out/Release-iphoneos\"",
 				);
 				OTHER_LDFLAGS = (
 					"$(inherited)",
@@ -8280,7 +8282,7 @@
 				CURRENT_PROJECT_VERSION = 254;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"\"WebRTCFramework/out/Release-iphoneos\"",
+					"\"WebRTCFramework\"",
 				);
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				HEADER_SEARCH_PATHS = (
@@ -8295,7 +8297,6 @@
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/FMDB\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/KissXML\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/SQLCipher\"",
-					"\"${SRCROOT}/WebRTCFramework/out/Release-iphoneos\"",
 				);
 				MARKETING_VERSION = 17.2;
 				OTHER_LDFLAGS = (
@@ -8324,7 +8325,7 @@
 				CURRENT_PROJECT_VERSION = 254;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"\"WebRTCFramework/out/Release-iphoneos\"",
+					"\"WebRTCFramework\"",
 				);
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				HEADER_SEARCH_PATHS = (
@@ -8339,7 +8340,6 @@
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/FMDB\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/KissXML\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/SQLCipher\"",
-					"\"${SRCROOT}/WebRTCFramework/out/Release-iphoneos\"",
 				);
 				MARKETING_VERSION = 17.2;
 				OTHER_LDFLAGS = (
@@ -8369,7 +8369,7 @@
 				CURRENT_PROJECT_VERSION = 254;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"\"WebRTCFramework/out/Release-iphoneos\"",
+					"\"WebRTCFramework\"",
 				);
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				HEADER_SEARCH_PATHS = (
@@ -8384,7 +8384,6 @@
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/FMDB\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/KissXML\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/SQLCipher\"",
-					"\"${SRCROOT}/WebRTCFramework/out/Release-iphoneos\"",
 				);
 				MARKETING_VERSION = 17.2;
 				OTHER_LDFLAGS = (
@@ -8413,7 +8412,7 @@
 				CURRENT_PROJECT_VERSION = 254;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"\"WebRTCFramework/out/Release-iphoneos\"",
+					"\"WebRTCFramework\"",
 				);
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				HEADER_SEARCH_PATHS = (
@@ -8428,7 +8427,6 @@
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/FMDB\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/KissXML\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/SQLCipher\"",
-					"\"${SRCROOT}/WebRTCFramework/out/Release-iphoneos\"",
 				);
 				MARKETING_VERSION = 17.2;
 				OTHER_LDFLAGS = (
@@ -8458,7 +8456,7 @@
 				CURRENT_PROJECT_VERSION = 254;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"\"WebRTCFramework/out/Release-iphoneos\"",
+					"\"WebRTCFramework\"",
 				);
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				HEADER_SEARCH_PATHS = (
@@ -8473,7 +8471,6 @@
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/FMDB\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/KissXML\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/SQLCipher\"",
-					"\"${SRCROOT}/WebRTCFramework/out/Release-iphoneos\"",
 				);
 				MARKETING_VERSION = 17.2;
 				OTHER_LDFLAGS = (
@@ -8501,7 +8498,7 @@
 				COPY_PHASE_STRIP = NO;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
-					"\"WebRTCFramework/out/Release-iphoneos\"",
+					"\"WebRTCFramework\"",
 				);
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				HEADER_SEARCH_PATHS = (
@@ -8516,7 +8513,6 @@
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/FMDB\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/KissXML\"",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/SQLCipher\"",
-					"\"${SRCROOT}/WebRTCFramework/out/Release-iphoneos\"",
 				);
 				OTHER_LDFLAGS = (
 					"$(inherited)",

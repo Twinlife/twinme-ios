@@ -14,6 +14,7 @@
 #import <Photos/Photos.h>
 
 #import <Twinlife/TLConversationService.h>
+#import <Twinlife/TLTwincodeOutboundService.h>
 
 #import "FullScreenMediaViewController.h"
 #import "InfoMediaViewController.h"
@@ -37,6 +38,12 @@
 #import "UIView+Toast.h"
 #import "DeleteConfirmView.h"
 #import "FullScreenMediaCollectionView.h"
+#import "MenuReactionView.h"
+#import "AnnotationsView.h"
+#import "UIAnnotation.h"
+#import <TwinmeCommon/UIReaction.h>
+#import <TwinmeCommon/AnnotationCell.h>
+#import <TwinmeCommon/AnnotationCountCell.h>
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -51,7 +58,9 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
 // Interface: FullScreenMediaViewController ()
 //
 
-@interface FullScreenMediaViewController ()<UICollectionViewDelegate, UICollectionViewDataSource, FullScreenMediaDelegate, ConversationFilesServiceDelegate, BottomSheetViewDelegate>
+@interface FullScreenMediaViewController ()<UICollectionViewDelegate, UICollectionViewDataSource,
+    FullScreenMediaDelegate, ConversationFilesServiceDelegate, BottomSheetViewDelegate, MenuReactionDelegate,
+    AnnotationsViewDelegate, UIGestureRecognizerDelegate>
 
 @property (weak, nonatomic) IBOutlet FullScreenMediaCollectionView *mediaCollectionView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *headerViewHeightConstraint;
@@ -78,6 +87,11 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
 @property (weak, nonatomic) IBOutlet UIView *saveItemView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *saveItemImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIView *saveItemImageView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *reactionViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *reactionViewLeadingConstraint;
+@property (weak, nonatomic) IBOutlet UIView *reactionView;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *reactionImageViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet UIImageView *reactionImageView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *muteViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *muteViewTrailingConstraint;
 @property (weak, nonatomic) IBOutlet UIView *muteView;
@@ -88,6 +102,7 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
 @property (weak, nonatomic) IBOutlet UIView *deleteItemView;
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *deleteItemImageViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIView *deleteItemImageView;
+@property (nonatomic) MenuReactionView *menuReactionView;
 
 @property (nonatomic) ConversationFilesService *conversationFileService;
 @property (nonatomic) NSUUID *conversationId;
@@ -97,6 +112,7 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
 @property (nonatomic) Item *currentItem;
 @property (nonatomic) NSInteger currentItemIndex;
 @property (nonatomic, nullable) TLDescriptorId *startDescriptorId;
+@property (nonatomic, nullable) TLDescriptorId *reactionDescriptorId;
 @property (nonatomic) BOOL initScroll;
 @property (nonatomic) BOOL startVideo;
 
@@ -162,6 +178,9 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
     DDLogVerbose(@"%@ viewWillDisappear", LOG_TAG);
     
     [super viewWillDisappear:animated];
+
+    self.menuReactionView.hidden = YES;
+    self.reactionDescriptorId = nil;
     
     if (self.videoItem) {
         [self.videoItem stopVideo];
@@ -232,6 +251,33 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
 - (void)onGetDescriptors:(NSArray *)descriptors {
     DDLogVerbose(@"%@ onGetDescriptors: %@", LOG_TAG, descriptors);
         
+}
+
+- (void)onUpdateAnnotationWithDescriptor:(TLDescriptor *)descriptor {
+    DDLogVerbose(@"%@ onUpdateAnnotationWithDescriptor: %@", LOG_TAG, descriptor);
+
+    NSUInteger index = [self.items indexOfObjectPassingTest:^BOOL(Item *item, NSUInteger itemIndex, BOOL *stop) {
+        return [item.descriptorId isEqual:descriptor.descriptorId];
+    }];
+    
+    if (index == NSNotFound) {
+        return;
+    }
+
+    Item *item = self.items[index];
+    [item updateAnnotationsWithDescriptor:descriptor];
+    
+    NSIndexPath *indexPath = [NSIndexPath indexPathForItem:index inSection:0];
+    UICollectionViewCell *cell = [self.mediaCollectionView cellForItemAtIndexPath:indexPath];
+    if ([cell isKindOfClass:[FullScreenImageCell class]]) {
+        FullScreenImageCell *fullScreenImageCell = (FullScreenImageCell *)cell;
+        [fullScreenImageCell reloadAnnotations];
+        [fullScreenImageCell updateAnnotationsVisibility:self.hideAction];
+    } else if ([cell isKindOfClass:[FullScreenVideoCell class]]) {
+        FullScreenVideoCell *fullScreenVideoCell = (FullScreenVideoCell *)cell;
+        [fullScreenVideoCell reloadAnnotations];
+        [fullScreenVideoCell updateAnnotationsVisibility:self.hideAction];
+    }
 }
 
 - (void)onMarkDescriptorDeleted:(TLDescriptor *)descriptor {
@@ -348,12 +394,15 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
     
     if (item.type == ItemTypeImage || item.type == ItemTypePeerImage) {
         FullScreenImageCell *fullScreenImageCell = [collectionView dequeueReusableCellWithReuseIdentifier:FULL_SCREEN_IMAGE_CELL_IDENTIFIER forIndexPath:indexPath];
+        fullScreenImageCell.fullScreenMediaDelegate = self;
         [fullScreenImageCell bindWithItem:item];
+        [fullScreenImageCell updateAnnotationsVisibility:self.hideAction];
         return fullScreenImageCell;
     } else {
         FullScreenVideoCell *fullScreenVideoCell = [collectionView dequeueReusableCellWithReuseIdentifier:FULL_SCREEN_VIDEO_CELL_IDENTIFIER forIndexPath:indexPath];
         fullScreenVideoCell.fullScreenMediaDelegate = self;
         [fullScreenVideoCell bindWithItem:item];
+        [fullScreenVideoCell updateAnnotationsVisibility:self.hideAction];
         return fullScreenVideoCell;
     }
 }
@@ -394,7 +443,18 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
 }
 
 - (void)collectionView:(UICollectionView *)collectionView willDisplayCell:(UICollectionViewCell *)cell forItemAtIndexPath:(NSIndexPath *)indexPath {
-                
+    DDLogVerbose(@"%@ collectionView: %@ willDisplayCell: %@ forItemAtIndexPath: %@", LOG_TAG, collectionView, cell, indexPath);
+
+    if ([cell isKindOfClass:[FullScreenImageCell class]]) {
+        FullScreenImageCell *fullScreenImageCell = (FullScreenImageCell *)cell;
+        [fullScreenImageCell reloadAnnotations];
+        [fullScreenImageCell updateAnnotationsVisibility:self.hideAction];
+    } else if ([cell isKindOfClass:[FullScreenVideoCell class]]) {
+        FullScreenVideoCell *fullScreenVideoCell = (FullScreenVideoCell *)cell;
+        [fullScreenVideoCell reloadAnnotations];
+        [fullScreenVideoCell updateAnnotationsVisibility:self.hideAction];
+    }
+
     if (indexPath.row < [self.items count]) {
         Item *item = [self.items objectAtIndex:indexPath.row];
         
@@ -445,12 +505,17 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
     DDLogVerbose(@"%@ scrollViewDidEndDecelerating: %@", LOG_TAG, scrollView);
     
     if (scrollView == self.mediaCollectionView) {
+        self.menuReactionView.hidden = YES;
+        self.reactionDescriptorId = nil;
         [self updateCurrentItem:NO];
     }
 }
 
 - (void)didTapContent {
     DDLogVerbose(@"%@ didTapContent", LOG_TAG);
+
+    self.menuReactionView.hidden = YES;
+    self.reactionDescriptorId = nil;
     
     if (self.hideAction) {
         self.hideAction = NO;
@@ -463,6 +528,68 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
     }
     
     self.mediaCollectionView.isVideoControlVisible = !self.hideAction;
+    [self updateAnnotationVisibility];
+}
+
+- (void)updateAnnotationVisibility {
+    DDLogVerbose(@"%@ updateAnnotationVisibility", LOG_TAG);
+
+    for (UICollectionViewCell *cell in self.mediaCollectionView.visibleCells) {
+        if ([cell isKindOfClass:[FullScreenImageCell class]]) {
+            FullScreenImageCell *fullScreenImageCell = (FullScreenImageCell *)cell;
+            [fullScreenImageCell updateAnnotationsVisibility:self.hideAction];
+        } else if ([cell isKindOfClass:[FullScreenVideoCell class]]) {
+            FullScreenVideoCell *fullScreenVideoCell = (FullScreenVideoCell *)cell;
+            [fullScreenVideoCell updateAnnotationsVisibility:self.hideAction];
+        }
+    }
+}
+
+- (void)didTapAnnotationWithDescriptorId:(nonnull TLDescriptorId *)descriptorId {
+    DDLogVerbose(@"%@ didTapAnnotationWithDescriptorId: %@", LOG_TAG, descriptorId);
+
+    [self hapticFeedBack:UIImpactFeedbackStyleHeavy];
+    
+    __weak typeof(self) weakSelf = self;
+    [self.conversationFileService listAnnotationsWithDescriptorId:descriptorId withBlock:^(NSDictionary<NSUUID *, NSArray<TLDescriptorAnnotationPair *> *> *annotations) {
+        FullScreenMediaViewController *strongSelf = weakSelf;
+        if (!strongSelf) {
+            return;
+        }
+        
+        NSMutableArray<UIAnnotation *> *uiAnnotations = [[NSMutableArray alloc] init];
+        for (NSArray<TLDescriptorAnnotationPair *> *pairs in annotations.allValues) {
+            for (TLDescriptorAnnotationPair *pair in pairs) {
+                if (pair.annotation.type == TLDescriptorAnnotationTypeLike) {
+                    UIReaction *reaction = [[UIReaction alloc] initWithDescriptorAnnotationValue:pair.annotation.value];
+                    UIImage *avatar = [strongSelf.conversationFileService getAnnotationAvatarWithTwincode:pair.twincodeOutbound];
+                    UIAnnotation *annotation = [[UIAnnotation alloc] initWithType:TLDescriptorAnnotationTypeLike reaction:reaction name:pair.twincodeOutbound.name avatar:avatar value:0];
+                    [uiAnnotations addObject:annotation];
+                    break;
+                }
+            }
+        }
+        
+        dispatch_async(dispatch_get_main_queue(), ^{
+            FullScreenMediaViewController *fullScreenMediaViewController = weakSelf;
+            if (!fullScreenMediaViewController || ![fullScreenMediaViewController.currentItem.descriptorId isEqual:descriptorId] || uiAnnotations.count == 0) {
+                return;
+            }
+            AnnotationsView *annotationsView = [[AnnotationsView alloc] init];
+            annotationsView.forceDarkMode = YES;
+            annotationsView.annotationsViewDelegate = fullScreenMediaViewController;
+            [fullScreenMediaViewController.view addSubview:annotationsView];
+            [annotationsView openMenu:uiAnnotations];
+        });
+    }];
+}
+
+#pragma mark - AnnotationsViewDelegate
+
+- (void)cancelAnnotationView:(AnnotationsView *)annotationsView {
+    DDLogVerbose(@"%@ cancelAnnotationView: %@", LOG_TAG, annotationsView);
+
+    [annotationsView removeFromSuperview];
 }
 
 #pragma mark - BottomSheetViewDelegate
@@ -505,7 +632,8 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
 
 
 - (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator {
-    
+    self.menuReactionView.hidden = YES;
+
     self.currentItemIndex = [self getCurrentIndex];
     
     [self getVisibleItem];
@@ -554,6 +682,7 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
     [self.mediaCollectionView reloadData];
     
     UITapGestureRecognizer *tapMediaGesture = [[UITapGestureRecognizer alloc]initWithTarget:self action:@selector(handleMediaTapGesture:)];
+    tapMediaGesture.delegate = self;
     [self.mediaCollectionView addGestureRecognizer:tapMediaGesture];
         
     self.headerViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
@@ -673,6 +802,36 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
     
     self.saveItemImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.saveItemImageView.tintColor = [UIColor whiteColor];
+
+    self.reactionViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.reactionViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
+    self.reactionView.userInteractionEnabled = YES;
+    self.reactionView.isAccessibilityElement = YES;
+    self.reactionView.accessibilityLabel = TwinmeLocalizedString(@"info_item_view_reactions", nil);
+    [self.reactionView addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleReactionViewTapGesture:)]];
+
+    if (@available(iOS 26.0, *)) {
+        UIVisualEffectView *effectView = [[UIVisualEffectView alloc]initWithEffect:[UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular]];
+        effectView.frame = self.reactionView.bounds;
+        effectView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        effectView.userInteractionEnabled = NO;
+        effectView.layer.cornerRadius = self.reactionViewHeightConstraint.constant * 0.5;
+        effectView.clipsToBounds = YES;
+        [self.reactionView insertSubview:effectView atIndex:0];
+    } else {
+        self.reactionView.backgroundColor = [UIColor colorWithWhite:0 alpha:0.3];
+        self.reactionView.layer.cornerRadius = self.reactionViewHeightConstraint.constant * 0.5;
+        self.reactionView.clipsToBounds = YES;
+    }
+
+    self.reactionImageViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    self.reactionImageView.tintColor = [UIColor whiteColor];
+
+    self.menuReactionView = [[MenuReactionView alloc] init];
+    self.menuReactionView.forceDarkMode = YES;
+    self.menuReactionView.hidden = YES;
+    self.menuReactionView.menuReactionDelegate = self;
+    [self.view addSubview:self.menuReactionView];
     
     self.muteViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
     self.muteViewTrailingConstraint.constant *= Design.WIDTH_RATIO;
@@ -748,6 +907,11 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
     DDLogVerbose(@"%@ handleMediaTapGesture: %@", LOG_TAG, sender);
     
     if (sender.state == UIGestureRecognizerStateEnded) {
+        if (!self.menuReactionView.hidden) {
+            self.menuReactionView.hidden = YES;
+            self.reactionDescriptorId = nil;
+            return;
+        }
         
         if (self.hideAction) {
             self.hideAction = NO;
@@ -758,7 +922,23 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
             self.footerView.hidden = YES;
             self.headerView.hidden = YES;
         }
+        [self updateAnnotationVisibility];
     }
+}
+
+#pragma mark - UIGestureRecognizerDelegate
+
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch {
+    DDLogVerbose(@"%@ gestureRecognizer: %@ shouldReceiveTouch: %@", LOG_TAG, gestureRecognizer, touch);
+
+    UIView *view = touch.view;
+    while (view && view != self.mediaCollectionView) {
+        if ([view isKindOfClass:[AnnotationCell class]] || [view isKindOfClass:[AnnotationCountCell class]]) {
+            return NO;
+        }
+        view = view.superview;
+    }
+    return YES;
 }
 
 - (void)handleCloseTapGesture:(UITapGestureRecognizer *)sender {
@@ -886,6 +1066,79 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
             }
         }
     }
+}
+
+- (void)handleReactionViewTapGesture:(UITapGestureRecognizer *)sender {
+    DDLogVerbose(@"%@ handleReactionViewTapGesture: %@", LOG_TAG, sender);
+
+    if (sender.state != UIGestureRecognizerStateEnded) {
+        return;
+    }
+
+    if (!self.menuReactionView.hidden) {
+        self.menuReactionView.hidden = YES;
+        self.reactionDescriptorId = nil;
+        return;
+    }
+
+    [self updateCurrentItem:NO];
+    if (!self.currentItem || !self.currentItem.descriptorId) {
+        return;
+    }
+
+    TLDescriptorId *descriptorId = self.currentItem.descriptorId;
+    self.reactionDescriptorId = descriptorId;
+    CGRect menuFrame = self.menuReactionView.frame;
+    menuFrame.origin.y = CGRectGetMinY(self.footerView.frame) - menuFrame.size.height;
+    self.menuReactionView.frame = menuFrame;
+
+    NSUUID *twincodeOutboundId = self.originator.twincodeOutboundId;
+    if (!twincodeOutboundId) {
+        [self.menuReactionView openMenu:self.currentItem.isPeerItem displayAvatar:NO reactionType:-1];
+        self.menuReactionView.hidden = NO;
+        [self.view bringSubviewToFront:self.menuReactionView];
+        return;
+    }
+
+    __weak typeof(self) weakSelf = self;
+    [self.conversationFileService listAnnotationsWithDescriptorId:descriptorId
+                                                         withBlock:^(NSDictionary<NSUUID *,
+                                                                     NSArray<TLDescriptorAnnotationPair *> *> *annotations) {
+        NSInteger reactionType = -1;
+        for (TLDescriptorAnnotationPair *pair in annotations[twincodeOutboundId]) {
+            if (pair.annotation.type == TLDescriptorAnnotationTypeLike) {
+                reactionType = (NSInteger)pair.annotation.value;
+                break;
+            }
+        }
+
+        dispatch_async(dispatch_get_main_queue(), ^{
+            FullScreenMediaViewController *strongSelf = weakSelf;
+            if (!strongSelf || ![strongSelf.reactionDescriptorId isEqual:descriptorId]) {
+                return;
+            }
+            [strongSelf.menuReactionView openMenu:strongSelf.currentItem.isPeerItem
+                                    displayAvatar:NO reactionType:reactionType];
+            strongSelf.menuReactionView.hidden = NO;
+            [strongSelf.view bringSubviewToFront:strongSelf.menuReactionView];
+        });
+    }];
+}
+
+#pragma mark - MenuReactionDelegate
+
+- (void)selectReaction:(UIReaction *)uiReaction {
+    DDLogVerbose(@"%@ selectReaction: %@", LOG_TAG, uiReaction);
+
+    if (self.reactionDescriptorId) {
+        [self.conversationFileService toggleAnnotationWithDescriptorId:self.reactionDescriptorId
+                                                                  type:TLDescriptorAnnotationTypeLike
+                                                                 value:(int)uiReaction.reactionType];
+        [self.twinmeApplication updateReactionOrder:uiReaction.reactionType];
+    }
+
+    self.menuReactionView.hidden = YES;
+    self.reactionDescriptorId = nil;
 }
 
 - (void)handleSaveViewTapGesture:(UITapGestureRecognizer *)sender {
@@ -1064,6 +1317,9 @@ static NSString *FULL_SCREEN_VIDEO_CELL_IDENTIFIER = @"FullScreenVideoCellIdenti
     if (lastIndex == self.currentItemIndex && !forceUpdate) {
         return;
     }
+
+    self.menuReactionView.hidden = YES;
+    self.reactionDescriptorId = nil;
     
     if (self.currentItem && lastIndex != -1) {
         if (self.currentItem.type == ItemTypeVideo || self.currentItem.type == ItemTypePeerVideo) {

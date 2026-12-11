@@ -255,6 +255,11 @@ static NSString *REACTION_CELL_IDENTIFIER = @"ReactionCellIdentifier";
     DDLogVerbose(@"%@ updateColor", LOG_TAG);
     
     UIColor *backgroundColor = Design.MENU_REACTION_BACKGROUND_COLOR;
+    
+    if (self.forceDarkMode) {
+        backgroundColor = [UIColor colorWithRed:72./255. green:72./255. blue:72./255. alpha:1];
+    }
+
     UIColor *transparentBackgroundColor = [backgroundColor colorWithAlphaComponent:0];
     CGColorRef opaqueColor = backgroundColor.CGColor;
     CGColorRef transparentColor = transparentBackgroundColor.CGColor;

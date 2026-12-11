@@ -108,7 +108,7 @@ static NSString *ANNOTATION_INFO_CELL_IDENTIFIER = @"AnnotationInfoCellIdentifie
     
     UIAnnotation *uiAnnotation = [self.annotationsArray objectAtIndex:indexPath.row];
     BOOL hideSeparator = indexPath.row + 1 == self.annotationsArray.count ? YES : NO;
-    [cell bindWithAnnotation:uiAnnotation hideSeparator:hideSeparator backgroundColor:Design.BOTTOM_SHEET_BACKGROUND_COLOR];
+    [cell bindWithAnnotation:uiAnnotation hideSeparator:hideSeparator backgroundColor:self.forceDarkMode ? [UIColor clearColor] : Design.BOTTOM_SHEET_BACKGROUND_COLOR nameColor:self.forceDarkMode ? [UIColor whiteColor] : Design.FONT_COLOR_DEFAULT];
             
     return cell;
 }
@@ -137,7 +137,7 @@ static NSString *ANNOTATION_INFO_CELL_IDENTIFIER = @"AnnotationInfoCellIdentifie
     self.tableViewBottomConstraint.constant = safeAreaInset;
     
     self.tableView.scrollEnabled = NO;
-    self.tableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
+    self.tableView.backgroundColor = [UIColor clearColor];
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     self.tableView.delegate = self;
     self.tableView.dataSource = self;
@@ -148,7 +148,7 @@ static NSString *ANNOTATION_INFO_CELL_IDENTIFIER = @"AnnotationInfoCellIdentifie
     DDLogVerbose(@"%@ reloadData", LOG_TAG);
     
     [self.tableView reloadData];
-    self.tableView.backgroundColor = Design.BOTTOM_SHEET_BACKGROUND_COLOR;
+    self.tableView.backgroundColor = [UIColor clearColor];
 }
 
 #pragma mark - Private methods

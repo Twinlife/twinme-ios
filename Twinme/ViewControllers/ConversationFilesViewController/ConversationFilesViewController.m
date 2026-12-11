@@ -295,6 +295,17 @@ typedef enum {
     [self reloadData];
 }
 
+- (void)onUpdateAnnotationWithDescriptor:(TLDescriptor *)descriptor {
+    DDLogVerbose(@"%@ onUpdateAnnotationWithDescriptor: %@", LOG_TAG, descriptor);
+
+    for (Item *item in self.items) {
+        if ([item.descriptorId isEqual:descriptor.descriptorId]) {
+            [item updateAnnotationsWithDescriptor:descriptor];
+            break;
+        }
+    }
+}
+
 - (void)onMarkDescriptorDeleted:(TLDescriptor *)descriptor {
     DDLogVerbose(@"%@ onMarkDescriptorDeleted: %@", LOG_TAG, descriptor);
     

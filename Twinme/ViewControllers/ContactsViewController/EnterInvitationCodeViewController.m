@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2025 twinlife SA.
+ *  Copyright (c) 2025-2026 twinlife SA.
  *  SPDX-License-Identifier: AGPL-3.0-only
  *
  *  Contributors:
@@ -14,10 +14,11 @@
 
 #import <TwinmeCommon/AlertMessageView.h>
 #import <TwinmeCommon/DefaultConfirmView.h>
+#import <TwinmeCommon/InvitationCodeService.h>
+
 #import "InvitationCodeConfirmView.h"
 #import "TwinmeTextField.h"
-
-#import <TwinmeCommon/InvitationCodeService.h>
+#import "UIView+Toast.h"
 
 #if 0
 static const int ddLogLevel = DDLogLevelVerbose;
@@ -70,6 +71,7 @@ static const CGFloat DESIGN_TEXTFIELD_MARGIN = 20;
 
 @property (nonatomic) InvitationCodeService *invitationCodeService;
 @property (nonatomic, nullable) TLTwincodeOutbound *twincodeOutbound;
+@property (nonatomic, nullable) NSDate *lastUnauthorizedCharacterToastDate;
 
 @end
 
@@ -331,7 +333,20 @@ static const CGFloat DESIGN_TEXTFIELD_MARGIN = 20;
     [alphanumericCharacterSet removeCharactersInString:@"015"];
     NSCharacterSet *characterSet = [NSCharacterSet characterSetWithCharactersInString:string];
     
-    return [alphanumericCharacterSet isSupersetOfSet:characterSet] && textField.text.length + (string.length - range.length) <= 1;
+    BOOL isAllowCharacter = [alphanumericCharacterSet isSupersetOfSet:characterSet];
+    NSCharacterSet *unauthorizedDigits = [NSCharacterSet characterSetWithCharactersInString:@"015"];
+    if (!isAllowCharacter && [string rangeOfCharacterFromSet:unauthorizedDigits].location != NSNotFound) {
+        NSDate *now = [NSDate date];
+        if (!self.lastUnauthorizedCharacterToastDate || [now timeIntervalSinceDate:self.lastUnauthorizedCharacterToastDate] >= [CSToastManager defaultDuration]) {
+            UIWindow *window = [self currentWindow];
+            if (window) {
+                [window makeToast:TwinmeLocalizedString(@"enter_invitation_code_view_unauthorized_character", nil)];
+                self.lastUnauthorizedCharacterToastDate = now;
+            }
+        }
+    }
+    
+    return isAllowCharacter && textField.text.length + (string.length - range.length) <= 1;
 }
 
 - (void)textFieldDidChange:(UITextField *)textField {

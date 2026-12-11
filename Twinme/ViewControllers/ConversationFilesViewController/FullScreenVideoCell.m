@@ -21,6 +21,9 @@
 #import "VideoItem.h"
 #import "PeerVideoItem.h"
 #import <TwinmeCommon/Item.h>
+#import <TwinmeCommon/ItemCell.h>
+#import <TwinmeCommon/AnnotationCell.h>
+#import <TwinmeCommon/AnnotationCountCell.h>
 #import "UIPreviewMedia.h"
 
 #import <Utils/NSString+Utils.h>
@@ -40,12 +43,21 @@ static NSArray* DESIGN_BACKGROUND_GRADIENT_COLORS_BLACK;
 static const CGFloat DESIGN_ACTION_PREVIEW_HEIGHT = 420;
 static const CGFloat DESIGN_ACTION_CONTAINER_INSET = 40;
 static const CGFloat DESIGN_ACTION_CONTAINER_RADIUS = 24;
+static NSString *ANNOTATION_CELL_IDENTIFIER = @"AnnotationCellIdentifier";
+static NSString *ANNOTATION_COUNT_CELL_IDENTIFIER = @"AnnotationCountCellIdentifier";
 
 //
 // Interface: FullScreenVideoCell ()
 //
 
-@interface FullScreenVideoCell ()
+@interface FullScreenVideoCell ()<UICollectionViewDataSource, UICollectionViewDelegateFlowLayout,
+    AnnotationActionDelegate>
+
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *annotationCollectionViewBottomConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *annotationCollectionViewLeadingConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *annotationCollectionViewHeightConstraint;
+@property (weak, nonatomic) IBOutlet NSLayoutConstraint *annotationCollectionViewWidthConstraint;
+@property (weak, nonatomic) IBOutlet UICollectionView *annotationCollectionView;
 
 @property (weak, nonatomic) IBOutlet NSLayoutConstraint *actionViewHeightConstraint;
 @property (weak, nonatomic) IBOutlet UIView *actionView;
@@ -77,6 +89,8 @@ static const CGFloat DESIGN_ACTION_CONTAINER_RADIUS = 24;
 @property (nonatomic) TLVideoDescriptor *videoDescriptor;
 @property (nonatomic) AudioSessionManager *audioSessionManager;
 @property (nonatomic) BOOL playbackRequested;
+@property (nonatomic, nullable) Item *item;
+@property (nonatomic) BOOL annotationsHidden;
 
 @end
 
@@ -186,6 +200,20 @@ static const CGFloat DESIGN_ACTION_CONTAINER_RADIUS = 24;
     self.slider.minimumTrackTintColor = [UIColor whiteColor];
     self.slider.maximumTrackTintColor = DESIGN_BAR_COLOR;
     [self.slider addTarget:self action:@selector(sliderValueChanged:) forControlEvents:UIControlEventValueChanged];
+
+    self.annotationCollectionViewBottomConstraint.constant *= Design.HEIGHT_RATIO;
+    self.annotationCollectionViewLeadingConstraint.constant *= Design.WIDTH_RATIO;
+    self.annotationCollectionViewHeightConstraint.constant *= Design.HEIGHT_RATIO;
+    UICollectionViewFlowLayout *layout = [[UICollectionViewFlowLayout alloc] init];
+    layout.scrollDirection = UICollectionViewScrollDirectionHorizontal;
+    layout.minimumLineSpacing = 0;
+    layout.minimumInteritemSpacing = 0;
+    self.annotationCollectionView.collectionViewLayout = layout;
+    self.annotationCollectionView.dataSource = self;
+    self.annotationCollectionView.delegate = self;
+    self.annotationCollectionView.backgroundColor = [UIColor clearColor];
+    [self.annotationCollectionView registerNib:[UINib nibWithNibName:@"AnnotationCell" bundle:nil] forCellWithReuseIdentifier:ANNOTATION_CELL_IDENTIFIER];
+    [self.annotationCollectionView registerNib:[UINib nibWithNibName:@"AnnotationCountCell" bundle:nil] forCellWithReuseIdentifier:ANNOTATION_COUNT_CELL_IDENTIFIER];
 }
 
 - (void)prepareForReuse {
@@ -193,6 +221,9 @@ static const CGFloat DESIGN_ACTION_CONTAINER_RADIUS = 24;
     
     [self resetVideo];
     self.actionView.hidden = NO;
+    self.item = nil;
+    self.annotationsHidden = NO;
+    self.annotationCollectionView.hidden = YES;
 
     [super prepareForReuse];
 }
@@ -231,6 +262,8 @@ static const CGFloat DESIGN_ACTION_CONTAINER_RADIUS = 24;
 - (void)bindWithItem:(Item *)item {
     DDLogVerbose(@"%@ bindWithItem: %@", LOG_TAG, item);
 
+    self.item = item;
+    
     [self resetVideo];
     
     if (item.isPeerItem) {
@@ -241,6 +274,8 @@ static const CGFloat DESIGN_ACTION_CONTAINER_RADIUS = 24;
         self.videoDescriptor = videoItem.videoDescriptor;
     }
     
+    [self reloadAnnotations];
+
     if (self.videoDescriptor) {
         self.messageLabel.hidden = YES;
         NSURL *videoURL = [self.videoDescriptor getURL];
@@ -252,15 +287,33 @@ static const CGFloat DESIGN_ACTION_CONTAINER_RADIUS = 24;
             self.playerLayer.videoGravity = AVLayerVideoGravityResizeAspect;
             [self.contentView.layer addSublayer:self.playerLayer];
             [self.contentView bringSubviewToFront:self.actionView];
+            [self.contentView bringSubviewToFront:self.annotationCollectionView];
             [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(itemDidFinishPlaying) name:AVPlayerItemDidPlayToEndTimeNotification object:self.videoPlayer.currentItem];
         }
     }
+}
+
+- (void)reloadAnnotations {
+    DDLogVerbose(@"%@ reloadAnnotations", LOG_TAG);
+
+    self.annotationCollectionViewWidthConstraint.constant = MIN([self annotationCollectionWidth], self.bounds.size.width);
+    [self updateAnnotationsVisibility:self.annotationsHidden];
+    [self.annotationCollectionView reloadData];
+}
+
+- (void)updateAnnotationsVisibility:(BOOL)hidden {
+    DDLogVerbose(@"%@ setAnnotationsHidden: %@", LOG_TAG, hidden ? @"YES" : @"NO");
+
+    self.annotationsHidden = hidden;
+    self.annotationCollectionView.hidden = hidden || self.item.likeDescriptorAnnotations.count == 0;
 }
 
 - (void)bindWithPreviewMedia:(nonnull UIPreviewMedia *)previewMedia {
     DDLogVerbose(@"%@ bindWithPreviewMedia: %@", LOG_TAG, previewMedia);
 
     [self resetVideo];
+    self.item = nil;
+    self.annotationCollectionView.hidden = YES;
     
     NSURL *videoURL = previewMedia.url;
     
@@ -304,6 +357,57 @@ static const CGFloat DESIGN_ACTION_CONTAINER_RADIUS = 24;
             self.videoTimerLabel.text = @"";
         }
     }
+}
+
+#pragma mark - UICollectionViewDataSource
+
+- (NSInteger)numberOfSectionsInCollectionView:(UICollectionView *)collectionView {
+    DDLogVerbose(@"%@ numberOfSectionsInCollectionView: %@", LOG_TAG, collectionView);
+
+    return 1;
+}
+
+- (NSInteger)collectionView:(UICollectionView *)collectionView numberOfItemsInSection:(NSInteger)section {
+    DDLogVerbose(@"%@ collectionView: %@ numberOfItemsInSection: %ld", LOG_TAG, collectionView, (long)section);
+
+    return self.item.likeDescriptorAnnotations.count;
+}
+
+- (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath {
+    DDLogVerbose(@"%@ collectionView: %@ cellForItemAtIndexPath: %@", LOG_TAG, collectionView, indexPath);
+
+    AnnotationWithCount *annotation = self.item.likeDescriptorAnnotations[indexPath.item];
+    if (annotation.count == 1) {
+        AnnotationCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:ANNOTATION_CELL_IDENTIFIER forIndexPath:indexPath];
+        cell.annotationActionDelegate = self;
+        cell.forceDarkMode = YES;
+        [cell bindWithAnnotation:annotation.annotation descriptorId:self.item.descriptorId isPeerItem:YES];
+        return cell;
+    }
+
+    AnnotationCountCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:ANNOTATION_COUNT_CELL_IDENTIFIER forIndexPath:indexPath];
+    cell.annotationActionDelegate = self;
+    cell.forceDarkMode = YES;
+    [cell bindWithAnnotation:annotation.annotation count:annotation.count descriptorId:self.item.descriptorId isPeerItem:YES];
+    return cell;
+}
+
+#pragma mark - UICollectionViewDelegateFlowLayout
+
+- (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout sizeForItemAtIndexPath:(NSIndexPath *)indexPath {
+    DDLogVerbose(@"%@ collectionView: %@ layout: %@ sizeForItemAtIndexPath: %@", LOG_TAG, collectionView, collectionViewLayout, indexPath);
+
+    AnnotationWithCount *annotation = self.item.likeDescriptorAnnotations[indexPath.item];
+    CGFloat width = annotation.count == 1 ? Design.ANNOTATION_CELL_WIDTH_NORMAL : Design.ANNOTATION_CELL_WIDTH_LARGE;
+    return CGSizeMake(width, self.annotationCollectionViewHeightConstraint.constant);
+}
+
+#pragma mark - AnnotationActionDelegate
+
+- (void)didTapAnnotation:(TLDescriptorId *)descriptorId {
+    DDLogVerbose(@"%@ didTapAnnotation: %@", LOG_TAG, descriptorId);
+
+    [self.fullScreenMediaDelegate didTapAnnotationWithDescriptorId:descriptorId];
 }
 
 - (IBAction)sliderValueChanged:(UISlider *)sender {
@@ -463,5 +567,26 @@ static const CGFloat DESIGN_ACTION_CONTAINER_RADIUS = 24;
     }
 }
 
+- (CGFloat)annotationCollectionWidth {
+    DDLogVerbose(@"%@ annotationCollectionWidth", LOG_TAG);
+    
+    CGFloat width = 0;
+        
+    for (AnnotationWithCount *descriptorAnnotation in self.item.likeDescriptorAnnotations) {
+        width += [self annotationWidth:descriptorAnnotation];
+    }
+    
+    return width;
+}
+
+- (CGFloat)annotationWidth:(AnnotationWithCount *)annotation {
+    DDLogVerbose(@"%@ annotationWidth: %@", LOG_TAG, annotation);
+
+    if (annotation.count == 1) {
+        return Design.ANNOTATION_CELL_WIDTH_NORMAL;
+    } else {
+        return Design.ANNOTATION_CELL_WIDTH_LARGE;
+    }
+}
 
 @end

@@ -52472,6 +52472,436 @@
         }
       }
     },
+    "authenticator_view_delete_message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل أنت متأكد من رغبتك في إزالة %@ من الخدمات المقترنة بالتطبيق على هذا الجهاز؟"
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сигурни ли сте, че искате да премахнете %@ от услугите, сдвоени с приложението на това устройство?"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opravdu chcete odstranit %@ ze služeb spárovaných s aplikací na tomto zařízení?"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er du sikker på, at du vil fjerne %@ fra de tjenester, der er parret med applikationen på denne enhed?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sind Sie sicher, dass Sie %@ aus den Diensten entfernen möchten, die auf diesem Gerät mit der Anwendung verknüpft sind?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Είστε βέβαιοι ότι θέλετε να αφαιρέσετε το %@ από τις υπηρεσίες που είναι συζευγμένες με την εφαρμογή σε αυτήν τη συσκευή;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Are you sure you want to remove %@ from the services paired with the application on this device?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Seguro que quieres eliminar %@ de los servicios vinculados a la aplicación en este dispositivo?"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آیا مطمئن هستید که می‌خواهید %@ را از سرویس‌های مرتبط با برنامه در این دستگاه حذف کنید؟"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oletko varma, että haluat poistaa kohteen %@ palveluista, jotka on yhdistetty sovellukseen tällä laitteella?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Êtes-vous sûr de vouloir supprimer %@ des services appairés avec l'application sur cet appareil ?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האם אתה בטוח שברצונך להסיר את %@ מהשירותים המשויכים ליישום במכשיר זה?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्या आप वाकई इस डिवाइस पर एप्लिकेशन के साथ जुड़ी सेवाओं में से %@ को हटाना चाहते हैं?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeste li sigurni da želite ukloniti %@ iz usluga uparenih s aplikacijom na ovom uređaju?"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biztos benne, hogy el szeretné távolítani a(z) %@ elemet az ezen az eszközön lévő alkalmazáshoz társított szolgáltatások közül?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apakah Anda yakin ingin menghapus %@ dari layanan yang dipasangkan dengan aplikasi di perangkat ini?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sei sicuro di voler rimuovere %@ dai servizi abbinati all'applicazione su questo dispositivo?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイス上のアプリケーションとペアリングされているサービスから、%@ を削除してもよろしいですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에서 애플리케이션과 연결된 서비스에서 %@를 제거하시겠습니까?"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er du sikker på at du vil fjerne %@ fra tjenestene som er koblet til applikasjonen på denne enheten?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weet je zeker dat je %@ wilt verwijderen uit de diensten die aan de applicatie op dit apparaat zijn gekoppeld?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czy na pewno chcesz usunąć %@ z usług powiązanych z aplikacją na tym urządzeniu?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem a certeza de que pretende remover %@ dos serviços emparelhados com a aplicação neste dispositivo?"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ești sigur că vrei să elimini %@ din serviciile asociate cu aplicația de pe acest dispozitiv?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы уверены, что хотите удалить %@ из служб, сопряженных с приложением на этом устройстве?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naozaj chcete odstrániť %@ zo služieb spárovaných s aplikáciou na tomto zariadení?"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ali ste prepričani, da želite odstraniti %@ iz storitev, povezanih z aplikacijo v tej napravi?"
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A jeni i sigurt që dëshironi ta hiqni %@ nga shërbimet e lidhura me aplikacionin në këtë pajisje?"
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da li ste sigurni da želite da uklonite %@ iz usluga uparenih sa aplikacijom na ovom uređaju?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Är du säker på att du vill ta bort %@ från de tjänster som är parkopplade med applikationen på den här enheten?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ öğesini, bu aygıtta uygulamayla eşleştirilmiş hizmetlerden kaldırmak istediğinizden emin misiniz?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви впевнені, що хочете видалити %@ зі служб, пов’язаних із програмою на цьому пристрої?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có chắc chắn muốn xóa %@ khỏi các dịch vụ liên kết với ứng dụng trên thiết bị này không?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您确定要从本设备上与该应用关联的服务中移除 %@ 吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您確定要從此裝置上與應用程式配對的服務中，移除 %@ 嗎？"
+          }
+        }
+      }
+    },
+    "authenticator_view_empty_message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد خدمات مقترنة بهذا التطبيق على هذا الجهاز."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Към това приложение на това устройство не са свързани никакви услуги."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S touto aplikací na tomto zařízení nejsou spojeny žádné služby."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der er ingen tjenester knyttet til denne applikation på denne enhed."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Gerät sind dieser Anwendung keine Dienste zugeordnet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν υπάρχουν υπηρεσίες συνδεδεμένες με αυτή την εφαρμογή στη συγκεκριμένη συσκευή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No services are paired with this application on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ningún servicio vinculado a la aplicación en este dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هیچ سرویسی در این دستگاه با این برنامه مرتبط نشده است."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tähän sovellukseen ei ole liitetty palveluita tässä laitteessa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun service n'est appairé avec l'application sur cet appareil."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא מוצמדים שירותים כלשהם ליישום זה במכשיר זה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस पर इस एप्लिकेशन के साथ कोई भी सेवा जुड़ी हुई नहीं है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S ovom aplikacijom na ovom uređaju nisu povezane nikakve usluge."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ezen az eszközön ehhez az alkalmazáshoz nem tartoznak szolgáltatások."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada layanan yang dipasangkan dengan aplikasi ini pada perangkat ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A questa applicazione, su questo dispositivo, non è associato alcun servizio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイス上の本アプリケーションには、関連付けられたサービスはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에서 본 애플리케이션과 연결된 서비스가 없습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen tjenester er koblet til denne applikasjonen på denne enheten."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er zijn geen diensten aan deze applicatie gekoppeld op dit apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z tą aplikacją na tym urządzeniu nie są powiązane żadne usługi."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não existem serviços associados a esta aplicação neste dispositivo."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu există servicii asociate cu această aplicație pe acest dispozitiv."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На данном устройстве с этим приложением не связано ни одной службы."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S touto aplikáciou na tomto zariadení nie sú spárované žiadne služby."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S to aplikacijo na tej napravi ni povezanih nobenih storitev."
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuk ka shërbime të lidhura me këtë aplikacion në këtë pajisje."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sa ovom aplikacijom na ovom uređaju nije povezana nijedna usluga."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga tjänster är kopplade till denna applikation på den här enheten."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazda, söz konusu uygulamayla eşleştirilmiş herhangi bir hizmet bulunmamaktadır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З цим додатком на цьому пристрої не пов’язано жодних служб."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có dịch vụ nào được liên kết với ứng dụng này trên thiết bị này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备上的此应用程序未关联任何服务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置上的本應用程式未連結任何服務。"
+          }
+        }
+      }
+    },
     "authenticator_view_enter_code_message" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -124300,6 +124730,221 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一位聯絡人向您提供了 6 位元迷你程式碼，用於建立關係。此迷你代碼僅限一次性使用，創建後 24 小時失效。"
+          }
+        }
+      }
+    },
+    "enter_invitation_code_view_unauthorized_character" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يُسمح باستخدام الأرقام 0 و1 و5، وذلك لتجنب أي خلط محتمل مع الأحرف O وI وS."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цифрите 0, 1 и 5 не са разрешени, за да се избегне евентуално объркване с буквите O, I и S."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Číslice 0, 1 a 5 nejsou povoleny, aby se předešlo případné záměně s písmeny O, I a S."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallene 0, 1 og 5 er ikke tilladt for at undgå mulig forveksling med bogstaverne O, I og S."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ziffern 0, 1 und 5 sind nicht zulässig, um eine mögliche Verwechslung mit den Buchstaben O, I und S zu vermeiden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα ψηφία 0, 1 και 5 δεν επιτρέπονται, προκειμένου να αποφευχθεί πιθανή σύγχυση με τα γράμματα O, I και S."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The digits 0, 1, and 5 are not permitted, in order to avoid potential confusion with the letters O, I, and S."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se permiten los dígitos 0, 1 y 5, a fin de evitar posibles confusiones con las letras O, I y S."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استفاده از ارقام ۰، ۱ و ۵ مجاز نیست تا از اشتباه احتمالی با حروف O، I و S جلوگیری شود."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Numeroita 0, 1 ja 5 ei sallita, jotta vältetään mahdollinen sekaannus kirjainten O, I ja S kanssa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les chiffres 0, 1 et 5 ne sont pas autorisés, afin d’éviter toute confusion possible avec les lettres O, I et S."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הספרות 0, 1 ו-5 אינן מותרות, כדי למנוע בלבול אפשרי עם האותיות O, I ו-S."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंक 0, 1 और 5 का उपयोग करने की अनुमति नहीं है, ताकि इन्हें अक्षरों O, I और S समझने में होने वाली संभावित उलझन से बचा जा सके।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znamenke 0, 1 i 5 nisu dopuštene kako bi se izbjegla moguća zabuna sa slovima O, I i S."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A 0, 1 és 5 számjegyek használata nem engedélyezett, az O, I és S betűkkel való esetleges összetéveszthetőség elkerülése érdekében."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angka 0, 1, dan 5 tidak diperbolehkan, guna menghindari kemungkinan tertukar dengan huruf O, I, dan S."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le cifre 0, 1 e 5 non sono consentite, per evitare possibili confusioni con le lettere O, I e S."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字「O」、「I」、「S」との混同を避けるため、数字の「0」、「1」、「5」は使用できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문자 O, I, S와 혼동될 수 있으므로 숫자 0, 1, 5는 사용할 수 없습니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sifrene 0, 1 og 5 er ikke tillatt, for å unngå mulig forveksling med bokstavene O, I og S."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De cijfers 0, 1 en 5 zijn niet toegestaan, om mogelijke verwarring met de letters O, I en S te voorkomen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cyfry 0, 1 oraz 5 są niedozwolone, aby uniknąć ewentualnych pomyłek z literami O, I oraz S."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os algarismos 0, 1 e 5 não são permitidos, de modo a evitar uma possível confusão com as letras O, I e S."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cifrele 0, 1 și 5 nu sunt permise, pentru a evita o posibilă confuzie cu literele O, I și S."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использование цифр 0, 1 и 5 не допускается во избежание возможной путаницы с буквами O, I и S."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Číslice 0, 1 a 5 nie sú povolené, aby sa predišlo prípadnej zámene s písmenami O, I a S."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Števke 0, 1 in 5 niso dovoljene, da bi se izognili morebitni zamenjavi s črkami O, I in S."
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shifrat 0, 1 dhe 5 nuk lejohen, për të shmangur ngatërresat e mundshme me shkronjat O, I dhe S."
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cifre 0, 1 i 5 nisu dozvoljene, kako bi se izbegla moguća zabuna sa slovima O, I i S."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siffrorna 0, 1 och 5 är inte tillåtna, för att undvika eventuell förväxling med bokstäverna O, I och S."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O, I ve S harfleriyle yaşanabilecek olası karışıklıkları önlemek amacıyla 0, 1 ve 5 rakamlarının kullanılmasına izin verilmemektedir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використання цифр 0, 1 та 5 не дозволяється, щоб уникнути можливої плутанини з літерами O, I та S. "
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các chữ số 0, 1 và 5 không được phép sử dụng để tránh gây nhầm lẫn với các chữ cái O, I và S."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不允许使用数字 0、1 和 5，以避免与字母 O、I 和 S 产生混淆。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不得使用數字 0、1 和 5，以免與字母 O、I 和 S 混淆。"
           }
         }
       }

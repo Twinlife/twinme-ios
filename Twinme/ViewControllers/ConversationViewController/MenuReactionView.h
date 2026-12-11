@@ -26,6 +26,7 @@
 
 @interface MenuReactionView : UIView
 
+@property (nonatomic) BOOL forceDarkMode;
 @property (weak, nonatomic) id<MenuReactionDelegate> menuReactionDelegate;
 
 - (void)openMenu:(BOOL)isPeerItem displayAvatar:(BOOL)displayAvatar reactionType:(NSInteger)reactionType;

@@ -47,6 +47,8 @@ settings:
     DEVELOPMENT_TEAM: "MU7KFWAKY9"
     "CODE_SIGN_IDENTITY[sdk=iphoneos*]": "iPhone Developer"
     TARGETED_DEVICE_FAMILY: "1,2"
+    # The WebRTC library for the simulator is only built for arm64 (Apple Silicon).
+    "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
     CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED: YES
     CLANG_CXX_LANGUAGE_STANDARD: "c++14"
     GCC_C_LANGUAGE_STANDARD: gnu99
@@ -115,7 +117,6 @@ targetTemplates:
           - '"$PODS_CONFIGURATION_BUILD_DIR/CocoaLumberjack"'
           - '"$PODS_CONFIGURATION_BUILD_DIR/FMDB"'
           - '"$PODS_CONFIGURATION_BUILD_DIR/KissXML"'
-          - '"${SRCROOT}/WebRTCFramework/out/Release-iphoneos"'
         #update this setting if you add a new pod to the Podfile
         OTHER_LDFLAGS: '$(inherited) -ObjC -l"CocoaLumberjack" -l"FMDB" -l"KissXML" -l"SQLCipher" -l"SSZipArchive" -l"iconv" -l"icucore" -l"resolv" -l"xml2" -l"z" -framework "CFNetwork" -framework "CoreData" -framework "CoreLocation" -framework "Security" -framework "SystemConfiguration"'
       configs:
@@ -156,7 +157,7 @@ targetTemplates:
         link: false
       - target: ${nseTargetName}
       - target: ${seTargetName}
-      - framework: WebRTCFramework/out/Release-iphoneos/libwebrtc_objc.a
+      - framework: WebRTCFramework/libwebrtc.xcframework
         embed: false
       - sdk: Foundation.framework
       - sdk: UIKit.framework
@@ -204,7 +205,6 @@ targetTemplates:
           - '"${PODS_CONFIGURATION_BUILD_DIR}/FMDB"'
           - '"${PODS_CONFIGURATION_BUILD_DIR}/KissXML"'
           - '"${PODS_CONFIGURATION_BUILD_DIR}/SQLCipher"'
-          - '"${SRCROOT}/WebRTCFramework/out/Release-iphoneos"'
       configs:
         release:
           COPY_PHASE_STRIP: NO
@@ -242,7 +242,7 @@ targetTemplates:
       - target: Utils/Utils
       - target: WebRTCFramework/WebRTC
         link: false
-      - framework: WebRTCFramework/out/Release-iphoneos/libwebrtc_objc.a
+      - framework: WebRTCFramework/libwebrtc.xcframework
         embed: false
       - sdk: Foundation.framework
       - sdk: UIKit.framework
@@ -290,7 +290,6 @@ targetTemplates:
           - '"${PODS_CONFIGURATION_BUILD_DIR}/FMDB"'
           - '"${PODS_CONFIGURATION_BUILD_DIR}/KissXML"'
           - '"${PODS_CONFIGURATION_BUILD_DIR}/SQLCipher"'
-          - '"${SRCROOT}/WebRTCFramework/out/Release-iphoneos"'
       configs:
         release:
           COPY_PHASE_STRIP: NO
@@ -315,7 +314,7 @@ targetTemplates:
       - target: TwinlifeFramework/${twinlifeTargetName}
       - target: TwinmeFramework/${twinmeTargetName}
       - target: Utils/Utils
-      - framework: WebRTCFramework/out/Release-iphoneos/libwebrtc_objc.a
+      - framework: WebRTCFramework/libwebrtc.xcframework
         embed: false
       - sdk: Foundation.framework
       - sdk: VideoToolbox.framework
@@ -461,7 +460,6 @@ targets:
           - '"${PODS_CONFIGURATION_BUILD_DIR}/FMDB"'
           - '"${PODS_CONFIGURATION_BUILD_DIR}/KissXML"'
           - '"${PODS_CONFIGURATION_BUILD_DIR}/SQLCipher"'
-          - '"${SRCROOT}/WebRTCFramework/out/Release-iphoneos"'
       configs:
         release:
           COPY_PHASE_STRIP: NO
@@ -476,7 +474,7 @@ targets:
       - target: TwinmeFramework/TwinmeMytwinlife
       - target: TwinmeCommonFramework/TwinmeCommonMytwinlife
       - target: Notification/NotificationMytwinlife
-      - framework: WebRTCFramework/out/Release-iphoneos/libwebrtc_objc.a
+      - framework: WebRTCFramework/libwebrtc.xcframework
         embed: false
       - sdk: Foundation.framework
       - sdk: UIKit.framework

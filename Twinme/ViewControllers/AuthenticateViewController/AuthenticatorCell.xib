@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="23504" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="24765" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
     <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
         <deployment identifier="iOS"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23506"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24743"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="System colors in document resources" minToolsVersion="11.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
@@ -21,8 +21,21 @@
                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CXV-000-001">
                         <rect key="frame" x="0.0" y="0.0" width="750" height="120"/>
                         <subviews>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="Av0-auth-view">
+                                <rect key="frame" x="42" y="18" width="84" height="84"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="84" id="Av0-auth-height"/>
+                                    <constraint firstAttribute="width" secondItem="Av0-auth-view" secondAttribute="height" multiplier="1:1" id="Av0-auth-width"/>
+                                </constraints>
+                            </imageView>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="PremiumPrivacyIcon1" translatesAutoresizingMaskIntoConstraints="NO" id="fFy-tN-rvb">
+                                <rect key="frame" x="53" y="29" width="62" height="62"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="62" id="pEC-bB-6PI"/>
+                                </constraints>
+                            </imageView>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text=".code" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="eJ3-6y-4tl">
-                                <rect key="frame" x="34" y="45.666666666666664" width="682" height="28.666666666666664"/>
+                                <rect key="frame" x="158" y="45.666666666666664" width="558" height="28.666666666666664"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="24"/>
                                 <color key="textColor" red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <nil key="highlightedColor"/>
@@ -36,9 +49,14 @@
                             </view>
                         </subviews>
                         <constraints>
-                            <constraint firstItem="eJ3-6y-4tl" firstAttribute="leading" secondItem="CXV-000-001" secondAttribute="leading" constant="34" id="DMO-Qx-vIF"/>
+                            <constraint firstItem="fFy-tN-rvb" firstAttribute="centerY" secondItem="Av0-auth-view" secondAttribute="centerY" id="18E-1N-2la"/>
+                            <constraint firstItem="fFy-tN-rvb" firstAttribute="centerX" secondItem="Av0-auth-view" secondAttribute="centerX" id="57g-Yq-K4z"/>
+                            <constraint firstItem="Av0-auth-view" firstAttribute="centerY" secondItem="CXV-000-001" secondAttribute="centerY" id="Av0-auth-center"/>
+                            <constraint firstItem="Av0-auth-view" firstAttribute="leading" secondItem="CXV-000-001" secondAttribute="leading" constant="42" id="Av0-auth-leading"/>
+                            <constraint firstItem="eJ3-6y-4tl" firstAttribute="leading" secondItem="Av0-auth-view" secondAttribute="trailing" constant="32" id="DMO-Qx-vIF"/>
                             <constraint firstItem="y7A-mi-YGF" firstAttribute="width" secondItem="CXV-000-001" secondAttribute="width" id="PZQ-eV-59g"/>
                             <constraint firstAttribute="trailing" secondItem="eJ3-6y-4tl" secondAttribute="trailing" constant="34" id="RZI-fb-qdz"/>
+                            <constraint firstItem="fFy-tN-rvb" firstAttribute="width" secondItem="fFy-tN-rvb" secondAttribute="height" multiplier="1:1" id="Wl5-uL-2Wj"/>
                             <constraint firstAttribute="bottom" secondItem="y7A-mi-YGF" secondAttribute="bottom" id="hGh-1g-O6s"/>
                             <constraint firstItem="y7A-mi-YGF" firstAttribute="centerX" secondItem="CXV-000-001" secondAttribute="centerX" id="nAg-y1-Uph"/>
                             <constraint firstItem="eJ3-6y-4tl" firstAttribute="centerY" secondItem="CXV-000-001" secondAttribute="centerY" id="zHN-kF-WeN"/>
@@ -47,30 +65,36 @@
                 </subviews>
                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                 <constraints>
-                    <constraint id="CXV-000-002" firstAttribute="top" secondItem="H2p-sc-9uM" secondAttribute="top" firstItem="CXV-000-001"/>
-                    <constraint id="CXV-000-003" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" firstItem="CXV-000-001"/>
-                    <constraint id="CXV-000-004" firstAttribute="bottom" secondItem="CXV-000-001" secondAttribute="bottom"/>
-                    <constraint id="CXV-000-005" firstAttribute="trailing" secondItem="CXV-000-001" secondAttribute="trailing"/>
+                    <constraint firstItem="CXV-000-001" firstAttribute="top" secondItem="H2p-sc-9uM" secondAttribute="top" id="CXV-000-002"/>
+                    <constraint firstItem="CXV-000-001" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" id="CXV-000-003"/>
+                    <constraint firstAttribute="bottom" secondItem="CXV-000-001" secondAttribute="bottom" id="CXV-000-004"/>
+                    <constraint firstAttribute="trailing" secondItem="CXV-000-001" secondAttribute="trailing" id="CXV-000-005"/>
                 </constraints>
             </tableViewCellContentView>
             <viewLayoutGuide key="safeArea" id="aW0-zy-SZf"/>
             <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
             <connections>
+                <outlet property="avatarView" destination="Av0-auth-view" id="Av0-auth-outlet"/>
+                <outlet property="avatarViewHeightConstraint" destination="Av0-auth-height" id="Av0-auth-height-outlet"/>
+                <outlet property="avatarViewLeadingConstraint" destination="Av0-auth-leading" id="Av0-auth-leading-outlet"/>
+                <outlet property="containerBottomConstraint" destination="CXV-000-004" id="CXV-000-009"/>
+                <outlet property="containerLeadingConstraint" destination="CXV-000-003" id="CXV-000-008"/>
+                <outlet property="containerTopConstraint" destination="CXV-000-002" id="CXV-000-007"/>
+                <outlet property="containerTrailingConstraint" destination="CXV-000-005" id="CXV-000-010"/>
+                <outlet property="containerView" destination="CXV-000-001" id="CXV-000-006"/>
                 <outlet property="nameLabel" destination="eJ3-6y-4tl" id="JKA-YP-w0K"/>
                 <outlet property="nameLabelLeadingConstraint" destination="DMO-Qx-vIF" id="Zgw-L0-5Bx"/>
                 <outlet property="nameLabelTrailingConstraint" destination="RZI-fb-qdz" id="8Be-A2-R2H"/>
+                <outlet property="placeholderImageView" destination="fFy-tN-rvb" id="7O9-CO-UWq"/>
+                <outlet property="placeholderImageViewHeightConstraint" destination="pEC-bB-6PI" id="6YJ-0h-G4J"/>
                 <outlet property="separatorView" destination="y7A-mi-YGF" id="3lM-EJ-YSp"/>
                 <outlet property="separatorViewHeightConstraint" destination="gMM-Gz-iTZ" id="0TH-tI-nkL"/>
-                <outlet property="containerView" destination="CXV-000-001" id="CXV-000-006"/>
-                <outlet property="containerTopConstraint" destination="CXV-000-002" id="CXV-000-007"/>
-                <outlet property="containerLeadingConstraint" destination="CXV-000-003" id="CXV-000-008"/>
-                <outlet property="containerBottomConstraint" destination="CXV-000-004" id="CXV-000-009"/>
-                <outlet property="containerTrailingConstraint" destination="CXV-000-005" id="CXV-000-010"/>
             </connections>
             <point key="canvasLocation" x="79" y="0.0"/>
         </tableViewCell>
     </objects>
     <resources>
+        <image name="PremiumPrivacyIcon1" width="48" height="48"/>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
