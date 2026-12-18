@@ -187,7 +187,7 @@ static const int ddLogLevel = DDLogLevelWarning;
     DDLogVerbose(@"%@ bindWithIcon: %@", LOG_TAG, icon);
     
     self.iconView.image = [icon imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
-    self.iconView.tintColor = Design.BLACK_COLOR;
+    self.iconView.tintColor = Design.SIDE_MENU_ICON_COLOR;
     self.iconView.hidden = NO;
     self.iconViewHeightConstraint.constant = self.iconViewHeightConstraintValue;
     self.iconViewLeadingConstraint.constant = self.iconViewLeadingConstraintValue;

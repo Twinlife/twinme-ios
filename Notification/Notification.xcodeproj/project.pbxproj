@@ -44,12 +44,26 @@
 			remoteGlobalIDString = CCDA125ADBE5043FA59E176C;
 			remoteInfo = TwinmeSkred;
 		};
+		16776E15B455BC744FF1521E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5393021DAB7B4CDF2C4B9F63 /* Utils */;
+			proxyType = 1;
+			remoteGlobalIDString = 8348EB20249CC6BD00AB33DA;
+			remoteInfo = Utils;
+		};
 		1BBECD17064D175EB2A4AA36 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = E93A7DC11212953324F34785 /* TwinmeFramework */;
 			proxyType = 1;
 			remoteGlobalIDString = 8024D2448A8D56B71C6C9C5D;
 			remoteInfo = TwinmeMytwinlife;
+		};
+		2720A1BF4D5DADAA07A2020B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5393021DAB7B4CDF2C4B9F63 /* Utils */;
+			proxyType = 2;
+			remoteGlobalIDString = 8348EB21249CC6BD00AB33DA;
+			remoteInfo = Utils;
 		};
 		2B81B0A675FC639F8E8312A7 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -71,6 +85,13 @@
 			proxyType = 2;
 			remoteGlobalIDString = A6B94C85B37AEBD7A81EEFCE;
 			remoteInfo = TwinlifeTwinme;
+		};
+		5899F97EB79FA62D21E53F33 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5393021DAB7B4CDF2C4B9F63 /* Utils */;
+			proxyType = 1;
+			remoteGlobalIDString = 8348EB20249CC6BD00AB33DA;
+			remoteInfo = Utils;
 		};
 		5F9992B094FD81D012DE0FE1 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -99,6 +120,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 94B5F6123D7B08C1924618A4;
 			remoteInfo = TwinlifeSkred;
+		};
+		899E857084691ECCAF876B18 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5393021DAB7B4CDF2C4B9F63 /* Utils */;
+			proxyType = 1;
+			remoteGlobalIDString = 8348EB20249CC6BD00AB33DA;
+			remoteInfo = Utils;
 		};
 		8A8628E0D1BAA98938B7A361 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -135,6 +163,13 @@
 			remoteGlobalIDString = 23FD80A90A8EF285A2DD8472;
 			remoteInfo = TwinlifeMytwinlifePlus;
 		};
+		B7AF40FA445A9384B380C9A7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5393021DAB7B4CDF2C4B9F63 /* Utils */;
+			proxyType = 1;
+			remoteGlobalIDString = 8348EB20249CC6BD00AB33DA;
+			remoteInfo = Utils;
+		};
 		B90C6721053FAF96BE0E0FE8 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = E93A7DC11212953324F34785 /* TwinmeFramework */;
@@ -162,6 +197,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = CC26FBB2C0693305B7EFA06F;
 			remoteInfo = TwinlifeMytwinlife;
+		};
+		E7AD02BB8444C3491D4D392D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5393021DAB7B4CDF2C4B9F63 /* Utils */;
+			proxyType = 1;
+			remoteGlobalIDString = 8348EB20249CC6BD00AB33DA;
+			remoteInfo = Utils;
 		};
 		F1C47F740C38EA07E0DF52E0 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -234,6 +276,7 @@
 		1553F778D6A7952B308D5641 /* libNotification.a */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = archive.ar; path = libNotification.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		183333FDA21FDD8F973E8249 /* Twinlife */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = Twinlife; path = ../TwinlifeFramework/Twinlife.xcodeproj; sourceTree = "<group>"; };
 		27D8684BA6E4200AF4077B0C /* NotificationSettings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NotificationSettings.h; sourceTree = "<group>"; };
+		5393021DAB7B4CDF2C4B9F63 /* Utils */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = Utils; path = ../Utils/Utils.xcodeproj; sourceTree = "<group>"; };
 		56CBE87880146C2C3F575B79 /* NotificationTools.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NotificationTools.m; sourceTree = "<group>"; };
 		642EAFC39F248E103E1113D7 /* NotificationTools.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NotificationTools.h; sourceTree = "<group>"; };
 		822F2EE4BBF66C0FE2A6CD9F /* libNotification.a */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = archive.ar; path = libNotification.a; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -270,6 +313,7 @@
 			children = (
 				183333FDA21FDD8F973E8249 /* Twinlife */,
 				E93A7DC11212953324F34785 /* TwinmeFramework */,
+				5393021DAB7B4CDF2C4B9F63 /* Utils */,
 			);
 			name = Projects;
 			sourceTree = "<group>";
@@ -310,6 +354,14 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		EE1CA291D25F7975BC50F122 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				2C76D5B1555F32EAABC437FB /* libUtils.a */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -325,6 +377,7 @@
 			dependencies = (
 				811727B5FC52FB1692BBAE9E /* PBXTargetDependency */,
 				9CA2EAE8B38F46B845BB5BE2 /* PBXTargetDependency */,
+				50EC52C973E2A9A6EF57E3C2 /* PBXTargetDependency */,
 			);
 			name = NotificationMytwinlifePlus;
 			packageProductDependencies = (
@@ -345,6 +398,7 @@
 			dependencies = (
 				F1576D265FDEAF85EEEC9591 /* PBXTargetDependency */,
 				A0AB1A85F4BCB9A1D3735AF6 /* PBXTargetDependency */,
+				C3238F4B38BBF3D6D428C39E /* PBXTargetDependency */,
 			);
 			name = NotificationMytwinlife;
 			packageProductDependencies = (
@@ -365,6 +419,7 @@
 			dependencies = (
 				8AE42B56F4A1793EA1871D32 /* PBXTargetDependency */,
 				01DAFB98574FF531FF5E5505 /* PBXTargetDependency */,
+				E9CEC558DEDEB6DB9C82B37E /* PBXTargetDependency */,
 			);
 			name = NotificationTwinme;
 			packageProductDependencies = (
@@ -385,6 +440,7 @@
 			dependencies = (
 				6963853EE1EE5C0E1BDE9299 /* PBXTargetDependency */,
 				E7335DCEA40DB95A0DF25CFF /* PBXTargetDependency */,
+				B2324B1F2C14599FFBCB7772 /* PBXTargetDependency */,
 			);
 			name = NotificationSkred;
 			packageProductDependencies = (
@@ -405,6 +461,7 @@
 			dependencies = (
 				5CB16C19C350C74DC031F7CF /* PBXTargetDependency */,
 				4D647C557D91BA85FBA97058 /* PBXTargetDependency */,
+				0564BF806A71942D473C38C5 /* PBXTargetDependency */,
 			);
 			name = NotificationTwinmePlus;
 			packageProductDependencies = (
@@ -445,6 +502,10 @@
 					ProductGroup = E8566CCDAA6D061F7A4BEDEE /* Products */;
 					ProjectRef = E93A7DC11212953324F34785 /* TwinmeFramework */;
 				},
+				{
+					ProductGroup = EE1CA291D25F7975BC50F122 /* Products */;
+					ProjectRef = 5393021DAB7B4CDF2C4B9F63 /* Utils */;
+				},
 			);
 			projectRoot = "";
 			targets = (
@@ -458,6 +519,13 @@
 /* End PBXProject section */
 
 /* Begin PBXReferenceProxy section */
+		2C76D5B1555F32EAABC437FB /* libUtils.a */ = {
+			isa = PBXReferenceProxy;
+			fileType = archive.ar;
+			path = libUtils.a;
+			remoteRef = 2720A1BF4D5DADAA07A2020B /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
 		356EB69BBEEFFEFD9F193CAF /* libTwinmeMytwinlifePlus.a */ = {
 			isa = PBXReferenceProxy;
 			fileType = archive.ar;
@@ -584,10 +652,20 @@
 			name = TwinmeTwinme;
 			targetProxy = 3C323A9692D4CC8D38E5CC96 /* PBXContainerItemProxy */;
 		};
+		0564BF806A71942D473C38C5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Utils;
+			targetProxy = 899E857084691ECCAF876B18 /* PBXContainerItemProxy */;
+		};
 		4D647C557D91BA85FBA97058 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = TwinmeTwinmePlus;
 			targetProxy = 8A8628E0D1BAA98938B7A361 /* PBXContainerItemProxy */;
+		};
+		50EC52C973E2A9A6EF57E3C2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Utils;
+			targetProxy = 5899F97EB79FA62D21E53F33 /* PBXContainerItemProxy */;
 		};
 		5CB16C19C350C74DC031F7CF /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -619,10 +697,25 @@
 			name = TwinmeMytwinlife;
 			targetProxy = 1BBECD17064D175EB2A4AA36 /* PBXContainerItemProxy */;
 		};
+		B2324B1F2C14599FFBCB7772 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Utils;
+			targetProxy = B7AF40FA445A9384B380C9A7 /* PBXContainerItemProxy */;
+		};
+		C3238F4B38BBF3D6D428C39E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Utils;
+			targetProxy = 16776E15B455BC744FF1521E /* PBXContainerItemProxy */;
+		};
 		E7335DCEA40DB95A0DF25CFF /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = TwinmeSkred;
 			targetProxy = 8EE0CEAA198D68903B622363 /* PBXContainerItemProxy */;
+		};
+		E9CEC558DEDEB6DB9C82B37E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Utils;
+			targetProxy = E7AD02BB8444C3491D4D392D /* PBXContainerItemProxy */;
 		};
 		F1576D265FDEAF85EEEC9591 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;

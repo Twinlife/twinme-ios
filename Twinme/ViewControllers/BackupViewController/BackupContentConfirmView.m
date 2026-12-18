@@ -235,7 +235,7 @@ static const CGFloat DESIGN_INFO_HORIZONTAL_MARGIN = 34;
     
     [self.items removeAllObjects];
     
-#ifdef TWINME
+#if defined(TWINME) || defined(MYTWINLIFE)
     NSArray<NSUUID *> *schemaIds = @[TLContact.SCHEMA_ID, TLGroup.SCHEMA_ID];
     NSDictionary<NSUUID *, NSNumber *> *schemaIdToContentType = @{
         TLContact.SCHEMA_ID : @(BackupContentTypeContacts),

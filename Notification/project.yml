@@ -17,6 +17,8 @@ projectReferences:
     path: ../TwinlifeFramework/Twinlife.xcodeproj
   TwinmeFramework:
     path: ../TwinmeFramework/Twinme.xcodeproj
+  Utils:
+    path: ../Utils/Utils.xcodeproj
 
 ############
 # Targets
@@ -73,6 +75,7 @@ targetTemplates:
     dependencies:
       - target: Twinlife/${twinlifeTargetName}
       - target: TwinmeFramework/${twinmeTargetName}
+      - target: Utils/Utils
 
 targets:
 

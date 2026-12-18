@@ -65,6 +65,7 @@ static const int ddLogLevel = DDLogLevelWarning;
 #define NOTIFICATION_TIMEOUT (23*1000)
 #define CHECK_INVOCATION_DELAY  1.5     // Check whether we have pending invocations each 1.5s
 #define DISCONNECT_DELAY 0.5            // Delay to wait before disconnecting from Twinme server after onTerminate (500ms).
+#define APPLICATION_ANSWER_DELAY 100    // Delay to give the application a chance to answer before starting Twinlife (100ms).
 #define FLUSH_NOTIFICATIONS_DELAY 0.5   // Delay to wait before flushing the notifications after onTwinlifeOffline (500ms).
 
 static NSString *APPLICATION_NAME = @"twinme";
@@ -83,8 +84,6 @@ static NSString *APPLICATION_NAME = @"twinme";
 @property (nonatomic, nullable) void (^contentHandler) (UNNotificationContent * _Nonnull);
 @property int64_t deadline;
 @property BOOL processing;
-
-- (void)unregisterDarwinNotificationCenter;
 
 @end
 
@@ -117,6 +116,17 @@ static NSString *APPLICATION_NAME = @"twinme";
  *
  * At the last resort, the serviceExtensionTimeWillExpire is called on a notification when it's processing time took too long.
  * We flush immediatly the resolved notification by calling flushNotifications.
+ *
+ * When the application is running, it handles the message itself and the extension must not connect. When a notification is received,
+ * we post TL_NOTIFY_APNS and the application answers with TL_NOTIFY_APP_FOREGROUND or TL_NOTIFY_APP_BACKGROUND. The application also
+ * posts them when it resumes in foreground or when it cannot connect because we hold the server connection lock. We wait 100ms for the answer before
+ * starting Twinlife but we listen to the application until the last completion handler is called: whenever it tells us it is active,
+ * onApplicationActive stops Twinlife and drops the pending notifications. We stop listening before the last completion handler
+ * because a Darwin notification posted while the extension is suspended could be delivered when it handles a next notification.
+ *
+ * When the completion handler of the last pending notification is called outside of the normal shutdown (expiration by
+ * the system or application reported as active), Twinlife is first suspended synchronously: iOS suspends the extension as soon
+ * as there is no pending notification and it kills it with 0xdead10cc if we still hold the server connection lock or the database.
  */
 
 //
@@ -157,11 +167,14 @@ static TLEnumSharedConfigIdentifier *shareInvitationModeConfig;
 @property (nonatomic, readonly, nonnull) NotificationTools *notificationTools;
 @property (nonatomic, readonly, nonnull) NotificationServicePeerConnectionServiceDelegate *notificationServicePeerConnectionServiceDelegate;
 @property (nonatomic, readonly, nonnull) NotificationServiceConversationServiceDelegate *notificationServiceConversationServiceDelegate;
+@property (nonatomic, readonly, nonnull) NSMutableArray<NotificationServiceExtension *> *waitingNotifications;
 @property (nonatomic, readonly, nonnull) NSMutableArray<NotificationServiceExtension *> *notifications;
 @property (nonatomic, readonly, nonnull) NSMutableArray<NotificationServiceExtension *> *readyNotifications;
 @property (nonatomic, readonly, nonnull) NSMutableArray<NotificationServiceExtension *> *expiredNotifications;
 @property (nonatomic, readonly, nonnull) NSMutableArray<id<TLOriginator>> *originators;
 @property (readonly, nonnull) CFNotificationCenterRef darwinNotificationCenter;
+@property BOOL darwinObserverRegistered;
+@property BOOL applicationActive;
 @property long badgeNumber;
 @property long currentBadgeNumber;
 @property BOOL initialized;
@@ -205,6 +218,25 @@ static TLEnumSharedConfigIdentifier *shareInvitationModeConfig;
 
 /// Flush the notifications in readyNotifications and execute their completion handlers.
 - (void)flushNotifications;
+
+/// Suspend Twinlife synchronously before the completion handler of the given notification is called outside of
+/// the normal shutdown.  Nothing is done when another notification is still pending: it keeps the extension running.
+- (void)suspendBeforeFlushWithNotification:(nonnull NotificationServiceExtension *)notification;
+
+/// Register the notification, ask the application whether it is running and start Twinlife if it does not answer quickly.
+- (void)waitApplicationWithNotification:(nonnull NotificationServiceExtension *)notification;
+
+/// The application is running and handles the messages: stop Twinlife and drop the pending notifications.
+- (void)onApplicationActive;
+
+/// Listen to the application Darwin notifications (nothing is done if we are already listening).
+- (void)registerDarwinNotificationCenter;
+
+/// Stop listening to the application Darwin notifications.
+- (void)unregisterDarwinNotificationCenter;
+
+/// Stop listening to the application when there is no pending notification: must be called before the completion handlers.
+- (void)unregisterDarwinNotificationCenterIfIdle;
 
 /// Remove the notification from every queue once its completion handler has been called.
 - (void)removeNotification:(nonnull NotificationServiceExtension *)notification;
@@ -381,6 +413,14 @@ static TLEnumSharedConfigIdentifier *shareInvitationModeConfig;
 
 static NotificationService *INSTANCE;
 
+static void darwinNotificationObserver(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef userInfo) {
+    DDLogInfo(@"%@ darwinNotificationObserver name: %@", LOG_TAG, name);
+
+    // The observer is the NotificationService singleton: it is never released.
+    NotificationService *notificationService = (__bridge NotificationService *)observer;
+    [notificationService onApplicationActive];
+}
+
 + (void)initialize {
     
     // Create the main instance and do the Twinlife, TwinmeContext and WebRTC setup.
@@ -410,6 +450,7 @@ static NotificationService *INSTANCE;
         _isReady = NO;
         _badgeNumber = 0;
         _notificationServiceConversationServiceDelegate = [[NotificationServiceConversationServiceDelegate alloc] initWithService:self];
+        _waitingNotifications = [[NSMutableArray alloc] init];
         _notifications = [[NSMutableArray alloc] init];
         _readyNotifications = [[NSMutableArray alloc] init];
         _expiredNotifications = [[NSMutableArray alloc] init];
@@ -570,12 +611,21 @@ static NotificationService *INSTANCE;
         }
         self.twinmeContext.enableInvocations = YES;
 
+        // Move it in a single step so that it is always seen as pending.
         [self.notifications addObject:notification];
+        [self.waitingNotifications removeObject:notification];
         
         // A new notification is received, invalidate the disconnect timer in case it is scheduled.
         if (self.disconnectTimer) {
             [self.disconnectTimer invalidate];
             self.disconnectTimer = nil;
+        }
+
+        // Same for a check timer that was pending when the extension was frozen: it must not trigger a disconnect
+        // while we are connecting (it is started again by onTwinlifeOnline).
+        if (self.checkInvocationTimer) {
+            [self.checkInvocationTimer invalidate];
+            self.checkInvocationTimer = nil;
         }
     }
     // Start Twinlife so that we activate the com.twinlife.ConnectionMonitor thread to setup the OpenFire websocket.
@@ -678,6 +728,8 @@ static NotificationService *INSTANCE;
 
     // Step 2: Call the completion handlers for notifications that are ready.
     @synchronized (self) {
+        [self unregisterDarwinNotificationCenterIfIdle];
+
         for (NotificationServiceExtension *notification in self.readyNotifications) {
             if (notification.contentHandler && notification.notification) {
                 notification.notification.badge = [NSNumber numberWithLong:self.badgeNumber];
@@ -692,6 +744,144 @@ static NotificationService *INSTANCE;
     [self flushExpiringNotifications];
 
     // Step 4: we are almost frozen at this step, iOS will terminate all opened sockets, timers will not fire.
+}
+
+- (void)suspendBeforeFlushWithNotification:(nonnull NotificationServiceExtension *)notification {
+    DDLogVerbose(@"%@ suspendBeforeFlushWithNotification: %@", LOG_TAG, notification);
+
+    // A notification which is still waiting for its content keeps the extension running
+    // and Twinlife will be stopped by the normal shutdown.
+    @synchronized (self) {
+        for (NotificationServiceExtension *waiting in self.waitingNotifications) {
+            if (waiting != notification) {
+                return;
+            }
+        }
+        for (NotificationServiceExtension *pending in self.notifications) {
+            if (pending != notification) {
+                return;
+            }
+        }
+    }
+
+    // After the flush, every completion handler is called and iOS can suspend the extension at any time.
+    // Disconnect, release the server connection lock and close the database now: we block at most 2s.
+    // The lock on the service must not be held because the shutdown calls flushNotifications from the Twinlife queue.
+    [self.jobService emergencySuspend];
+}
+
+- (void)waitApplicationWithNotification:(nonnull NotificationServiceExtension *)notification {
+    DDLogVerbose(@"%@ waitApplicationWithNotification: %@", LOG_TAG, notification);
+
+    @synchronized (self) {
+        self.applicationActive = NO;
+        [self.waitingNotifications addObject:notification];
+        [self registerDarwinNotificationCenter];
+    }
+
+    CFNotificationCenterPostNotification(self.darwinNotificationCenter, TL_NOTIFY_APNS, nil, nil, YES);
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, APPLICATION_ANSWER_DELAY * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+        @synchronized (self) {
+            // The application has answered or the notification has expired.
+            if (![self.waitingNotifications containsObject:notification]) {
+                return;
+            }
+        }
+
+        // No answer yet: start Twinlife but continue to listen to the application.
+        [self didReceiveNotification:notification];
+    });
+}
+
+- (void)onApplicationActive {
+    DDLogVerbose(@"%@ onApplicationActive", LOG_TAG);
+
+    @synchronized (self) {
+        if (!self.darwinObserverRegistered) {
+            return;
+        }
+        [self unregisterDarwinNotificationCenter];
+
+        if (self.timeoutJob) {
+            [self.timeoutJob cancel];
+            self.timeoutJob = nil;
+        }
+        if (self.disconnectTimer) {
+            [self.disconnectTimer invalidate];
+            self.disconnectTimer = nil;
+        }
+        if (self.checkInvocationTimer) {
+            [self.checkInvocationTimer invalidate];
+            self.checkInvocationTimer = nil;
+        }
+    }
+
+    // Disconnect, release the server connection lock and close the database: the application needs them and iOS can
+    // suspend the extension after the last completion handler. The lock on the service must not be held because
+    // the shutdown calls flushNotifications from the Twinlife queue.
+    [self.jobService emergencySuspend];
+
+    // From now on, dispatchNotificationWithBlock can call the completion handlers itself: it must not do it
+    // before because it could be the last one while the database is still opened.
+    @synchronized (self) {
+        self.applicationActive = YES;
+    }
+
+    // Deliver the notifications which are resolved.
+    [self reloadBadgeNumber];
+    [self flushNotifications];
+
+    // Drop the others except those being updated: dispatchNotificationWithBlock will finish them.
+    NSMutableArray<NotificationServiceExtension *> *droppedNotifications;
+    @synchronized (self) {
+        droppedNotifications = [self.waitingNotifications mutableCopy];
+        for (NotificationServiceExtension *notification in self.notifications) {
+            if (!notification.processing) {
+                [droppedNotifications addObject:notification];
+            }
+        }
+    }
+    for (NotificationServiceExtension *notification in droppedNotifications) {
+        [notification sendDefaultNotification];
+    }
+}
+
+- (void)registerDarwinNotificationCenter {
+    DDLogVerbose(@"%@ registerDarwinNotificationCenter", LOG_TAG);
+
+    @synchronized (self) {
+        if (self.darwinObserverRegistered) {
+            return;
+        }
+        self.darwinObserverRegistered = YES;
+
+        DDLogInfo(@"%@ CFNotificationCenterAddObserver tag: %@", LOG_TAG, TL_NOTIFY_APP_FOREGROUND);
+        DDLogInfo(@"%@ CFNotificationCenterAddObserver tag: %@", LOG_TAG, TL_NOTIFY_APP_BACKGROUND);
+
+        CFNotificationCenterAddObserver(self.darwinNotificationCenter, (__bridge const void *)(self), darwinNotificationObserver, TL_NOTIFY_APP_FOREGROUND, NULL, CFNotificationSuspensionBehaviorDeliverImmediately);
+        CFNotificationCenterAddObserver(self.darwinNotificationCenter, (__bridge const void *)(self), darwinNotificationObserver, TL_NOTIFY_APP_BACKGROUND, NULL, CFNotificationSuspensionBehaviorDeliverImmediately);
+    }
+}
+
+- (void)unregisterDarwinNotificationCenter {
+    DDLogVerbose(@"%@ unregisterDarwinNotificationCenter", LOG_TAG);
+
+    @synchronized (self) {
+        if (self.darwinObserverRegistered) {
+            self.darwinObserverRegistered = NO;
+            CFNotificationCenterRemoveEveryObserver(self.darwinNotificationCenter, (__bridge const void *)(self));
+        }
+    }
+}
+
+- (void)unregisterDarwinNotificationCenterIfIdle {
+    DDLogVerbose(@"%@ unregisterDarwinNotificationCenterIfIdle", LOG_TAG);
+
+    @synchronized (self) {
+        if (self.waitingNotifications.count == 0 && self.notifications.count == 0) {
+            [self unregisterDarwinNotificationCenter];
+        }
+    }
 }
 
 - (void)flushExpiringNotifications {
@@ -714,6 +904,7 @@ static NotificationService *INSTANCE;
     DDLogVerbose(@"%@ removeNotification: %@", LOG_TAG, notification);
 
     @synchronized (self) {
+        [self.waitingNotifications removeObject:notification];
         [self.notifications removeObject:notification];
         [self.readyNotifications removeObject:notification];
         [self.expiredNotifications removeObject:notification];
@@ -897,8 +1088,16 @@ static NotificationService *INSTANCE;
     // No system notification to post, backtrack: the system notification is available.
     if (!info) {
         if (notification) {
+            BOOL applicationActive;
             @synchronized (self) {
                 notification.processing = NO;
+                applicationActive = self.applicationActive;
+            }
+
+            // The application became active while we processed the notification: drop it now.
+            if (applicationActive) {
+                [notification sendDefaultNotification];
+                return;
             }
 
             // The notification was ignored by the expiration while it was processed: re-arm the timeout.
@@ -915,13 +1114,20 @@ static NotificationService *INSTANCE;
             notification.notification.sound = info.alertSound;
         }
 
+        BOOL applicationActive;
         @synchronized (self) {
+            applicationActive = self.applicationActive;
             self.badgeNumber++;
             notification.notification.badge = [NSNumber numberWithInteger:self.badgeNumber];
 
             // Move it to the ready queue.
             [self.notifications removeObject:notification];
             [self.readyNotifications addObject:notification];
+        }
+
+        // The application became active while we processed the notification: nobody else will flush it.
+        if (applicationActive) {
+            [self flushNotifications];
         }
         return;
     }
@@ -1120,22 +1326,6 @@ static NotificationService *INSTANCE;
 
 @implementation NotificationServiceExtension
 
-static void darwinNotificationObserver(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef userInfo) {
-    DDLogVerbose(@"%@ darwinNotificationObserver name: %@", LOG_TAG, name);
-
-    NotificationServiceExtension *request = (__bridge NotificationServiceExtension *)observer;
-    NotificationService *notificationService = [NotificationService instance];
-
-    [request unregisterDarwinNotificationCenter];
-
-    // Better flush what we did now since the extension is going to shutdown soon.
-    [notificationService reloadBadgeNumber];
-    [notificationService flushNotifications];
-
-    // Send default content.
-    [request sendDefaultNotification];
-}
-
 - (void)didReceiveNotificationRequest:(UNNotificationRequest *)request withContentHandler:(void (^)(UNNotificationContent * _Nonnull))contentHandler {
     DDLogVerbose(@"%@ didReceiveNotificationRequest request: %@", LOG_TAG, request);
     
@@ -1146,29 +1336,16 @@ static void darwinNotificationObserver(CFNotificationCenterRef center, void *obs
     self.notification = [request.content mutableCopy];
     self.deadline = [[NSDate date] timeIntervalSince1970] * 1000 + NOTIFICATION_TIMEOUT;
 
-    CFNotificationCenterAddObserver(notificationService.darwinNotificationCenter, (__bridge const void *)(self), darwinNotificationObserver, TL_NOTIFY_APP_FOREGROUND, NULL, CFNotificationSuspensionBehaviorDeliverImmediately);
-    CFNotificationCenterAddObserver(notificationService.darwinNotificationCenter, (__bridge const void *)(self), darwinNotificationObserver, TL_NOTIFY_APP_BACKGROUND, NULL, CFNotificationSuspensionBehaviorDeliverImmediately);
-
-    CFNotificationCenterPostNotification(notificationService.darwinNotificationCenter, TL_NOTIFY_APNS, nil, nil, YES);
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 100 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
-        if (self.request == request) {
-            [self unregisterDarwinNotificationCenter];
-            [notificationService didReceiveNotification:self];
-        }
-    });
-}
-
-- (void)unregisterDarwinNotificationCenter {
-    DDLogVerbose(@"%@ unregisterDarwinNotificationCenter", LOG_TAG);
-
-    NotificationService *notificationService = [NotificationService instance];
-    CFNotificationCenterRemoveEveryObserver(notificationService.darwinNotificationCenter, (__bridge const void *)(self));
+    [notificationService waitApplicationWithNotification:self];
 }
 
 - (void)serviceExtensionTimeWillExpire {
     DDLogVerbose(@"%@ serviceExtensionTimeWillExpire", LOG_TAG);
     
     NotificationService *notificationService = [NotificationService instance];
+
+    // If this is the last pending notification, stop Twinlife before calling the completion handlers.
+    [notificationService suspendBeforeFlushWithNotification:self];
 
     // Better flush what we did now since the extension is going to shutdown soon.
     [notificationService flushNotifications];
@@ -1187,6 +1364,7 @@ static void darwinNotificationObserver(CFNotificationCenterRef center, void *obs
     void (^contentHandler)(UNNotificationContent * _Nonnull);
     @synchronized (notificationService) {
         [notificationService removeNotification:self];
+        [notificationService unregisterDarwinNotificationCenterIfIdle];
         contentHandler = self.contentHandler;
         self.contentHandler = nil;
         self.request = nil;

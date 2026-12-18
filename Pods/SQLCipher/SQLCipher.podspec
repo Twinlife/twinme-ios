@@ -6,7 +6,7 @@ Pod::Spec.new do |s|
   s.license = 'BSD'
   s.author = 'Zetetic LLC'
   s.source = { :git => 'https://github.com/sqlcipher/sqlcipher.git', :tag => "v3.4.0" }
-  s.platform     = :ios, "12.0"
+  s.platform     = :ios, "15.0"
   s.requires_arc = false
   s.default_subspec = 'standard'  
 

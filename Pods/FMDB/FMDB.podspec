@@ -8,7 +8,7 @@ Pod::Spec.new do |s|
   s.source = { :git => 'https://github.com/ccgus/fmdb.git', :tag => "#{s.version}" }
   s.requires_arc = true
 # --twinlife-- 2023-05-12: change deployment target to iOS 11.0
-  s.ios.deployment_target = '12.0'
+  s.ios.deployment_target = '15.0'
   s.osx.deployment_target = '10.11'
   s.watchos.deployment_target = '2.0'
   s.default_subspec = 'standard'

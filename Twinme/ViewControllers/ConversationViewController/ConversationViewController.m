@@ -1406,7 +1406,7 @@ typedef enum {
             break;
     }
     
-    if (playSound && [self shouldPlaySound]) {
+    if (playSound && [self shouldPlaySound] && [self.twinmeApplication hasNotificationSoundWithType:NotificationSoundTypeNotification]) {
         [SoundEffect playSoundWithType:SoundEffectTypeNewMessage];
     }
     
@@ -1492,7 +1492,7 @@ typedef enum {
                 case TLDescriptorTypeAudioDescriptor: {
                     TLAudioDescriptor *audioDescriptor = (TLAudioDescriptor *)descriptor;
                     if (audioDescriptor.isAvailable) {
-                        if ([self shouldPlaySound]) {
+                        if ([self shouldPlaySound] && [self.twinmeApplication hasNotificationSoundWithType:NotificationSoundTypeNotification]) {
                             [SoundEffect playSoundWithType:SoundEffectTypeNewMessage];
                         }
                         [self addAudioDescriptor:audioDescriptor];
@@ -1826,7 +1826,7 @@ typedef enum {
             }
             
             ItemCell *itemCell = (ItemCell *)[self.tableView cellForRowAtIndexPath:[self itemIndexToIndexPath:updatedItemIndex]];
-            if (itemCell && itemCell.item == updatedItem) {
+            if (!self.batchUpdate && itemCell && itemCell.item == updatedItem) {
                 switch (updatedItem.type) {
                     case ItemTypeAudio:
                     case ItemTypePeerAudio:

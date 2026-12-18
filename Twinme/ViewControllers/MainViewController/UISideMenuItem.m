@@ -46,32 +46,32 @@ static const int ddLogLevel = DDLogLevelWarning;
     switch (self.sideMenuItemType) {
         case SideMenuItemTypeAppearance:
             _title = TwinmeLocalizedString(@"application_appearance", nil);
-            _image = [UIImage imageNamed:@"PremiumSpaceIcon2"];
+            _image = [UIImage imageNamed:@"SideMenuAppearance"];
             break;
             
         case SideMenuItemTypeMessages:
             _title = TwinmeLocalizedString(@"conversations_view_title", nil);
-            _image = [UIImage imageNamed:@"CallChatIcon"];
+            _image = [UIImage imageNamed:@"SideMenuConversations"];
             break;
             
         case SideMenuItemTypeSoundsEffects:
             _title = TwinmeLocalizedString(@"settings_view_sounds_and_effects_title", nil);
-            _image = [UIImage imageNamed:@"StreamingAudio"];
+            _image = [UIImage imageNamed:@"SideMenuSounds"];
             break;
             
         case SideMenuItemTypeNotifications:
             _title = TwinmeLocalizedString(@"application_notifications", nil);
-            _image = [UIImage imageNamed:@"NotificationsIcon"];
+            _image = [UIImage imageNamed:@"SideMenuNotifications"];
             break;
             
         case SideMenuItemTypePrivacy:
             _title = TwinmeLocalizedString(@"privacy_view_title", nil);
-            _image = [UIImage imageNamed:@"PremiumPrivacyIcon1"];
+            _image = [UIImage imageNamed:@"SideMenuPrivacy"];
             break;
                         
         case SideMenuItemTypeAdvanced:
             _title = TwinmeLocalizedString(@"settings_advanced_view_title", nil);
-            _image = [UIImage imageNamed:@"SettingsIcon"];
+            _image = [UIImage imageNamed:@"SideMenuSettings"];
             break;
             
         case SideMenuItemTypeSubscription:
@@ -81,22 +81,22 @@ static const int ddLogLevel = DDLogLevelWarning;
             
         case SideMenuItemTypeHelp:
             _title = TwinmeLocalizedString(@"navigation_view_help", nil);
-            _image = [UIImage imageNamed:@"FAQIcon"];
+            _image = [UIImage imageNamed:@"SideMenuHelp"];
             break;
             
         case SideMenuItemTypeAccount:
             _title = TwinmeLocalizedString(@"account_view_title", nil);
-            _image = [UIImage imageNamed:@"ProfileIcon"];
+            _image = [UIImage imageNamed:@"SideMenuAccount"];
             break;
             
         case SideMenuItemTypeDiagnostics:
             _title = TwinmeLocalizedString(@"diagnostics_view_title", nil);
-            _image = [UIImage imageNamed:@"BlogIcon"];
+            _image = [UIImage imageNamed:@"SideMenuDiagnostics"];
             break;
             
         case SideMenuItemTypeAbout:
             _title = TwinmeLocalizedString(@"navigation_view_about_twinme", nil);
-            _image = [UIImage imageNamed:@"OnboardingInfoIcon"];
+            _image = [UIImage imageNamed:@"SideMenuAbout"];
             break;
             
         case SideMenuItemTypePremium:

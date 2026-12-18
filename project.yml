@@ -93,6 +93,7 @@ targetTemplates:
 
     settings:
       base:
+        GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) ${flavorDefine}"
         PRODUCT_NAME: "$(TARGET_NAME)"
         PRODUCT_BUNDLE_IDENTIFIER: ${bundleId}
         INFOPLIST_FILE: Twinme/Twinme-Info.plist
@@ -183,6 +184,7 @@ targetTemplates:
 
     settings:
       base:
+        GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) ${flavorDefine}"
         PRODUCT_NAME: "$(TARGET_NAME)"
         PRODUCT_BUNDLE_IDENTIFIER: ${bundleId}.NotificationServiceExtension
         INFOPLIST_FILE: NotificationServiceExtension/Info.plist
@@ -266,6 +268,7 @@ targetTemplates:
 
     settings:
       base:
+        GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) ${flavorDefine}"
         PRODUCT_NAME: "$(TARGET_NAME)"
         PRODUCT_BUNDLE_IDENTIFIER: ${bundleId}.ShareExtension
         INFOPLIST_FILE: ShareExtension/Info.plist
@@ -333,6 +336,7 @@ targets:
       - Application
     templateAttributes:
       flavorName: twinme
+      flavorDefine: TWINME
       bundleId: me.twin.twinme
       entitlements: Twinme
       twinlifeTargetName: TwinlifeTwinme
@@ -372,6 +376,7 @@ targets:
       - NotificationServiceExtension
     templateAttributes:
       flavorName: twinme
+      flavorDefine: TWINME
       bundleId: me.twin.twinme
       entitlements: Twinme
       twinlifeTargetName: TwinlifeTwinme
@@ -383,6 +388,7 @@ targets:
       - ShareExtension
     templateAttributes:
       flavorName: twinme
+      flavorDefine: TWINME
       bundleId: me.twin.twinme
       entitlements: Twinme
       twinlifeTargetName: TwinlifeTwinme
@@ -397,6 +403,7 @@ targets:
       - Application
     templateAttributes:
       flavorName: mytwinlife
+      flavorDefine: MYTWINLIFE
       bundleId: me.twin.twinme-dev
       entitlements: Mytwinlife
       twinlifeTargetName: TwinlifeMytwinlife
@@ -411,6 +418,7 @@ targets:
       - NotificationServiceExtension
     templateAttributes:
       flavorName: mytwinlife
+      flavorDefine: MYTWINLIFE
       bundleId: me.twin.twinme-dev
       entitlements: Mytwinlife
       twinlifeTargetName: TwinlifeMytwinlife
@@ -422,6 +430,7 @@ targets:
       - ShareExtension
     templateAttributes:
       flavorName: mytwinlife
+      flavorDefine: MYTWINLIFE
       bundleId: me.twin.twinme-dev
       entitlements: Mytwinlife
       twinlifeTargetName: TwinlifeMytwinlife
@@ -441,6 +450,7 @@ targets:
 
     settings:
       base:
+        GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) MYTWINLIFE"
         PRODUCT_NAME: "$(TARGET_NAME)"
         PRODUCT_BUNDLE_IDENTIFIER: Twlinlife.twinmeTests
         INFOPLIST_FILE: twinmeTests/Info.plist
